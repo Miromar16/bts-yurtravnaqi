@@ -6,7 +6,7 @@ import express,{type NextFunction,type Request,type Response} from 'express'
 import cors from 'cors'
 import helmet from 'helmet'
 import cookieParser from 'cookie-parser'
-import {rateLimit} from 'express-rate-limit'
+import {rateLimit, type Store, type Options} from 'express-rate-limit'
 import { PrismaClient, Prisma } from '@prisma/client'
 import { z,ZodError } from 'zod'
 import {randomUUID,randomInt,createHash,randomBytes,timingSafeEqual} from 'node:crypto'
@@ -24,7 +24,55 @@ app.use(helmet())
 app.use(cors({origin,credentials:true}))
 app.use(express.json({limit:'120kb'}))
 app.use(cookieParser())
-const limiter=rateLimit({windowMs:15*60*1000,limit:20,standardHeaders:'draft-7',legacyHeaders:false})
+// Timer-free rate-limit storage for Cloudflare Workers.
+// Counters are local to each Worker isolate, not shared across regions.
+class WorkerRateLimitStore implements Store {
+  readonly localKeys = true
+  private windowMs = 60_000
+  private clients = new Map<string, {totalHits: number; expiresAt: number}>()
+  private nextCleanupAt = 0
+
+  init(options: Options): void {
+    this.windowMs = options.windowMs
+  }
+
+  private cleanup(now: number): void {
+    if (now < this.nextCleanupAt) return
+    for (const [key, value] of this.clients) {
+      if (value.expiresAt <= now) this.clients.delete(key)
+    }
+    this.nextCleanupAt = now + 60_000
+  }
+
+  get(key: string) {
+    const value = this.clients.get(key)
+    if (!value || value.expiresAt <= Date.now()) return undefined
+    return {totalHits: value.totalHits, resetTime: new Date(value.expiresAt)}
+  }
+
+  increment(key: string) {
+    const now = Date.now()
+    this.cleanup(now)
+    let value = this.clients.get(key)
+    if (!value || value.expiresAt <= now) {
+      value = {totalHits: 0, expiresAt: now + this.windowMs}
+      this.clients.set(key, value)
+    }
+    value.totalHits += 1
+    return {totalHits: value.totalHits, resetTime: new Date(value.expiresAt)}
+  }
+
+  decrement(key: string): void {
+    const value = this.clients.get(key)
+    if (value && value.expiresAt > Date.now() && value.totalHits > 0) value.totalHits -= 1
+  }
+
+  resetKey(key: string): void {
+    this.clients.delete(key)
+  }
+}
+
+const limiter=rateLimit({windowMs:15*60*1000,limit:20,standardHeaders:'draft-7',legacyHeaders:false,store:new WorkerRateLimitStore()})
 const authCookie='bst_auth',guestCookie='bst_guest'
 type Claims={id:string,role:string,authVersion:2}
 type R=Request & {identity?:Claims,guestKey?:string}
@@ -142,7 +190,7 @@ app.post('/api/telegram/bot/handoff',limiter,asyncRoute(async(req,res)=>{
 // secret to claim and acknowledge messages; the website never sees Telegram IDs.
 // A persisted queue survives bot restarts and makes application submission
 // independent from Telegram availability.
-const noticeLimiter=rateLimit({windowMs:15*60*1000,limit:400,standardHeaders:'draft-7',legacyHeaders:false})
+const noticeLimiter=rateLimit({windowMs:15*60*1000,limit:400,standardHeaders:'draft-7',legacyHeaders:false,store:new WorkerRateLimitStore()})
 app.post('/api/telegram/bot/notifications/claim',noticeLimiter,asyncRoute(async(req,res)=>{
  requireBotBridge(req)
  const now=new Date()
