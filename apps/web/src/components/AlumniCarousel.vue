@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import {computed, nextTick, onMounted, onUnmounted, ref} from 'vue'
+import {computed, nextTick, onMounted, onUnmounted, ref, type VNodeRef} from 'vue'
 import {ArrowLeft, ArrowRight, MoveUpRight, Pause, Play} from 'lucide-vue-next'
 import {useApp} from '../stores/app'
 import {modernUz} from '../lib/uz'
@@ -111,7 +111,7 @@ let reduceMotion = false
 let observer:ResizeObserver|null = null
 
 function mod(value:number, size:number){return size>0 ? ((value%size)+size)%size : 0}
-function captureOriginalGroup(el:Element|null){originalGroup.value=el as HTMLElement|null}
+const captureOriginalGroup: VNodeRef = (el) => { originalGroup.value = el instanceof HTMLElement ? el : null }
 function measure(){
   if(!track.value || !originalGroup.value)return
   const gap=parseFloat(getComputedStyle(track.value).columnGap)||0
