@@ -81,26 +81,66 @@ async function issueHandoff(userId:string){
  await prisma.telegramLoginTicket.create({data:{tokenHash:hashLink(token),userId,expiresAt:new Date(Date.now()+5*60_000)}})
  return token
 }
-app.post('/api/telegram/bot/contact',limiter,asyncRoute(async(req,res)=>{
- requireBotBridge(req)
- const {telegramId,phone}=z.object({telegramId:botIdentity,phone:z.string().regex(/^\+998\d{9}$/)}).parse(req.body)
+// Telegram chat OTP: the bot receives the code over its private bridge and
+// delivers it in the same verified Telegram chat. Only the hash is persisted.
+const telegramOtpHash=(telegramId:string,code:string)=>createHash('sha256').update(`${telegramId}:${code}:${jwtSecret}`).digest('hex')
+const telegramOtpCode=z.string().regex(/^\d{6}$/)
+async function beginTelegramOtp(telegramId:string,phone:string,allowStaffReq?:R){
  const byTelegram=await prisma.user.findUnique({where:{telegramId}})
  if(byTelegram&&byTelegram.phone!==phone)throw bad(409,'Bu Telegram profili boshqa raqamga bog‘langan')
  let user=await prisma.user.findUnique({where:{phone}})
  if(user){
-  studentOnly(user,req)
+  studentOnly(user,allowStaffReq!)
   if(user.telegramId&&user.telegramId!==telegramId)throw bad(409,'Telefon boshqa Telegram profiliga bog‘langan')
-  user=await prisma.user.update({where:{id:user.id},data:{telegramId,phoneVerifiedAt:new Date()}})
- }else{
-  user=await prisma.user.create({data:{phone,telegramId,phoneVerifiedAt:new Date(),role:'student'}})
  }
- res.json({ok:true})
+ const previous=await prisma.telegramOtpChallenge.findUnique({where:{telegramId}})
+ const now=new Date()
+ if(previous&&now.getTime()-previous.issuedAt.getTime()<60_000)throw bad(429,'Yangi kodni 60 soniyadan keyin so‘rang')
+ if(user)user=await prisma.user.update({where:{id:user.id},data:{telegramId,phoneVerifiedAt:null}})
+ else user=await prisma.user.create({data:{phone,telegramId,phoneVerifiedAt:null,role:'student'}})
+ await prisma.telegramLoginTicket.deleteMany({where:{userId:user.id}})
+ const code=String(randomInt(0,1_000_000)).padStart(6,'0')
+ await prisma.telegramOtpChallenge.upsert({
+  where:{telegramId},
+  update:{userId:user.id,codeHash:telegramOtpHash(telegramId,code),issuedAt:now,expiresAt:new Date(now.getTime()+300_000),attempts:0},
+  create:{telegramId,userId:user.id,codeHash:telegramOtpHash(telegramId,code),issuedAt:now,expiresAt:new Date(now.getTime()+300_000)}
+ })
+ return code
+}
+async function verifyTelegramOtp(telegramId:string,code:string,allowStaffReq?:R){
+ const challenge=await prisma.telegramOtpChallenge.findUnique({where:{telegramId}})
+ const now=new Date()
+ if(!challenge||challenge.expiresAt<=now||challenge.attempts>=5)throw bad(401,'Kod eskirgan. /start orqali qayta boshlang.')
+ const expected=createHash('sha256').update(challenge.codeHash).digest()
+ const actual=createHash('sha256').update(telegramOtpHash(telegramId,code)).digest()
+ if(!timingSafeEqual(expected,actual)){
+  await prisma.telegramOtpChallenge.updateMany({where:{telegramId,codeHash:challenge.codeHash,attempts:{lt:5}},data:{attempts:{increment:1}}})
+  throw bad(401,'Kod noto‘g‘ri. Qayta urinib ko‘ring.')
+ }
+ const removed=await prisma.telegramOtpChallenge.deleteMany({where:{telegramId,codeHash:challenge.codeHash,expiresAt:{gt:now},attempts:{lt:5}}})
+ if(removed.count!==1)throw bad(401,'Kod ishlatilgan. /start orqali qayta boshlang.')
+ const user=await prisma.user.findUnique({where:{id:challenge.userId}})
+ if(!user||user.telegramId!==telegramId)throw bad(401,'Telegram ma’lumotlari mos kelmadi')
+ studentOnly(user,allowStaffReq!)
+ await prisma.user.update({where:{id:user.id},data:{phoneVerifiedAt:now}})
+ return {token:await issueHandoff(user.id),expiresIn:300}
+}
+app.post('/api/telegram/bot/contact',limiter,asyncRoute(async(req,res)=>{
+ requireBotBridge(req)
+ const {telegramId,phone}=z.object({telegramId:botIdentity,phone:z.string().regex(/^\+998\d{9}$/)}).parse(req.body)
+ const code=await beginTelegramOtp(telegramId,phone,req)
+ res.json({ok:true,code,expiresIn:300})
+}))
+app.post('/api/telegram/bot/otp/verify',limiter,asyncRoute(async(req,res)=>{
+ requireBotBridge(req)
+ const {telegramId,code}=z.object({telegramId:botIdentity,code:telegramOtpCode}).parse(req.body)
+ res.json(await verifyTelegramOtp(telegramId,code,req))
 }))
 app.post('/api/telegram/bot/handoff',limiter,asyncRoute(async(req,res)=>{
  requireBotBridge(req)
  const {telegramId}=z.object({telegramId:botIdentity}).parse(req.body)
  const user=await prisma.user.findUnique({where:{telegramId}})
- if(!user||!user.phone||!user.phoneVerifiedAt)throw bad(401,'Avval telefonni tasdiqlang')
+ if(!user||!user.phone||!user.phoneVerifiedAt)throw bad(401,'Avval Telegram OTP kodini tasdiqlang')
  studentOnly(user,req)
  res.json({token:await issueHandoff(user.id),expiresIn:300})
 }))

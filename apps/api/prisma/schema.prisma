@@ -182,6 +182,17 @@ model Recommendation {
   @@index([sessionId,createdAt])
 }
 
+// Temporary Telegram-chat code. Only its salted hash reaches SQLite/D1.
+model TelegramOtpChallenge {
+  telegramId String @id
+  userId String
+  codeHash String
+  expiresAt DateTime
+  issuedAt DateTime @default(now())
+  attempts Int @default(0)
+  @@index([expiresAt])
+}
+
 // Single-use Telegram handoff. Never store the raw link token.
 model TelegramLoginTicket {
   tokenHash String @id

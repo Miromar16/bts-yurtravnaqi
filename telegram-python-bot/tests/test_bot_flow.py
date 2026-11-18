@@ -65,6 +65,8 @@ class BSTBotTests(unittest.TestCase):
         self.assertIn('await telegram_bot.send_message(', source)
         self.assertIn('notifications/claim', source)
         self.assertIn('notifications/ack', source)
+        self.assertIn('otp/verify', source)
+        self.assertIn('waiting_for_otp', source)
         # The original source is structurally preserved as a Python/aiogram bot.
         program_assignment = next(n for n in tree.body if isinstance(n, ast.Assign)
                                   and any(isinstance(t, ast.Name) and t.id=='PROGRAMS' for t in n.targets))

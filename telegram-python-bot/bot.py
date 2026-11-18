@@ -1,6 +1,6 @@
 """Buxoro Soliq Texnikumi — the existing aiogram bot adapted for BST Navigator.
 
-User journey: /start → own Telegram contact → open Testni boshlash link →
+User journey: /start → own Telegram contact → 6-digit OTP in Telegram → test link →
 choose grade → 15-question assessment → results → application on the WEBSITE.
 
 Run ONE Telegram polling process per bot token. Nothing secret belongs in this file.
@@ -54,6 +54,7 @@ def validate_configuration() -> None:
 
 class ContactState(StatesGroup):
     waiting_for_phone = State()
+    waiting_for_otp = State()
 
 
 LANG_CHOICES = {
@@ -233,7 +234,7 @@ class BridgeError(RuntimeError):
 
 
 async def bridge(endpoint: str, body: dict[str, object]) -> dict:
-    if endpoint not in {"contact", "handoff", "notifications/claim", "notifications/ack"}:
+    if endpoint not in {"contact", "handoff", "otp/verify", "notifications/claim", "notifications/ack"}:
         raise ValueError("Unsupported bridge endpoint")
     timeout = aiohttp.ClientTimeout(total=12)
     try:
@@ -367,15 +368,45 @@ async def contact_handler(message: Message, state: FSMContext) -> None:
         await message.answer(UI[lang]["bad_phone"], reply_markup=phone_keyboard(lang))
         return
     try:
-        await bridge("contact", {"telegramId": str(message.from_user.id), "phone": phone})
-    except BridgeError as exc:
-        logging.warning("BST contact registration failed: %s", exc)
+        result = await bridge("contact", {"telegramId": str(message.from_user.id), "phone": phone})
+        code = str(result["code"])
+        if not (len(code) == 6 and code.isdigit()):
+            raise BridgeError("Missing OTP response")
+    except (BridgeError, KeyError) as exc:
+        logging.warning("BST OTP creation failed: %s", type(exc).__name__)
         await message.answer(UI[lang]["bridge_error"], reply_markup=phone_keyboard(lang))
         return
+    await state.set_state(ContactState.waiting_for_otp)
+    await message.answer(
+        {"uz": "🔐 Tasdiqlash kodingiz", "ru": "🔐 Ваш код подтверждения", "en": "🔐 Verification code"}[lang]
+        + f": <code>{code}</code>\n"
+        + {"uz": "Kodni shu chatga yuboring. 5 daqiqa amal qiladi.",
+           "ru": "Отправьте этот код в чат. Действует 5 минут.",
+           "en": "Send this code here. Valid for 5 minutes."}[lang],
+        reply_markup=ReplyKeyboardRemove(),
+    )
+
+
+@dp.message(F.text.regexp(r"^\d{6}$"))
+async def telegram_otp_handler(message: Message, state: FSMContext) -> None:
+    lang = get_language(message.from_user.id)
+    try:
+        result = await bridge("otp/verify", {
+            "telegramId": str(message.from_user.id), "code": message.text.strip(),
+        })
+        ticket = result.get("token")
+        if not isinstance(ticket, str):
+            raise BridgeError("Missing website ticket")
+    except BridgeError:
+        await message.answer({"uz": "❌ Kod noto‘g‘ri yoki eskirgan. Qayta urinib ko‘ring yoki /start ni bosing.",
+                              "ru": "❌ Код неверный или истёк. Попробуйте снова или нажмите /start.",
+                              "en": "❌ Invalid or expired code. Retry or use /start."}[lang])
+        return
     await state.clear()
-    await message.answer(UI[lang]["linked"], reply_markup=get_main_menu(lang))
-    if not await show_test_link(message, message.from_user.id, lang):
-        await message.answer(UI[lang]["bridge_error"])
+    await message.answer({"uz": "✅ Telegram tasdiqlandi! Endi sinfingizni tanlab testni boshlang.",
+                          "ru": "✅ Telegram подтверждён! Выберите класс и начните тест.",
+                          "en": "✅ Telegram verified! Choose your grade and start the test."}[lang],
+                         reply_markup=test_keyboard(ticket, lang))
 
 
 @dp.message(Command("test"))
@@ -446,6 +477,14 @@ async def resources_handler(message: Message) -> None:
 async def admin_handler(message: Message) -> None:
     lang = get_language(message.from_user.id)
     await message.answer(UI[lang]["admin"], reply_markup=get_main_menu(lang))
+
+
+@dp.message(ContactState.waiting_for_otp)
+async def waiting_otp_handler(message: Message) -> None:
+    lang = get_language(message.from_user.id)
+    await message.answer({"uz": "🔐 Iltimos, 6 xonali kodni yuboring yoki /start ni bosing.",
+                          "ru": "🔐 Отправьте шестизначный код или нажмите /start.",
+                          "en": "🔐 Send the six-digit code or use /start."}[lang])
 
 
 @dp.message(ContactState.waiting_for_phone)

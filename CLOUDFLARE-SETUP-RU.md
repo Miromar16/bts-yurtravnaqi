@@ -1,3 +1,5 @@
+> Обновление OTP: смотрите **TELEGRAM-OTP-CLOUDFLARE-RU.md**. Свой домен не обязателен: сначала можно использовать HTTPS `*.workers.dev`.
+
 # BST Navigator — запуск на Cloudflare (раздельная админка)
 
 **Два независимых проекта, один backend и одна база D1.**
@@ -47,7 +49,7 @@ npx wrangler d1 create bst-navigator-db
 npm run cf:db:remote
 ```
 
-Для **пустой тестовой базы**:
+Для **пустой тестовой базы** (для уже работающей D1 миграция `0002_telegram_otp.sql` применяется через `cf:db:remote` без удаления старых заявок):
 
 ```powershell
 npm run cf:seed:remote
