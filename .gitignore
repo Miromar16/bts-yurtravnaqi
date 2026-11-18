@@ -1,0 +1,25 @@
+node_modules/
+dist/
+.env
+*.db
+*.db-journal
+*.db-shm
+*.db-wal
+coverage/
+.DS_Store
+
+# Python bot environments and caches
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# Cloudflare local/prod state, and PRIVATE student-data migration exports
+.wrangler/
+cloudflare/.dev.vars
+cloudflare/.env*
+cloudflare/private-*.sql
+cloudflare/dist/
+apps/admin/dist/
+
+# Legacy embedded admin is removed by scripts/remove-embedded-admin.mjs

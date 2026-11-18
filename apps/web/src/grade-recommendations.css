@@ -1,0 +1,44 @@
+/* BST student-grade selection and image-rich recommendations. Navy / gold only. */
+.grade-options{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:9px;margin:16px 0 14px}
+.grade-option{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:88px;padding:12px 5px;background:#fff;border:1px solid #c9cfda;border-radius:8px;color:#141a47;cursor:pointer;transition:transform .18s,border-color .18s,background .18s,box-shadow .18s}
+.grade-option:hover{border-color:#c29a32;transform:translateY(-2px)}
+.grade-option.selected{background:#101640;color:#f9efcb;border-color:#d4af37;box-shadow:inset 0 -3px 0 #d4af37}
+.grade-option strong{font:800 27px/1.2 Manrope,sans-serif}
+.grade-option small{font:700 10px/1.2 Manrope,sans-serif}
+.grade-option-check{position:absolute;top:5px;right:6px;color:#d4af37}
+.grade-option:focus-visible{outline:3px solid #d4af37;outline-offset:3px}
+.grade-help{font-size:12px;line-height:1.7;color:#3d4866;background:#f6f2e8;border-left:3px solid #c39d33;padding:11px 13px;margin:0 0 20px}
+/* A photo is illustrative, not a portrait of a specific specialty enrollee. */
+.result-recs{display:flex;flex-direction:column;gap:17px}
+.result-recs .recommendation-card{display:grid;grid-template-columns:30px minmax(170px,228px) minmax(0,1fr) 104px;gap:19px;align-items:start;padding:22px 22px;background:#fffefb;border:1px solid #ddd9cd;min-height:278px}
+.rec-program-photo{position:relative;align-self:stretch;min-height:234px;overflow:hidden;background:#e5e1d7;border:1px solid #ded7c1;border-radius:3px}
+.rec-program-photo img{width:100%;height:100%;min-height:234px;object-fit:cover;display:block;filter:contrast(1.04) saturate(.95);transition:transform .45s ease}
+.recommendation-card:hover .rec-program-photo img{transform:scale(1.045)}
+.rec-program-photo::after{content:"";position:absolute;inset:45% 0 0;background:linear-gradient(180deg,transparent,rgba(7,12,43,.8));pointer-events:none}
+.rec-program-photo span{position:absolute;left:11px;bottom:12px;z-index:1;max-width:calc(100% - 22px);background:#121841;border-left:3px solid #d4af37;color:#f7edcf;padding:7px 9px;font:800 10px/1.3 Manrope,sans-serif;letter-spacing:.06em}
+.result-recs .rec-number{padding-top:6px;font-size:14px;color:#ba8c23}
+.result-recs .recommendation-main{min-width:0;padding-top:1px}
+.result-recs .recommendation-main h3{color:#101640;font-size:clamp(19px,2vw,25px);line-height:1.22;overflow-wrap:anywhere;margin-top:12px}
+.result-recs .recommendation-main>p{color:#46516b;font-size:12px;line-height:1.6}
+.result-recs .rec-score{min-width:0;padding-top:5px;text-align:center}
+.result-recs .score-number{color:#101640}
+.result-recs .rec-score>small{color:#59647e}
+.early-grade-notice{display:flex;align-items:flex-start;gap:16px;padding:21px 24px;background:#f5f0e1;border:1px solid #dec98d;border-left:4px solid #b98d23;color:#121946;margin:48px 0 0}
+.early-grade-notice svg{flex-shrink:0;color:#9a7216;margin-top:1px}
+.early-grade-notice strong{display:block;font-size:16px;margin-bottom:5px}
+.early-grade-notice p{color:#3f4b68;line-height:1.7;font-size:12px;margin:0}
+@media(max-width:1020px){.result-recs .recommendation-card{grid-template-columns:25px 170px minmax(0,1fr) 90px;gap:13px;padding:18px}.rec-program-photo,.rec-program-photo img{min-height:205px}}
+@media(max-width:760px){.result-recs .recommendation-card{grid-template-columns:24px minmax(140px,190px) minmax(0,1fr);gap:13px}.result-recs .rec-score{grid-column:3;grid-row:2;display:flex;align-items:center;gap:12px;padding:0;text-align:left}.result-recs .rec-score>small{margin:0}.result-recs .rec-score .score-track{width:76px;flex-shrink:0;margin:0}.rec-program-photo{grid-row:1 / span 2;grid-column:2}.recommendation-main{grid-column:3}}
+@media(max-width:620px){.grade-options{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}.grade-option{min-height:69px}.grade-option strong{font-size:23px}.grade-help{font-size:11px}.result-recs .recommendation-card{grid-template-columns:1fr;gap:13px;padding:17px;min-height:0}.result-recs .rec-number{display:none}.rec-program-photo{grid-column:1;grid-row:auto;height:206px;min-height:206px}.rec-program-photo img{height:206px;min-height:206px}.result-recs .recommendation-main{grid-column:1;grid-row:auto}.result-recs .rec-score{grid-column:1;grid-row:auto;flex-wrap:wrap}.result-recs .score-number{font-size:28px}.early-grade-notice{margin-top:30px;padding:17px;gap:10px}}
+@media(prefers-reduced-motion:reduce){.rec-program-photo img{transition:none}.recommendation-card:hover .rec-program-photo img{transform:none}}
+
+/* Image cards in institution study-group listings */
+.bst-institution-program-photo{display:block;width:100%;height:190px;object-fit:cover;border-radius:10px;margin:8px 0 16px;border:1px solid rgba(17,22,73,.13)}
+@media(max-width:680px){.bst-institution-program-photo{height:175px}}
+
+/* Clear school-leaving grade filter for the eight BST specialties */
+.bst-intake-filter{display:flex;flex-wrap:wrap;gap:10px;margin:20px 0 18px}
+.bst-intake-filter button{background:#fff;border:1px solid #b7bdd0;border-radius:3px;color:#172046;font-size:12px;font-weight:700;padding:12px 16px;cursor:pointer;transition:background .18s,color .18s,border-color .18s}
+.bst-intake-filter button.active{background:#111743;color:#f8f9ff;border-color:#111743}
+.bst-intake-filter button:focus-visible{outline:3px solid #d4af37;outline-offset:2px}
+@media(max-width:540px){.bst-intake-filter{gap:8px}.bst-intake-filter button{padding:11px 12px;font-size:11px}}

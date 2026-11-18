@@ -1,0 +1,22 @@
+{
+  "name": "bst-navigator",
+  "version": "1.0.0",
+  "private": true,
+  "workspaces": [
+    "apps/web",
+    "apps/api"
+  ],
+  "scripts": {
+    "dev": "concurrently -k -n WEB,API -c cyan,magenta \"npm run dev -w @bst/web\" \"npm run dev -w @bst/api\"",
+    "db:setup": "npm run db:setup -w @bst/api",
+    "build": "npm run build -w @bst/web && npm run build -w @bst/api",
+    "test": "npm run test -w @bst/api",
+    "db:studio": "npm run db:studio -w @bst/api",
+    "test:e2e": "playwright test"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2",
+    "typescript": "^5.8.3",
+    "@playwright/test": "^1.50.1"
+  }
+}

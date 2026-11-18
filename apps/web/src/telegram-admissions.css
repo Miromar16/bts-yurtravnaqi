@@ -1,0 +1,67 @@
+/* Telegram-assisted applications, aligned to BST navy/gold palette. */
+.bst-telegram-notice{margin:16px 0 24px;display:flex;align-items:flex-start;gap:14px;padding:17px 20px;border:1px solid #d0b767;border-left:4px solid #b38a18;background:#fcf7e7;color:#10143e;line-height:1.65}
+.bst-telegram-notice p{margin:0;flex:1}
+.bst-telegram-notice svg{flex:none;color:#9c7617}
+.bst-admissions-invite{margin:28px 0;padding:26px 30px;background:#0c113b;color:#fff;border:1px solid #caa339;display:flex;align-items:center;justify-content:space-between;gap:22px}
+.bst-admissions-invite h2{color:#fff;font-size:clamp(21px,2.5vw,30px);margin:0 0 8px;letter-spacing:-.015em}
+.bst-admissions-invite p{color:#e3e6f1;margin:0;max-width:720px;line-height:1.6}
+.bst-admissions-invite .btn{white-space:nowrap;flex-shrink:0}
+.bst-admission-primary{border-color:#b58a20!important;background:#cfac46!important;color:#11163e!important;font-weight:750!important}
+.bst-admission-primary:hover{background:#f0ce67!important}
+.bst-admission-modal{max-height:min(89vh,850px);overflow:auto}
+.bst-admission-modal h2{letter-spacing:normal;line-height:1.22;overflow-wrap:break-word}
+.bst-admission-modal .form-stack label{color:#172044}
+.bst-admission-modal .form-stack input,.bst-admission-modal .form-stack select{color:#151c40;background:#fff;border:1px solid #aeb6ca}
+.bst-admission-modal .form-stack input:focus,.bst-admission-modal .form-stack select:focus{outline:2px solid #b38a18;outline-offset:2px}
+.bst-admission-modal .consent{display:flex;gap:10px;line-height:1.55;color:#313a59!important}
+.bst-admission-modal .consent input{width:19px;height:19px;flex:none;margin:2px 0 0}
+.bst-admission-modal .consent span{flex:1}
+.bst-admission-direction{border-left:3px solid #b38a18;background:#f6f1df;padding:12px 15px;color:#11163e;font-weight:700;margin:16px 0}
+.bst-admission-early{color:#563b0d;background:#fff4ce;padding:12px 15px;border:1px solid #e1c363;line-height:1.55}
+.bst-admission-id{display:block;margin:16px 0 22px;color:#44506b;overflow-wrap:anywhere}
+.bst-admission-secure{color:#b38a18}
+.bst-admin-application-info{line-height:1.65;min-width:0;overflow-wrap:anywhere}
+.bst-admin-application-info p{margin:6px 0;color:#515b73}
+@media(max-width:750px){.bst-admissions-invite{padding:20px;display:block}.bst-admissions-invite .btn{margin-top:18px;max-width:100%;white-space:normal}.bst-telegram-notice{padding:14px}.bst-admission-modal{max-height:93svh}}
+
+/* Application UX: portalled above the sticky nav, with stable hit targets. */
+.bst-admission-overlay{
+  position:fixed;inset:0;z-index:3000!important;
+  display:flex;align-items:center;justify-content:center;
+  padding:12px 16px;overflow-y:auto;overscroll-behavior:contain;
+}
+.bst-admission-modal{
+  width:min(100%,480px);max-height:calc(100dvh - 24px);
+  margin:auto;padding:20px 24px 18px;overflow-y:auto;overflow-x:hidden;
+  border-radius:16px;overscroll-behavior:contain;
+}
+.bst-admission-modal h2{font-size:23px;margin:8px 0 7px;line-height:1.18}
+.bst-admission-modal .bst-admission-eyebrow{margin-right:35px;font-size:9px;line-height:1.3}
+.bst-admission-modal .modal-close{top:10px;right:10px;z-index:3;width:32px;height:32px}
+.bst-admission-modal .bst-admission-direction{margin:8px 0 9px;padding:8px 12px;font-size:12px;line-height:1.4}
+.bst-admission-modal .bst-admission-early{padding:7px 10px;margin:7px 0;font-size:10px}
+.bst-admission-modal .bst-admission-phone{margin:0 0 9px;font-size:11px;line-height:1.4}
+.bst-admission-modal .form-stack{gap:9px}
+.bst-admission-modal .form-stack label:not(.consent){display:grid;gap:5px;font-size:11px;line-height:1.35;font-weight:700}
+.bst-admission-modal .form-stack input:not([type=checkbox]),
+.bst-admission-modal .form-stack select{width:100%;height:40px;min-height:40px;padding:8px 12px;border-radius:7px;font-size:12px}
+.bst-admission-modal .consent{gap:9px!important;font-size:10px!important;line-height:1.4!important;margin-top:2px}
+.bst-admission-modal .consent input{width:18px;height:18px;min-width:18px;cursor:pointer}
+.bst-admission-modal .consent span{cursor:pointer}
+.bst-admission-modal .form-stack .btn{min-height:43px;margin-top:2px;padding:10px 14px}
+.bst-admission-modal .btn:hover:not(:disabled),
+.bst-admission-modal button:active:not(:disabled){transform:none!important}
+.bst-admission-modal button:not(:disabled){cursor:pointer}
+.bst-admission-telegram-hint{font-size:11px;line-height:1.5;color:#2a4d39;background:#edf8f0;border-left:3px solid #34865b;padding:10px 12px;margin:12px 0}
+@media(max-height:700px){
+ .bst-admission-overlay{align-items:flex-start}
+ .bst-admission-modal{margin:auto;max-height:calc(100dvh - 20px)}
+}
+@media(max-width:600px){
+ .bst-admission-overlay{padding:8px}
+ .bst-admission-modal{width:100%;max-height:calc(100dvh - 16px);padding:18px 17px 15px}
+ .bst-admission-modal .form-stack{gap:8px}
+}
+
+/* Stable click targets on result cards. */
+.bst-admission-primary:hover:not(:disabled),.bst-admission-primary:active:not(:disabled){transform:none!important}

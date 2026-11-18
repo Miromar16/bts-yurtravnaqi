@@ -1,0 +1,482 @@
+{
+  "s01": {
+    "prompt": "Which task sounds most interesting?",
+    "options": [
+      "Compare prices and choose the best value",
+      "Create a simple website",
+      "Help a visitor find information",
+      "Build a useful object using instructions"
+    ],
+    "uzUpdated": "Qaysi vazifani bajarişni köproq xohlaysan?",
+    "uzOptionsUpdated": [
+      "Narxlarni soliştirib, eng qulay variantni tanlaş",
+      "Oddiy veb-sayt yaratış",
+      "Taşrif buyuruvçiga kerakli ma’lumotni topişga yordam beriş",
+      "Yöriqnoma asosida foydali buyum yasaş"
+    ],
+    "legacyUz": "Qaysi topşiriq senga qiziqroq?",
+    "legacyUzOptions": [
+      "Narxlarni soliştirib, qulay variantni tanlaş",
+      "Oddiy veb-sayt yaratış",
+      "Taşrif buyuruvçiga kerakli ma’lumotni topişda yordam beriş",
+      "Yöriqnoma asosida foydali buyum yasaş"
+    ]
+  },
+  "s02": {
+    "prompt": "Which topic would you like to explore?",
+    "options": [
+      "How companies plan budgets",
+      "How apps work",
+      "How to explain information clearly",
+      "How to organize a small team"
+    ],
+    "uzUpdated": "Qaysi mavzuni örganişni xohlaysan?",
+    "uzOptionsUpdated": [
+      "Korxonalar budjetni qanday rejalaştiradi?",
+      "Ilovalar qanday işlaydi?",
+      "Ma’lumotni odamlarga qanday tuşunarli yetkaziş mumkin?",
+      "Kiçik jamoa işini qanday taşkil etiş mumkin?"
+    ],
+    "legacyUz": "Qaysi mavzuni örganmoqçisan?",
+    "legacyUzOptions": [
+      "Kompaniyalar budjetni qanday rejalaştiradi",
+      "Ilovalar qanday işlaydi",
+      "Ma’lumotni odamlarga qanday tuşunarli yetkaziş mumkin",
+      "Kiçik jamoa işini qanday taşkil etiş mumkin"
+    ]
+  },
+  "s03": {
+    "prompt": "Which project outcome would you enjoy most?",
+    "options": [
+      "A clear table with findings",
+      "A working digital tool",
+      "An attractive, easy-to-use presentation",
+      "A useful object you made"
+    ],
+    "uzUpdated": "Loyiha yakunida qaysi natijani körişni xohlaysan?",
+    "uzOptionsUpdated": [
+      "Xulosalari aniq körsatilgan jadval",
+      "Işlaydigan raqamli dastur",
+      "Çiroyli va tuşunarli taqdimot",
+      "Öz qölim bilan yasagan foydali buyum"
+    ],
+    "legacyUz": "Loyiha oxirida qaysi natijani köriş yoqimliroq?",
+    "legacyUzOptions": [
+      "Xulosalari aniq bölgan jadval",
+      "Işlaydigan raqamli dastur",
+      "Çiroyli va qulay taqdimot",
+      "Öz qölim bilan tayyorlagan foydali buyum"
+    ]
+  },
+  "s04": {
+    "prompt": "You notice a mistake in an expense list. What would you do first?",
+    "options": [
+      "Check the totals step by step",
+      "Use a spreadsheet to locate the error",
+      "Ask the responsible person to clarify the figures",
+      "Suggest a simpler way to keep records"
+    ],
+    "uzUpdated": "Xarajatlar röyxatida xato bor. Avval nima qilasan?",
+    "uzOptionsUpdated": [
+      "Summalarni birma-bir tekşiraman",
+      "Elektron jadvaldan foydalanib, xatoni izlayman",
+      "Ma’lumotlarni mas’ul kişidan aniqlayman",
+      "Hisobni yuritişning qulayroq usulini taklif qilaman"
+    ],
+    "legacyUz": "Xarajatlar röyxatida xato bor. Avval nima qilasan?",
+    "legacyUzOptions": [
+      "Summalarni ketma-ket tekşiraman",
+      "Jadval yordamida xatoni topişga urinaman",
+      "Ma’lumotlarni mas’ul kişidan aniqlayman",
+      "Qaydlarni yuritişning oson usulini taklif qilaman"
+    ]
+  },
+  "s05": {
+    "prompt": "You need to learn a new tool. How would you begin?",
+    "options": [
+      "Read a short guide",
+      "Try the main features myself",
+      "Ask someone to show one example",
+      "Make a small learning plan"
+    ],
+    "uzUpdated": "Yangi dastur bilan işlaşing kerak. Nimadan boşlaysan?",
+    "uzOptionsUpdated": [
+      "Qisqa yöriqnomani öqib çiqaman",
+      "Asosiy funksiyalarni özim sinab köraman",
+      "Biror kişidan misol körsatişini sörayman",
+      "Örganiş uçun kiçik reja tuzaman"
+    ],
+    "legacyUz": "Yangi vositani örganış kerak. Nimadan başlayşan?",
+    "legacyUzOptions": [
+      "Qisqa yöriqnomani öqiyman",
+      "Asosiy funksiyalarni özim sinab köraman",
+      "Bitta misol körsatişlarini sörayman",
+      "Örganiş uçun kiçik reja tuzaman"
+    ]
+  },
+  "s06": {
+    "prompt": "Your group project is short on time. What would you suggest?",
+    "options": [
+      "Identify the most important tasks",
+      "Quickly verify the facts and numbers",
+      "Ask who needs help",
+      "Build a small working example"
+    ],
+    "uzUpdated": "Jamoa loyihasini tugatişga oz vaqt qoldi. Nima taklif qilasan?",
+    "uzOptionsUpdated": [
+      "Eng muhim vazifalarni belgilayman",
+      "Ma’lumotlar va hisoblarni tez tekşiraman",
+      "Kimga yordam kerakligini sörayman",
+      "Kiçik işlaydigan namuna tayyorlayman"
+    ],
+    "legacyUz": "Jamoa loyihasida vaqt oz qoldi. Nima taklif qilasan?",
+    "legacyUzOptions": [
+      "Eng muhim vazifalarni belgilaş",
+      "Faktlar va hisoblarni tez tekşiriş",
+      "Kimga yordam kerakligini söraş",
+      "Kiçik işlaydigan namuna yaratış"
+    ]
+  },
+  "s07": {
+    "prompt": "Your school is planning a fair. Which role would you choose?",
+    "options": [
+      "Track costs and income",
+      "Create an information page",
+      "Welcome visitors and answer questions",
+      "Prepare displays and materials"
+    ],
+    "uzUpdated": "Maktab yarmarkasi uçun qaysi vazifani tanlaysan?",
+    "uzOptionsUpdated": [
+      "Xarajat va daromadlarni hisoblayman",
+      "Ma’lumot beruvchi sayt sahifasini tayyorlayman",
+      "Mehmonlarni kutib olib, savollariga javob beraman",
+      "Bezak va materiallarni tayyorlayman"
+    ],
+    "legacyUz": "Maktab yarmarka ötkazmoqçi. Qaysi vazifani tanlaysan?",
+    "legacyUzOptions": [
+      "Xarajat va daromadlarni hisoblaş",
+      "Ma’lumotlar uçun sahifa tayyorlaş",
+      "Mehmonlarni kutib olib, savollarga javob beriş",
+      "Bezak va materiallarni tayyorlaş"
+    ]
+  },
+  "s08": {
+    "prompt": "Your school club needs a registration system. What would you do?",
+    "options": [
+      "Organize the member list in a table",
+      "Make a simple online form",
+      "Ask members what would work best for them",
+      "Plan the registration process"
+    ],
+    "uzUpdated": "Maktab tögaragiga a’zolarni röyxatga oliş kerak. Nima qilasan?",
+    "uzOptionsUpdated": [
+      "Qatnaşuvçilar uçun qulay jadval tuzaman",
+      "Oddiy onlayn forma tayyorlayman",
+      "Qaysi usul qulayligini qatnaşuvçilardan sörayman",
+      "Röyxatdan ötiş tartibini rejalaştiraman"
+    ],
+    "legacyUz": "Maktab tögaragi uçun röyxatga oliş tizimi kerak. Nima qilasan?",
+    "legacyUzOptions": [
+      "Qatnaşuvçilarning qulay jadvalini tuzaman",
+      "Oddiy onlayn forma tayyorlayman",
+      "Qatnaşuvçilardan qaysi usul qulayligini sörayman",
+      "Röyxatdan ötiş tartibini rejalaştiraman"
+    ]
+  },
+  "s09": {
+    "prompt": "Your class is preparing a community project. What would you prefer?",
+    "options": [
+      "Study needs and survey results",
+      "Sketch a design for the solution",
+      "Assign tasks to team members",
+      "Build a prototype by hand"
+    ],
+    "uzUpdated": "Sinfing mahalla uçun foydali loyiha tayyorlayapti. Qaysi vazifani tanlaysan?",
+    "uzOptionsUpdated": [
+      "Ehtiyojlar va sörov natijalarini örganiş",
+      "Yeçim maketini çiziş",
+      "Vazifalarni guruh a’zolariga taqsimlaş",
+      "Öz qölim bilan namuna tayyorlaş"
+    ],
+    "legacyUz": "Sinf mahalla uçun foydali loyiha tayyorlayapti. Senga qaysi iş yaqin?",
+    "legacyUzOptions": [
+      "Ehtiyojlar va sörov natijalarini örganiş",
+      "Yeçim maketini çiziş",
+      "Vazifalarni qatnaşuvçilarga taqsimlaş",
+      "Öz qölim bilan namuna tayyorlaş"
+    ]
+  },
+  "s10": {
+    "prompt": "Which kind of task feels most comfortable?",
+    "options": [
+      "Analyzing information and spotting patterns",
+      "Testing digital tools",
+      "Explaining ideas and discussing solutions",
+      "Building, adjusting and improving objects"
+    ],
+    "uzUpdated": "Qaysi vazifalar senga köproq yoqadi?",
+    "uzOptionsUpdated": [
+      "Ma’lumotni tahlil qilib, qonuniyatlarni izlaş",
+      "Raqamli vositalarni sinab köriş",
+      "Ğoyalarni tuşuntirib, yeçimlarni muhokama qiliş",
+      "Buyumlarni yiğiş, sozlaş va yaxşilaş"
+    ],
+    "legacyUz": "Qanday vazifalar bilan işlaş senga qulayroq?",
+    "legacyUzOptions": [
+      "Ma’lumotni tahlil qilib, qonuniyatlarni izlaş",
+      "Raqamli vositalarni sinab köriş",
+      "Ğoyalarni tuşuntirib, yeçimlarni muhokama qiliş",
+      "Buyumlarni yiğiş, sozlaş va yaxşilaş"
+    ]
+  },
+  "s11": {
+    "prompt": "How do you prefer to work on a new project?",
+    "options": [
+      "Start with a step-by-step plan",
+      "Look at examples and data first",
+      "Brainstorm several possibilities",
+      "Try the idea out in practice"
+    ],
+    "uzUpdated": "Yangi loyihani qanday boşlaşni afzal körasan?",
+    "uzOptionsUpdated": [
+      "Avval ketma-ket reja tuziş",
+      "Avval misol va ma’lumotlarni örganiş",
+      "Avval bir neçta ğoya öylab köriş",
+      "Avval ğoyani amalda sinab köriş"
+    ],
+    "legacyUz": "Yangi loyiha ustida qanday işlaşni afzal körasan?",
+    "legacyUzOptions": [
+      "Avval ketma-ket reja tuziş",
+      "Avval misol va ma’lumotlarni örganiş",
+      "Avval bir neçta ğoya öylab köriş",
+      "Avval ğoyani amalda sinab köriş"
+    ]
+  },
+  "s12": {
+    "prompt": "What would you like to do more often during your studies?",
+    "options": [
+      "Solve problems using data",
+      "Create and test software",
+      "Present ideas and work with people",
+      "Design and present materials"
+    ],
+    "uzUpdated": "Darslarda qaysi işni köproq qilişni xohlaysan?",
+    "uzOptionsUpdated": [
+      "Ma’lumotlar asosida masalalar yeçiş",
+      "Dasturlar yaratış va sinab köriş",
+      "Taqdimot qiliş va odamlar bilan işlaş",
+      "Materiallarni loyihalaş va bezatiş"
+    ],
+    "legacyUz": "Öqiş paytida qaysi işni köproq qilişni xohlaysan?",
+    "legacyUzOptions": [
+      "Ma’lumotlar asosida masalalar yeçiş",
+      "Dasturlar yaratış va sinab köriş",
+      "Taqdimot qiliş va odamlar bilan işlaş",
+      "Materiallarni loyihalaş va bezatiş"
+    ]
+  },
+  "s13": {
+    "prompt": "Which short course would you like to try next month?",
+    "options": [
+      "Personal finance and budgeting",
+      "Introduction to coding",
+      "Communication and event planning",
+      "Design or a hands-on workshop"
+    ],
+    "uzUpdated": "Kelasi oy qaysi kursni sinab körmoqçisan?",
+    "uzOptionsUpdated": [
+      "Moliya va budjet asoslari",
+      "Dasturlaş asoslari",
+      "Muloqot va tadbirlarni taşkil etiş",
+      "Dizayn yoki amaliy mahorat darsi"
+    ],
+    "legacyUz": "Yaqin bir oyda qaysi kursni sinab körmoqçisan?",
+    "legacyUzOptions": [
+      "Moliya va budjet asoslari",
+      "Dasturlaş asoslari",
+      "Muloqot va tadbirlarni taşkil etiş",
+      "Dizayn yoki amaliy mahorat darsi"
+    ]
+  },
+  "s14": {
+    "prompt": "Which first learning goal would you enjoy?",
+    "options": [
+      "Analyze a simple budget",
+      "Build a small website",
+      "Organize a group meeting",
+      "Create a visual project mock-up"
+    ],
+    "uzUpdated": "Öqişdagi birinçi maqsading nima bölar edi?",
+    "uzOptionsUpdated": [
+      "Xarajatlar böyiça kiçik tahlil qiliş",
+      "Öz kiçik saytimni yaratış",
+      "Guruh uçraşuvini ötkaziş",
+      "Loyihaning körgazmali maketini tayyorlaş"
+    ],
+    "legacyUz": "Birinçi öquv maqsadi sifatida nimani tanlaysan?",
+    "legacyUzOptions": [
+      "Xarajatlar böyiça kiçik tahlil qiliş",
+      "Öz kiçik saytimni yaratış",
+      "Guruh uçraşuvini ötkaziş",
+      "Loyihaning körgazmali maketini tayyorlaş"
+    ]
+  },
+  "s15": {
+    "prompt": "What would you like to include in your portfolio?",
+    "options": [
+      "A report with clear figures",
+      "A working app or website",
+      "An event or team project you organized",
+      "A finished design or handcrafted object"
+    ],
+    "uzUpdated": "Portfoliongda qaysi loyihani körsatişni xohlaysan?",
+    "uzOptionsUpdated": [
+      "Tuşunarli raqamlar bilan hisobot",
+      "Işlaydigan ilova yoki sayt",
+      "Taşkil etilgan tadbir yoki jamoaviy loyiha",
+      "Tayyor dizayn yoki özim yasagan buyum"
+    ],
+    "legacyUz": "Portfoliongda qanday loyihani körsatişni xohlaysan?",
+    "legacyUzOptions": [
+      "Tuşunarli raqamlar bilan hisobot",
+      "Işlaydigan ilova yoki sayt",
+      "Taşkil etilgan tadbir yoki jamoaviy loyiha",
+      "Tayyor dizayn yoki özim yasagan buyum"
+    ]
+  },
+  "bst3-01": {
+    "prompt": "Which task would you choose for a school project?",
+    "options": [
+      "Check a list of bank transactions",
+      "Organize data in a spreadsheet",
+      "Connect computers to a local network",
+      "Design a poster for the project"
+    ]
+  },
+  "bst3-02": {
+    "prompt": "Which topic sounds most interesting?",
+    "options": [
+      "How are tax reports prepared?",
+      "How is shipping organized?",
+      "How are online accounts protected?",
+      "How do mobile and internet signals travel?"
+    ]
+  },
+  "bst3-03": {
+    "prompt": "How would you help a learning center?",
+    "options": [
+      "Organize payment records",
+      "Enter student data into a spreadsheet",
+      "Check the Wi-Fi connection",
+      "Create announcements and banners"
+    ]
+  },
+  "bst3-04": {
+    "prompt": "What would you prefer to do with a table or list?",
+    "options": [
+      "Calculate example tax amounts",
+      "Plan delivery times and destinations",
+      "Review access permissions to data",
+      "Check the condition of communications equipment"
+    ]
+  },
+  "bst3-05": {
+    "prompt": "Which hands-on workshop would you choose?",
+    "options": [
+      "Compare banking records",
+      "Organize digital files",
+      "Try connecting a router and cables",
+      "Make an image in a graphics editor"
+    ]
+  },
+  "bst3-06": {
+    "prompt": "How would you try a new skill?",
+    "options": [
+      "Fill in a sample tax declaration",
+      "Create a delivery route",
+      "Check secure sign-in settings",
+      "Measure a mobile signal"
+    ]
+  },
+  "bst3-07": {
+    "prompt": "Which task would you take at a school event?",
+    "options": [
+      "Check an income and expenses table",
+      "Digitize the attendee list",
+      "Network computers and printers",
+      "Create the event visuals"
+    ]
+  },
+  "bst3-08": {
+    "prompt": "Your school is organizing a fair. What would you help with?",
+    "options": [
+      "Demonstrate a simple sales-tax calculation",
+      "Organize delivery of supplies",
+      "Protect participant details",
+      "Check communication devices"
+    ]
+  },
+  "bst3-09": {
+    "prompt": "Your class wants to improve the computer lab. What would you do?",
+    "options": [
+      "Compare equipment expenses",
+      "Create a digital equipment list",
+      "Set up network connections",
+      "Design clear visual guides"
+    ]
+  },
+  "bst3-10": {
+    "prompt": "What information would you like to work with?",
+    "options": [
+      "Tax payment records",
+      "Lists of shipments and addresses",
+      "Permissions and privacy settings",
+      "Communications signal metrics"
+    ]
+  },
+  "bst3-11": {
+    "prompt": "Which independent project sounds appealing?",
+    "options": [
+      "Sample report on banking calculations",
+      "A neat and useful spreadsheet",
+      "A computer network diagram",
+      "A set of website graphics and colors"
+    ]
+  },
+  "bst3-12": {
+    "prompt": "Which professional would you like to observe?",
+    "options": [
+      "Tax reporting specialist",
+      "Logistics coordinator",
+      "Information security specialist",
+      "Telecommunications engineer"
+    ]
+  },
+  "bst3-13": {
+    "prompt": "Which short course would you try next month?",
+    "options": [
+      "Banking fundamentals",
+      "Spreadsheets and data handling",
+      "Networks and IT support basics",
+      "Graphic design tools"
+    ]
+  },
+  "bst3-14": {
+    "prompt": "Which future project would interest you?",
+    "options": [
+      "Make tax reporting easier",
+      "Improve the delivery of goods",
+      "Improve the school website’s security",
+      "Improve internet and communications quality"
+    ]
+  },
+  "bst3-15": {
+    "prompt": "Which completed project would you like in your portfolio?",
+    "options": [
+      "A banking operations report",
+      "A data spreadsheet",
+      "A configured small network",
+      "A poster or visual brand mockup"
+    ]
+  }
+}
