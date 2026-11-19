@@ -56,8 +56,7 @@ export const BST_BOT_UI = {
     "admission": "📝 <b>Qabul haqida</b>\n\nDastlab testdan o‘ting. Keyin tavsiya etilgan yo‘nalishni tanlab, saytda F.I.Sh., tug‘ilgan sana, maktab va maktabni bitirgan/bitirmagan holatini ko‘rsatasiz. Ariza yuborilishi qabul kafolati emas.",
     "news": "📢 E’lonlar tez orada joylashtiriladi.",
     "resources": "📚 O‘quv resurslari keyinchalik qo‘shiladi.",
-    "admin": "👨‍💼 Texnikum ma’muriyati bilan bog‘lanish uchun rasmiy aloqa kanallaridan foydalaning.\nArizalar BST Navigator boshqaruv panelida ko‘rib chiqiladi.",
-    "privacy": "🔒 Agar 18 yoshga to‘lmagan bo‘lsangiz, ariza yuborishga ota-ona yoki qonuniy vakil roziligi kerak."
+    "admin": "👨‍💼 Texnikum ma’muriyati bilan bog‘lanish uchun rasmiy aloqa kanallaridan foydalaning.\nArizalar BST Navigator boshqaruv panelida ko‘rib chiqiladi."
   },
   "ru": {
     "welcome": "👋 <b>Добро пожаловать в бот Бухарского налогового техникума!</b>\n\nBST Navigator поможет выбрать направление обучения.\n\n📱 Сначала поделитесь <b>своим номером Telegram</b> с помощью кнопки. Номер используется для входа на сайт и связи по заявке.",
@@ -80,8 +79,7 @@ export const BST_BOT_UI = {
     "admission": "📝 <b>Поступление</b>\n\nПосле теста выберите рекомендованную программу. В заявке на сайте укажите ФИО, дату рождения, школу и статус обучения. Заявка не гарантирует зачисление.",
     "news": "📢 Объявления появятся здесь позже.",
     "resources": "📚 Учебные материалы будут опубликованы позже.",
-    "admin": "👨‍💼 Для связи с администрацией используйте официальные каналы техникума.\nЗаявки рассматриваются в панели BST Navigator.",
-    "privacy": "🔒 Для подачи заявки несовершеннолетнему требуется разрешение родителя или законного представителя."
+    "admin": "👨‍💼 Для связи с администрацией используйте официальные каналы техникума.\nЗаявки рассматриваются в панели BST Navigator."
   },
   "en": {
     "welcome": "👋 <b>Welcome to Bukhara Tax Technical College!</b>\n\nBST Navigator helps you explore educational programs.\n\n📱 First share <b>your own Telegram contact</b> using the button. Your number is used for website login and application contact.",
@@ -104,8 +102,7 @@ export const BST_BOT_UI = {
     "admission": "📝 <b>Admissions</b>\n\nTake the assessment first. Then choose a recommended program and provide your full name, birth date, school and school status on the website. Submitting an application does not guarantee admission.",
     "news": "📢 Announcements will be posted here.",
     "resources": "📚 Learning materials will be available soon.",
-    "admin": "👨‍💼 Use the college's official channels to contact staff. Applications are reviewed in BST Navigator's administration panel.",
-    "privacy": "🔒 Minors need permission from a parent or legal guardian to submit an application."
+    "admin": "👨‍💼 Use the college's official channels to contact staff. Applications are reviewed in BST Navigator's administration panel."
   }
 } as const;
 

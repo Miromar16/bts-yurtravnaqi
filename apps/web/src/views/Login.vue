@@ -32,7 +32,7 @@ async function submit(){
    if(['admin','consultant'].includes(user.role) && import.meta.env.VITE_ADMIN_URL)window.location.assign(import.meta.env.VITE_ADMIN_URL)
    else router.push('/dashboard')
   }
- }catch(e:any){error.value=e.message}finally{working.value=false}
+ }catch(e:any){error.value=String(e?.message||'').includes('Telegram botida /start')?t('Сначала открой BST Navigator в Telegram, нажми /start и отправь свой контакт.','Avval BST Navigator botiga kiring, /start ni bosing va o‘z kontaktingizni yuboring.','First open BST Navigator in Telegram, press /start, and share your own contact.'):e.message}finally{working.value=false}
 }
 function restart(){requestId.value='';code.value='';error.value=''}
 </script>
@@ -47,7 +47,7 @@ function restart(){requestId.value='';code.value='';error.value=''}
   <RouterLink to="/" class="back-link"><ArrowLeft :size="16"/>{{t('На главную','Boş sahifaga qaytiş','Back to home')}}</RouterLink>
   <span class="eyebrow"><span class="gold-dot"></span>{{t('ВХОД ПО ТЕЛЕФОНУ','TELEFON ORQALI KIRIŞ','PHONE SIGN-IN')}}</span>
   <h2>{{codeSent?t('Подтверди номер','Raqamni tasdiqla','Verify your number'):t('Войди в личный кабинет','Şaxsiy kabinetga kir','Sign in to your dashboard')}}</h2>
-  <p class="muted">{{codeSent?t('Код подтверждения создан для указанного номера.','Telefon raqaming uçun tasdiqlaş kodi yaratildi.','A verification code was created for your phone.'):t('Email и пароль не нужны. Только номер телефона.','Email va parol kerak emas. Faqat telefon raqami.','No email or password required. Just your phone number.')}}</p>
+  <p class="muted">{{codeSent?t('Код отправлен сообщением в Telegram-бот BST Navigator. Проверь уведомления.','Kod BST Navigator Telegram botiga yuborildi. Bildirishnomalarni tekshiring.','A verification code was sent to your BST Navigator Telegram bot chat.'):t('Email и пароль не нужны. Только номер телефона.','Email va parol kerak emas. Faqat telefon raqami.','No email or password required. Just your phone number.')}}</p>
   <form @submit.prevent="submit" class="form-stack">
    <label>{{t('Номер телефона','Telefon raqami','Phone number')}}
     <span class="auth-phone-field"><span class="auth-phone-prefix"><Phone :size="17"/> +998</span>
@@ -58,7 +58,7 @@ function restart(){requestId.value='';code.value='';error.value=''}
    <label v-if="codeSent">{{t('Шестизначный код','6 xonali kod','6-digit verification code')}}
     <span class="field-icon"><KeyRound :size="19"/><input v-model="code" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" placeholder="000000" required class="auth-otp-input"/></span>
    </label>
-   <p v-if="codeSent" class="auth-demo-hint"><ShieldCheck :size="18"/>{{t('Локальная версия: код появляется в терминале backend с пометкой','Lokal versiya: kod backend terminalida quyidagi belgi bilan körsatiladi','Local version: the code appears in the backend terminal under')}} <strong>[BST LOCAL OTP]</strong>. {{t('Перед публикацией потребуется SMS-сервис.','Ommaviy işga tuşirişdan oldin SMS xizmati kerak.','SMS delivery is required before public launch.')}}</p>
+   <p v-if="codeSent" class="auth-demo-hint"><ShieldCheck :size="18"/>{{t('Код придёт от бота BST Navigator в Telegram. Если ты ещё не пользовался ботом, открой его, нажми /start и отправь свой контакт.','Kod BST Navigator Telegram botidan keladi. Avval botda /start tugmasini bosing va o‘z kontaktingizni yuboring.','The BST Navigator bot will message your code in Telegram. First start the bot and share your own contact.')}}</p>
    <p v-if="error" class="error-text" role="alert">{{error}}</p>
    <button class="btn btn-primary btn-xl full" :disabled="working||normalizedDigits.length!==9">{{working?t('Проверяем…','Tekşirilmoqda…','Checking…'):codeSent?t('Подтвердить и войти','Tasdiqlaş va kiriş','Verify and sign in'):t('Получить код','Kod oliş','Get code')}} <ArrowRight :size="18"/></button>
   </form>

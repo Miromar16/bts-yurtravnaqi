@@ -33,7 +33,7 @@ npm run dev
 Edit **`apps/api/.env`** (never commit or send it):
 
 ```
-TELEGRAM_BOT_TOKEN="123456:REPLACE_WITH_YOUR_BOTFATHER_TOKEN"
+TELEGRAM_BOT_TOKEN="REPLACE_WITH_NEW_BOT_TOKEN"
 BST_PUBLIC_WEB_URL="https://your-real-public-domain.uz"
 BST_BOT_API_URL="http://127.0.0.1:3000"
 ```

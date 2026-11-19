@@ -168,6 +168,28 @@ async function verifyTelegramOtp(telegramId:string,code:string,allowStaffReq?:R)
  await prisma.user.update({where:{id:user.id},data:{phoneVerifiedAt:now}})
  return {token:await issueHandoff(user.id),expiresIn:300}
 }
+// Telegram itself verifies the sender's own contact.user_id. That proof is
+// enough to link a bot visitor; an extra chat OTP is unnecessary here.
+async function verifyTelegramOwnContact(telegramId:string,phone:string){
+ const byTelegram=await prisma.user.findUnique({where:{telegramId}})
+ if(byTelegram?.phone&&byTelegram.phone!==phone)throw bad(409,'Telegram boshqa raqamga bog‘langan')
+ const byPhone=await prisma.user.findUnique({where:{phone}})
+ if(byPhone){
+  studentOnly(byPhone)
+  if(byPhone.telegramId&&byPhone.telegramId!==telegramId)throw bad(409,'Telefon boshqa Telegram profiliga bog‘langan')
+ }
+ if(byTelegram&&byPhone&&byTelegram.id!==byPhone.id)throw bad(409,'Raqam boshqa profilga bog‘langan')
+ const now=new Date()
+ const user=byTelegram
+  ?await prisma.user.update({where:{id:byTelegram.id},data:{phone,phoneVerifiedAt:now}})
+  :byPhone
+    ?await prisma.user.update({where:{id:byPhone.id},data:{telegramId,phoneVerifiedAt:now}})
+    :await prisma.user.create({data:{telegramId,phone,phoneVerifiedAt:now,role:'student'}})
+ studentOnly(user)
+ // Clear previous bot OTP state and invalidate older single-use test URLs.
+ await prisma.telegramOtpChallenge.deleteMany({where:{telegramId}})
+ return user
+}
 app.post('/api/telegram/bot/contact',limiter,asyncRoute(async(req,res)=>{
  requireBotBridge(req)
  const {telegramId,phone}=z.object({telegramId:botIdentity,phone:z.string().regex(/^\+998\d{9}$/)}).parse(req.body)
@@ -257,39 +279,60 @@ app.post('/api/telegram/consume',limiter,asyncRoute(async(req,res)=>{
  res.json({ok:true,user:{id:ticket.user.id,phone:ticket.user.phone,role:'student'}})
 }))
 
-// Phone sign-in: one-time code, no email/password. SMS provider deliberately not faked.
-// Local demo only: print code to the backend terminal, available on loopback.
-type OtpChallenge = {phone:string;digest:Buffer;expiresAt:number;attempts:number}
-const otpChallenges = new Map<string,OtpChallenge>()
-const lastOtpRequest = new Map<string,number>()
-const otpDigest = (id:string,code:string) => createHash('sha256').update(`${id}:${code}:${jwtSecret}`).digest()
-const phoneSchema=z.string().regex(/^\+998\d{9}$/,'Raqam +998XXXXXXXXX formatida bölişi kerak')
-const devPhoneOtpEnabled=(req:R)=>workerEnv.NODE_ENV!=='production'&&workerEnv.BST_DEV_OTP!=='false'&&/^(127\.0\.0\.1|::1|::ffff:127\.0\.0\.1)$/.test(req.ip||'')
+// Website login: a persistent D1 challenge is delivered into the Telegram
+// chat previously linked by sharing the user's own contact with the bot.
+// This is NOT SMS and does not work with phone numbers that have not started our bot.
+const phoneSchema=z.string().regex(/^\+998\d{9}$/,'Raqam +998XXXXXXXXX formatida bo‘lishi kerak')
+const websiteOtpDigest=(id:string,code:string)=>createHash('sha256').update(`${id}:${code}:${jwtSecret}`).digest('hex')
+type WebsiteOtpRow={requestId:string,userId:string,codeHash:string,expiresAt:number,attempts:number}
 app.post('/api/auth/phone/request',limiter,asyncRoute(async(req,res)=>{
  const {phone}=z.object({phone:phoneSchema}).parse(req.body)
- if(!devPhoneOtpEnabled(req))throw bad(503,'SMS xizmati sozlanmagan. Lokal rejimdan foydalaning.')
+ const user=await prisma.user.findUnique({where:{phone}})
+ if(!user||!user.telegramId||!user.phoneVerifiedAt||user.role!=='student')
+  throw bad(409,'Avval BST Navigator Telegram botida /start tugmasini bosing va o‘z kontaktingizni yuboring.')
  const now=Date.now()
- for(const [id,c] of otpChallenges)if(c.expiresAt<now)otpChallenges.delete(id)
- const last=lastOtpRequest.get(phone)||0
- if(now-last<60_000)throw bad(429,'Yangi kodni 60 soniyadan keyin sörang')
- const id=randomUUID(), code=String(randomInt(0,1_000_000)).padStart(6,'0')
- otpChallenges.set(id,{phone,digest:otpDigest(id,code),expiresAt:now+5*60_000,attempts:0})
- lastOtpRequest.set(phone,now)
- console.log(`[BST LOCAL OTP] ${phone}: ${code} (5 daqiqa amal qiladi)`)
- res.json({requestId:id,expiresIn:300,delivery:'local-terminal'})
+ // A durable per-user cooldown across Worker isolates (not a JS Map).
+ const recent=await workerEnv.DB.prepare('SELECT issuedAt FROM WebsitePhoneOtp WHERE userId = ? ORDER BY issuedAt DESC LIMIT 1')
+  .bind(user.id).first<{issuedAt:number}>()
+ if(recent&&now-Number(recent.issuedAt)<60_000)throw bad(429,'Yangi kodni 60 soniyadan keyin so‘rang')
+ await workerEnv.DB.prepare('DELETE FROM WebsitePhoneOtp WHERE userId = ? OR expiresAt <= ?').bind(user.id,now).run()
+ const requestId=randomUUID(),code=String(randomInt(0,1_000_000)).padStart(6,'0')
+ await workerEnv.DB.prepare('INSERT INTO WebsitePhoneOtp (requestId,userId,codeHash,issuedAt,expiresAt,attempts) VALUES (?,?,?,?,?,0)')
+  .bind(requestId,user.id,websiteOtpDigest(requestId,code),now,now+300_000).run()
+ try{
+  const language=await telegramLanguage(user.telegramId)
+  const notice=language==='ru'
+   ?`🔐 BST Navigator — код для входа на сайт: <code>${code}</code>\n⏱ Действует 5 минут. Никому не сообщайте.`
+   :language==='en'
+    ?`🔐 BST Navigator — website sign-in code: <code>${code}</code>\n⏱ Valid for 5 minutes. Do not share it.`
+    :`🔐 BST Navigator — saytga kirish kodi: <code>${code}</code>\n⏱ Kod 5 daqiqa amal qiladi. Hech kimga bermang.`
+  await telegramSend(user.telegramId,notice,undefined,true)
+ }catch(e){
+  await workerEnv.DB.prepare('DELETE FROM WebsitePhoneOtp WHERE requestId = ?').bind(requestId).run()
+  console.error('Telegram site login delivery failed',e instanceof Error?e.message:'unknown')
+  throw bad(502,'Telegramga kod yuborilmadi. Botni ochib qayta urinib ko‘ring.')
+ }
+ res.json({requestId,expiresIn:300,delivery:'telegram-bot'})
 }))
 app.post('/api/auth/phone/verify',limiter,asyncRoute(async(req,res)=>{
  const {requestId,code}=z.object({requestId:z.string().uuid(),code:z.string().regex(/^\d{6}$/)}).parse(req.body)
- const c=otpChallenges.get(requestId)
- if(!c||c.expiresAt<Date.now())throw bad(401,'Kodning amal qiliş muddati tugagan. Yangi kod sörang.')
- c.attempts++
- if(c.attempts>5){otpChallenges.delete(requestId);throw bad(429,'Urinışlar soni tügadi. Yangi kod sörang.')}
- if(!timingSafeEqual(c.digest,otpDigest(requestId,code)))throw bad(401,'Tasdiqlaş kodi notögri')
- otpChallenges.delete(requestId)
- let user=await prisma.user.findUnique({where:{phone:c.phone}})
- if(!user)user=await prisma.user.create({data:{phone:c.phone,phoneVerifiedAt:new Date(),role:'student'}})
- else if(!user.phoneVerifiedAt)user=await prisma.user.update({where:{id:user.id},data:{phoneVerifiedAt:new Date()}})
- setAuthCookie(res,{id:user.id,role:user.role,authVersion:2})
+ const row=await workerEnv.DB.prepare('SELECT requestId,userId,codeHash,expiresAt,attempts FROM WebsitePhoneOtp WHERE requestId = ?')
+  .bind(requestId).first<WebsiteOtpRow>()
+ const now=Date.now()
+ if(!row||Number(row.expiresAt)<=now)throw bad(401,'Kod eskirgan. Yangi kod so‘rang.')
+ if(Number(row.attempts)>=5)throw bad(429,'Urinishlar soni tugadi. Yangi kod so‘rang.')
+ const expected=Buffer.from(row.codeHash,'hex'),actual=Buffer.from(websiteOtpDigest(requestId,code),'hex')
+ if(expected.length!==actual.length||!timingSafeEqual(expected,actual)){
+  await workerEnv.DB.prepare('UPDATE WebsitePhoneOtp SET attempts = attempts + 1 WHERE requestId = ? AND attempts < 5')
+   .bind(requestId).run()
+  throw bad(401,'Tasdiqlash kodi noto‘g‘ri')
+ }
+ const consumed=await workerEnv.DB.prepare('DELETE FROM WebsitePhoneOtp WHERE requestId = ? AND expiresAt > ? AND attempts < 5 AND codeHash = ?')
+  .bind(requestId,now,row.codeHash).run()
+ if((consumed.meta?.changes||0)!==1)throw bad(401,'Kod allaqachon ishlatilgan yoki eskirgan')
+ const user=await prisma.user.findUnique({where:{id:row.userId}})
+ if(!user||user.role!=='student'||!user.telegramId||!user.phoneVerifiedAt)throw bad(401,'Profil tasdiqlanmagan')
+ setAuthCookie(res,{id:user.id,role:'student',authVersion:2})
  await prisma.testSession.updateMany({where:{guestKey:req.guestKey,userId:null},data:{userId:user.id,guestKey:null}})
  res.json({user:{id:user.id,phone:user.phone,role:user.role}})
 }))
@@ -707,8 +750,8 @@ app.delete('/api/directions/:id',asyncRoute(async(req,res)=>{
 }))
 
 // ================= Telegram webhook: no persistent Python process required =================
-// The legacy Python bot's menu is ported here. Contact/OTP are still handled by
-// beginTelegramOtp/verifyTelegramOtp and website handoff remains one-time.
+// The legacy Python bot's menu is ported here. The Cloudflare webhook now
+// verifies contact ownership directly; website sign-in codes go to Telegram.
 type TelegramLang = 'uz'|'ru'|'en'
 type TelegramMenuAction = 'test'|'programs'|'about'|'admission'|'news'|'resources'|'admin'|'language'
 const telegramActionNames: TelegramMenuAction[] = ['test','programs','about','admission','news','resources','admin','language']
@@ -777,7 +820,7 @@ function telegramTestLink(token:string,lang:TelegramLang){
  let origin=''
  try{const site=new URL(raw);if(site.protocol==='https:')origin=site.origin}catch{}
  if(!origin)throw bad(503,'Set PUBLIC_SITE_ORIGIN to the deployed HTTPS site')
- return `${origin}/test?bst_login=${encodeURIComponent(token)}&lang=${lang}`
+ return `${origin}/?bst_login=${encodeURIComponent(token)}&lang=${lang}`
 }
 async function sendTelegramTest(chat:string,id:string,lang:TelegramLang){
  const user=await prisma.user.findUnique({where:{telegramId:id}})
@@ -797,10 +840,22 @@ app.post('/api/telegram/webhook',asyncRoute(async(req,res)=>{
  const id=String(sender.id),chat=String(message.chat.id),text=String(message.text||'').trim()
  const languageChoice=telegramChoiceMap[text]
  let lang=await telegramLanguage(id)
+ if(text==='/start'){
+  // Always let visitors choose their language before showing a contact request or menu.
+  await telegramSend(chat,telegramText[lang].choose_language,languageTelegramKeyboard())
+  res.json({ok:true});return
+ }
  if(languageChoice){
   lang=languageChoice
   await saveTelegramLanguage(id,lang)
-  await telegramSend(chat,telegramText[lang].menu,mainTelegramKeyboard(lang))
+  // Returning verified users get the menu and a fresh start link.
+  const verifiedUser=await prisma.user.findUnique({where:{telegramId:id},select:{phone:true,phoneVerifiedAt:true}})
+  if(verifiedUser?.phone&&verifiedUser.phoneVerifiedAt){
+   await sendTelegramTest(chat,id,lang)
+   await telegramSend(chat,telegramText[lang].menu,mainTelegramKeyboard(lang))
+  }else{
+   await telegramSend(chat,telegramText[lang].welcome,contactTelegramKeyboard(lang),true)
+  }
   res.json({ok:true});return
  }
  const selection=telegramSelectAction(text)
@@ -808,9 +863,7 @@ app.post('/api/telegram/webhook',asyncRoute(async(req,res)=>{
   lang=selection.lang
   await saveTelegramLanguage(id,lang)
  }
- if(text==='/start'){
-  await telegramSend(chat,telegramText[lang].welcome+'\n\n'+telegramText[lang].privacy,contactTelegramKeyboard(lang),true)
- }else if(text==='/menu'||/^🏠 (Asosiy menyu|Главное меню|Main menu)$/.test(text)){
+ if(text==='/menu'||/^🏠 (Asosiy menyu|Главное меню|Main menu)$/.test(text)){
   await telegramSend(chat,telegramText[lang].menu,mainTelegramKeyboard(lang))
  }else if(text==='/language'||selection?.action==='language'){
   await telegramSend(chat,telegramText[lang].choose_language,languageTelegramKeyboard())
@@ -821,25 +874,15 @@ app.post('/api/telegram/webhook',asyncRoute(async(req,res)=>{
   if(phone.length===9)phone='998'+phone
   if(!/^998\d{9}$/.test(phone)){await telegramSend(chat,telegramText[lang].bad_phone,contactTelegramKeyboard(lang));res.json({ok:true});return}
   try{
-   const code=await beginTelegramOtp(id,'+'+phone)
-   const otpLabel=({uz:'🔐 Tasdiqlash kodingiz',ru:'🔐 Ваш код подтверждения',en:'🔐 Verification code'} as const)[lang]
-   const expires=({uz:'Kodni shu chatga yuboring. 5 daqiqa amal qiladi.',ru:'Отправьте этот код в чат. Действует 5 минут.',en:'Send this code here. Valid for 5 minutes.'} as const)[lang]
-   await telegramSend(chat,`${otpLabel}: <code>${code}</code>\n${expires}`,{remove_keyboard:true},true)
-  }catch(e){
-   if((e as {status?:number}).status===429)await telegramSend(chat,'⌛ Yangi kodni 60 soniyadan keyin so‘rashingiz mumkin.')
-   else if((e as {status?:number}).status===403||(e as {status?:number}).status===409)await telegramSend(chat,'Bu raqam boshqa profilga bog‘langan. Texnikumga murojaat qiling.')
-   else throw e
-  }
- }else if(/^\d{6}$/.test(text)){
-  // Existing OTP verification and one-time website handoff are unchanged.
-  try{
-   const result=await verifyTelegramOtp(id,text)
-   const verified=({uz:'✅ Telegram tasdiqlandi! Sinfingizni tanlash va testni boshlash uchun tugmani bosing.',ru:'✅ Telegram подтверждён! Выберите класс и начните тест.',en:'✅ Telegram verified! Choose your grade and start the test.'} as const)[lang]
-   await telegramSend(chat,verified,{inline_keyboard:[[{text:telegramText[lang].test_button,url:telegramTestLink(result.token,lang)}]]})
+   // Telegram supplies the logged-in user's own phone contact and user_id.
+   const user=await verifyTelegramOwnContact(id,'+'+phone)
+   const token=await issueHandoff(user.id)
+   const verified=({uz:'✅ Kontakt tasdiqlandi! Testni boshlash uchun tugmani bosing.',ru:'✅ Контакт подтверждён! Нажмите «Начать тест».',en:'✅ Contact verified! Press Start test.'} as const)[lang]
+   await telegramSend(chat,verified,{inline_keyboard:[[{text:telegramText[lang].test_button,url:telegramTestLink(token,lang)}]]})
    await telegramSend(chat,telegramText[lang].menu,mainTelegramKeyboard(lang))
   }catch(e){
-   const code=(e as {status?:number}).status
-   if(code===401||code===429)await telegramSend(chat,({uz:'❌ Kod noto‘g‘ri yoki eskirgan. Qayta urinib ko‘ring yoki /start ni bosing.',ru:'❌ Код неверный или истёк. Попробуйте снова или нажмите /start.',en:'❌ Invalid or expired code. Retry or use /start.'} as const)[lang])
+   if((e as {status?:number}).status===403||(e as {status?:number}).status===409)
+    await telegramSend(chat,'Bu raqam boshqa profilga bog‘langan. Texnikumga murojaat qiling.')
    else throw e
   }
  }else if(text==='/test'||selection?.action==='test'){
