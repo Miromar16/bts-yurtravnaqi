@@ -23,7 +23,7 @@ const localized=(copy:Multilingual)=>store.lang==='uz'?modernUz(copy.uz):copy[st
 const displayName=(person:Alumni)=>person.displayLabel?localized(person.displayLabel):person.name
 // Ulugbek's photo and graduation/job details were supplied by the project owner.
 // The additional graduate photo, name and 2024 graduation year for Sodiqov Jahongir were supplied by the project owner.
-// Other entries are fictional demo profiles. Verify permission before public release.
+// Only profiles submitted for the project are displayed; independently verify permission and details.
 const alumni:Alumni[] = [
   {
     name:'Soxibov Ulugbek', year:'2025', submitted:true,
@@ -34,20 +34,6 @@ const alumni:Alumni[] = [
       en:'Graduated from Buxoro Soliq Texnikumi in 2025. Works as a programmer.'
     },
     photo:'/alumni/soxibov-ulugbek.jpg',
-    fallback:'/alumni/alumni-2.svg'
-  },
-  {
-    name:'Dilnoza Rahimova', year:'2025',
-    role:{ru:'Финансы и аналитика',uz:'Moliya va tahlil',en:'Finance & analytics'},
-    story:{ru:'Интересуется финансовым учётом и анализом данных.',uz:'Moliyaviy hisob va ma’lumotlar tahliliga qiziqadi.',en:'Explores financial reporting and data analytics.'},
-    photo:'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=640&h=930&fit=crop&crop=faces&auto=format&q=85',
-    fallback:'/alumni/alumni-1.svg'
-  },
-  {
-    name:'Shohruh Karimov', year:'2024',
-    role:{ru:'Разработка сайтов',uz:'Web dasturlash',en:'Web development'},
-    story:{ru:'Создаёт веб-проекты и изучает цифровые продукты.',uz:'Web-loyihalar yaratadi va raqamli mahsulotlarni o‘rganadi.',en:'Builds web projects and explores digital products.'},
-    photo:'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=640&h=930&fit=crop&crop=faces&auto=format&q=85',
     fallback:'/alumni/alumni-2.svg'
   },
   {
@@ -62,27 +48,6 @@ const alumni:Alumni[] = [
     },
     photo:'/alumni/jahon_nogiron.jpg',
     fallback:'/alumni/alumni-3.svg'
-  },
-  {
-    name:'Bekzod Nematov', year:'2023',
-    role:{ru:'Аналитика данных',uz:'Ma’lumotlar tahlili',en:'Data analytics'},
-    story:{ru:'Изучает таблицы, диаграммы и прикладную аналитику.',uz:'Jadvallar, diagrammalar va amaliy tahlilni o‘rganadi.',en:'Works with spreadsheets, charts and practical analysis.'},
-    photo:'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=640&h=930&fit=crop&crop=faces&auto=format&q=85',
-    fallback:'/alumni/alumni-4.svg'
-  },
-  {
-    name:'Maftuna Rasulova', year:'2024',
-    role:{ru:'Управление проектами',uz:'Loyihalarni boshqarish',en:'Project management'},
-    story:{ru:'Любит командную работу и организацию полезных инициатив.',uz:'Jamoaviy ish va foydali tashabbuslarni tashkil etishga qiziqadi.',en:'Enjoys teamwork and organizing meaningful projects.'},
-    photo:'https://images.unsplash.com/photo-1517841905240-472988babdf9?w=640&h=930&fit=crop&crop=faces&auto=format&q=85',
-    fallback:'/alumni/alumni-5.svg'
-  },
-  {
-    name:'Azizbek Usmonov', year:'2025',
-    role:{ru:'Цифровые технологии',uz:'Raqamli texnologiyalar',en:'Digital technologies'},
-    story:{ru:'Исследует технологии и удобные решения для людей.',uz:'Texnologiyalar va odamlar uchun qulay yechimlarni izlaydi.',en:'Explores technology and solutions that help people.'},
-    photo:'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=640&h=930&fit=crop&crop=faces&auto=format&q=85',
-    fallback:'/alumni/alumni-6.svg'
   }
 ]
 const rail = ref<HTMLElement|null>(null)
@@ -227,9 +192,9 @@ onUnmounted(()=>{
   <div class="container bst-showcase-heading">
     <div class="bst-showcase-eyebrow"><span class="bst-showcase-dot"></span> BST NAVIGATOR / ALUMNI</div>
     <h2>{{tr('Наши выпускники','Bitiruvchilarimiz','Our graduates')}}<span class="bst-showcase-comma">,</span> <em>{{tr('наш повод гордиться','bizning faxrimiz','our pride')}}</em></h2>
-    <p>{{tr('Знакомься с выпускниками и учащимися BST. Часть карточек пока демонстрационные.',
-    'BST bitiruvchilari va o‘quvchilari bilan tanish. Ayrim kartalar hozircha namunaviy.',
-    'Meet BST graduates. Some profiles are still fictional demos.')}}</p>
+    <p>{{tr('Истории выпускников Buxoro Soliq Texnikumi.',
+    'Buxoro Soliq Texnikumi bitiruvchilari bilan tanishing.',
+    'Meet graduates of Buxoro Soliq Texnikumi.')}}</p>
   </div>
   <div class="bst-showcase-gallery">
     <div ref="rail" class="bst-showcase-rail" role="region" tabindex="0"
@@ -245,10 +210,9 @@ onUnmounted(()=>{
             </div>
             <div class="bst-showcase-poster">
               <div class="bst-showcase-poster-lines" aria-hidden="true"></div>
-              <img class="bst-showcase-portrait" :src="person.photo" :alt="person.submitted ? displayName(person) : tr('Демонстрационный портрет','Namunaviy surat','Demo portrait') + ': ' + person.name" :loading="copy===2||index>3?'lazy':'eager'" decoding="async" @error="fallback($event,person)" draggable="false"/>
+              <img class="bst-showcase-portrait" :src="person.photo" :alt="displayName(person)" :loading="copy===2||index>3?'lazy':'eager'" decoding="async" @error="fallback($event,person)" draggable="false"/>
               <div class="bst-showcase-poster-shade"></div>
               <div class="bst-showcase-poster-logo"><span>BST</span><span>NAVIGATOR</span></div>
-              <span v-if="!person.submitted" class="bst-showcase-demo">{{tr('ДЕМО', 'NAMUNA','DEMO')}}</span>
               <div class="bst-showcase-poster-number" aria-hidden="true">{{person.year}}</div>
               <div class="bst-showcase-poster-bottom">
                 <span class="bst-showcase-poster-kicker">{{person.student?tr('УЧАЩИЙСЯ BST','BST O‘QUVCHISI','BST STUDENT'):tr('ИСТОРИЯ ВЫПУСКНИКА','BITIRUVCHI HIKOYASI','GRADUATE STORY')}}</span>
@@ -278,8 +242,8 @@ onUnmounted(()=>{
       <button type="button" :aria-label="tr('Следующие','Keyingi','Next')" @click="next"><ArrowRight :size="20"/></button>
     </div>
   </div>
-  <p class="container bst-showcase-disclaimer">* {{tr('Фото и сведения о Soxibov Ulugbek, а также фотография учащегося, предоставлены для проекта и не проверялись независимо. Имя Sodiqov Jahongir предоставлено для проекта и независимо не проверялось. Остальные профили демонстрационные.',
-  'Soxibov Ulugbek haqidagi ma’lumotlar va o‘quvchimizning surati loyiha uchun taqdim etilgan, mustaqil tekshirilmagan. Sodiqov Jahongir ismi loyiha uchun berilgan va mustaqil tekshirilmagan. Qolgan profillar namunaviy.',
-  'Soxibov Ulugbek’s details and the second graduate photo were submitted for this project and have not been independently verified. The name and 2024 graduation year for Sodiqov Jahongir were supplied for the project and have not been independently verified. All other profiles are demos.')}}</p>
+  <p class="container bst-showcase-disclaimer">* {{tr('Фото и сведения о Soxibov Ulugbek, а также фотография учащегося, предоставлены для проекта и не проверялись независимо. Имя Sodiqov Jahongir предоставлено для проекта и независимо не проверялось.',
+  'Soxibov Ulugbek haqidagi ma’lumotlar va o‘quvchimizning surati loyiha uchun taqdim etilgan, mustaqil tekshirilmagan. Sodiqov Jahongir ismi loyiha uchun berilgan va mustaqil tekshirilmagan.',
+  'Soxibov Ulugbek’s details and the second graduate photo were submitted for this project and have not been independently verified. The name and 2024 graduation year for Sodiqov Jahongir were supplied for the project and have not been independently verified.')}}</p>
 </section>
 </template>

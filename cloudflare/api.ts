@@ -92,9 +92,19 @@ function requireLogin(req:R){if(!req.identity)throw bad(401,'Avval tizimga kirin
 function requireAdmin(req:R){const id=requireLogin(req);if(!['admin','consultant'].includes(id.role))throw bad(403,'Ruxsat yetarli emas');return id}
 function requireSuperAdmin(req:R){const id=requireLogin(req);if(id.role!=='admin')throw bad(403,'Faqat administrator uçun');return id}
 function setAuthCookie(res:Response,payload:Claims){const jwt=sign(payload,jwtSecret!,{expiresIn:'7d'});res.cookie(authCookie,jwt,{httpOnly:true,sameSite:'lax',secure:workerEnv.NODE_ENV==='production',maxAge:7*86400_000})}
+// A JWT alone is not proof of a still-existing account (e.g. after production reset).
+// Recheck the D1 user and their verified phone for every assessment operation.
+async function requireVerifiedStudent(req:R){
+ const identity=requireLogin(req)
+ const user=await prisma.user.findUnique({where:{id:identity.id},select:{id:true,role:true,phone:true,phoneVerifiedAt:true}})
+ if(!user||user.role!=='student'||!user.phone||!user.phoneVerifiedAt)
+  throw bad(401,'Avval telefon raqamingizni tasdiqlab, ro‘yxatdan o‘ting')
+ return user
+}
 async function ownerSession(req:R,id:string){
+ const user=await requireVerifiedStudent(req)
  const session=await prisma.testSession.findUnique({where:{id}})
- if(!session||!(session.userId && session.userId===req.identity?.id || !session.userId && session.guestKey===req.guestKey))throw bad(404,'Test topilmadi')
+ if(!session||session.userId!==user.id)throw bad(404,'Test topilmadi')
  return session
 }
 function presentProgram(program:any){return {
@@ -333,7 +343,7 @@ app.post('/api/auth/phone/verify',limiter,asyncRoute(async(req,res)=>{
  const user=await prisma.user.findUnique({where:{id:row.userId}})
  if(!user||user.role!=='student'||!user.telegramId||!user.phoneVerifiedAt)throw bad(401,'Profil tasdiqlanmagan')
  setAuthCookie(res,{id:user.id,role:'student',authVersion:2})
- await prisma.testSession.updateMany({where:{guestKey:req.guestKey,userId:null},data:{userId:user.id,guestKey:null}})
+ // Never transfer anonymous sessions from a shared browser to a newly verified account.
  res.json({user:{id:user.id,phone:user.phone,role:user.role}})
 }))
 // Legacy email/password endpoints deliberately disabled: phone is the only login method.
@@ -342,8 +352,13 @@ app.post('/api/auth/register',(_req,res)=>res.status(410).json({error:'Telefon r
 app.post('/api/auth/logout',(_req,res)=>{res.clearCookie(authCookie);res.json({ok:true})})
 app.get('/api/auth/me',asyncRoute(async(req,res)=>{
  if(!req.identity){res.json({user:null});return}
- const user=await prisma.user.findUnique({where:{id:req.identity.id},select:{id:true,phone:true,role:true,profile:true}})
- res.json({user:user||null})
+ const user=await prisma.user.findUnique({where:{id:req.identity.id},select:{id:true,phone:true,phoneVerifiedAt:true,role:true,profile:true}})
+ if(!user || (user.role==='student' && (!user.phone || !user.phoneVerifiedAt))){
+  res.clearCookie(authCookie)
+  res.json({user:null})
+  return
+ }
+ res.json({user:{id:user.id,phone:user.phone,role:user.role,profile:user.profile}})
 }))
 app.delete('/api/auth/me',asyncRoute(async(req,res)=>{
  const user=requireLogin(req)
@@ -356,7 +371,8 @@ app.delete('/api/auth/me',asyncRoute(async(req,res)=>{
 }))
 
 // Versioned testing
-app.get('/api/tests/current',asyncRoute(async(_req,res)=>{
+app.get('/api/tests/current',asyncRoute(async(req,res)=>{
+ await requireVerifiedStudent(req)
  const test=await prisma.testVersion.findFirst({where:{isPublished:true},orderBy:{version:'desc'},include:{questions:{orderBy:{position:'asc'},include:{options:{orderBy:{position:'asc'}}}}}})
  if(!test)throw bad(503,'Test hali e’lon qilinmagan')
  res.json({version:test.version,id:test.id,sections:['interests','skills','scenarios','preferences','plans'],questions:test.questions.map(({options,...q})=>({...q,options:options.map(({impactJson,...option})=>option)}))})
@@ -364,15 +380,17 @@ app.get('/api/tests/current',asyncRoute(async(_req,res)=>{
 // Students who started earlier published test versions can continue them.
 // Old test versions and answer IDs are preserved by the non-destructive seed.
 app.get('/api/tests/versions/:id',asyncRoute(async(req,res)=>{
+ await requireVerifiedStudent(req)
  const test=await prisma.testVersion.findUnique({where:{id:req.params.id},include:{questions:{orderBy:{position:'asc'},include:{options:{orderBy:{position:'asc'}}}}}})
  if(!test)throw bad(404,'Test versiyasi topilmadi')
  res.json({version:test.version,id:test.id,sections:['interests','skills','scenarios','preferences','plans'],questions:test.questions.map(({options,...q})=>({...q,options:options.map(({impactJson,...o})=>o)}))})
 }))
 app.post('/api/tests/sessions',asyncRoute(async(req,res)=>{
+ const user=await requireVerifiedStudent(req)
  const data=z.object({grade:z.number().int().min(5).max(11),nickname:z.string().max(60).optional(),city:z.string().max(100).optional(),language:z.enum(['uz','ru']).default('uz'),willingToMove:z.boolean().default(false),preferredMode:z.enum(['any','day','evening']).default('any')}).parse(req.body)
  const version=await prisma.testVersion.findFirst({where:{isPublished:true},orderBy:{version:'desc'}})
  if(!version)throw bad(503,'Test hozirça mavjud emas')
- const session=await prisma.testSession.create({data:{...data,testVersionId:version.id,userId:req.identity?.id||null,guestKey:req.identity?null:req.guestKey}})
+ const session=await prisma.testSession.create({data:{...data,testVersionId:version.id,userId:user.id,guestKey:null}})
  res.status(201).json({session})
 }))
 app.get('/api/tests/sessions/:id',asyncRoute(async(req,res)=>{

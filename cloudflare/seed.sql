@@ -357,7 +357,7 @@ WHERE NOT EXISTS (SELECT 1 FROM "Specialty" WHERE "slug"='telecom');
 -- Educational institution; preserve any existing verified records.
 
 INSERT INTO "Institution" ("id","nameRu","nameUz","city","type","descriptionRu","descriptionUz","status","updatedAt")
-SELECT 'seed-inst-bst', 'Buxoro Soliq Texnikumi', 'Buxoro Soliq Texnikumi', 'Buxoro', 'TECHNIKUM', 'Бухарский налоговый техникум. Данные о программах в этой демонстрации требуют подтверждения администрацией.', 'Buxoro soliq texnikumi. Uşbu demodagi dasturlar ma’muriyat tomonidan tasdiqlanişi kerak.', 'DEMO', CURRENT_TIMESTAMP
+SELECT 'seed-inst-bst', 'Buxoro Soliq Texnikumi', 'Buxoro Soliq Texnikumi', 'Buxoro', 'TECHNIKUM', 'Бухарский налоговый техникум. Актуальные сведения о программах и приёме уточняйте в администрации.', 'Buxoro soliq texnikumi. Dasturlar va qabul şertlarini ma’muriyatdan aniqlang.', 'DEMO', CURRENT_TIMESTAMP
 WHERE NOT EXISTS (SELECT 1 FROM "Institution" WHERE "nameRu"='Buxoro Soliq Texnikumi' OR "nameUz"='Buxoro Soliq Texnikumi');
 
 

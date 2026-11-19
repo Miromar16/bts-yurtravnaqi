@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import {computed,ref} from 'vue'
-import {useRouter} from 'vue-router'
+import {useRoute,useRouter} from 'vue-router'
 import {useApp} from '../stores/app'
 import RouteScene3D from '../components/RouteScene3D.vue'
 import {post} from '../lib/api'
 import {modernUz} from '../lib/uz'
 import {Phone,ArrowRight,ShieldCheck,ArrowLeft,KeyRound,RefreshCcw} from 'lucide-vue-next'
-const store=useApp(),router=useRouter()
+const store=useApp(),router=useRouter(),route=useRoute()
 const t=(ru:string,uz:string,en:string)=>store.lang==='ru'?ru:store.lang==='en'?en:modernUz(uz)
 const digits=ref(''),code=ref(''),requestId=ref(''),error=ref(''),working=ref(false)
 const normalizedDigits=computed(()=>digits.value.replace(/\D/g,'').slice(0,9))
@@ -30,7 +30,10 @@ async function submit(){
    const {user}:any=await post('/auth/phone/verify',{requestId:requestId.value,code:code.value})
    store.user=user
    if(['admin','consultant'].includes(user.role) && import.meta.env.VITE_ADMIN_URL)window.location.assign(import.meta.env.VITE_ADMIN_URL)
-   else router.push('/dashboard')
+   else {
+    const wanted=typeof route.query.redirect==='string'?route.query.redirect:''
+    await router.replace(wanted.startsWith('/')&&!wanted.startsWith('//')?wanted:'/dashboard')
+   }
   }
  }catch(e:any){error.value=String(e?.message||'').includes('Telegram botida /start')?t('Сначала открой BST Navigator в Telegram, нажми /start и отправь свой контакт.','Avval BST Navigator botiga kiring, /start ni bosing va o‘z kontaktingizni yuboring.','First open BST Navigator in Telegram, press /start, and share your own contact.'):e.message}finally{working.value=false}
 }
@@ -46,8 +49,8 @@ function restart(){requestId.value='';code.value='';error.value=''}
  <div class="auth-form-panel">
   <RouterLink to="/" class="back-link"><ArrowLeft :size="16"/>{{t('На главную','Boş sahifaga qaytiş','Back to home')}}</RouterLink>
   <span class="eyebrow"><span class="gold-dot"></span>{{t('ВХОД ПО ТЕЛЕФОНУ','TELEFON ORQALI KIRIŞ','PHONE SIGN-IN')}}</span>
-  <h2>{{codeSent?t('Подтверди номер','Raqamni tasdiqla','Verify your number'):t('Войди в личный кабинет','Şaxsiy kabinetga kir','Sign in to your dashboard')}}</h2>
-  <p class="muted">{{codeSent?t('Код отправлен сообщением в Telegram-бот BST Navigator. Проверь уведомления.','Kod BST Navigator Telegram botiga yuborildi. Bildirishnomalarni tekshiring.','A verification code was sent to your BST Navigator Telegram bot chat.'):t('Email и пароль не нужны. Только номер телефона.','Email va parol kerak emas. Faqat telefon raqami.','No email or password required. Just your phone number.')}}</p>
+  <h2>{{codeSent?t('Подтверди номер','Raqamni tasdiqla','Verify your number'):t('Регистрация и вход','Ro‘yxatdan o‘tish va kirish','Register or sign in')}}</h2>
+  <p class="muted">{{codeSent?t('Код отправлен сообщением в Telegram-бот BST Navigator. Проверь уведомления.','Kod BST Navigator Telegram botiga yuborildi. Bildirishnomalarni tekshiring.','A verification code was sent to your BST Navigator Telegram bot chat.'):t('Введи номер, который ты подтвердил через Telegram-бот BST Navigator. Если ещё не регистрировался, сначала отправь свой контакт боту.','BST Navigator Telegram botiga yuborgan telefon raqamingizni kiriting. Yangi bo‘lsangiz, avval botga kontaktingizni yuboring.','Enter the phone number verified with the BST Navigator Telegram bot. New users must share their contact with the bot first.')}}</p>
   <form @submit.prevent="submit" class="form-stack">
    <label>{{t('Номер телефона','Telefon raqami','Phone number')}}
     <span class="auth-phone-field"><span class="auth-phone-prefix"><Phone :size="17"/> +998</span>

@@ -23,3 +23,6 @@ cloudflare/dist/
 apps/admin/dist/
 
 # Legacy embedded admin is removed by scripts/remove-embedded-admin.mjs
+
+# Sensitive D1 production exports / backups
+bst-backup-*.sql
