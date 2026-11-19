@@ -176,3 +176,4 @@ npm run test:e2e
 The actual uploaded Buxoro Soliq bot has been adapted in [`telegram-python-bot/`](telegram-python-bot/), with UZ / RU / EN, the eight up-to-date programs, owner-verified contact, one-time link to BST's 15-question test and the post-result application workflow. Read `telegram-python-bot/README.md` before installing. The uploaded `.env` / token are intentionally excluded from all downloads; rotate the old token before public deployment.
 # bts-navigator
 # bst-navigator-admin
+# bst-navigator-admin
