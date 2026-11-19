@@ -13,6 +13,7 @@ import {randomUUID,randomInt,createHash,randomBytes,timingSafeEqual} from 'node:
 import jwt from 'jsonwebtoken'
 const { sign, verify } = jwt
 import {DIMENSIONS,calculateCompetencies,calculateTrackAffinities,eligibleForGrade,matchTrackProgram,topStrengths,type Scores} from '../apps/api/src/common/engine'
+import {BST_BOT_MENU,BST_BOT_UI,BST_BOT_PROGRAMS,BST_BOT_LANG_CHOICES} from './telegram-menu'
 
 const prisma=new PrismaClient({adapter:new PrismaD1(workerEnv.DB)})
 const app=express()
@@ -706,60 +707,151 @@ app.delete('/api/directions/:id',asyncRoute(async(req,res)=>{
 }))
 
 // ================= Telegram webhook: no persistent Python process required =================
-async function telegramSend(chatId:string,text:string,reply_markup?:any){
+// The legacy Python bot's menu is ported here. Contact/OTP are still handled by
+// beginTelegramOtp/verifyTelegramOtp and website handoff remains one-time.
+type TelegramLang = 'uz'|'ru'|'en'
+type TelegramMenuAction = 'test'|'programs'|'about'|'admission'|'news'|'resources'|'admin'|'language'
+const telegramActionNames: TelegramMenuAction[] = ['test','programs','about','admission','news','resources','admin','language']
+const telegramChoiceMap = BST_BOT_LANG_CHOICES as Record<string,TelegramLang>
+const telegramMenu = BST_BOT_MENU as Record<TelegramLang,readonly string[]>
+const telegramText = BST_BOT_UI as Record<TelegramLang,Record<string,string>>
+const telegramHtml = (s:string) => s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')
+function mainTelegramKeyboard(lang:TelegramLang){
+ const keys=telegramMenu[lang]
+ return {keyboard:[[keys[0],keys[1]],[keys[2],keys[3]],[keys[4],keys[5]],[keys[6],keys[7]]].map(row=>row.map(text=>({text}))),resize_keyboard:true}
+}
+function contactTelegramKeyboard(lang:TelegramLang){
+ return {keyboard:[[{text:telegramText[lang].phone_button,request_contact:true}],[{text:'🏠 '+({uz:'Asosiy menyu',ru:'Главное меню',en:'Main menu'} as const)[lang]}]],resize_keyboard:true,one_time_keyboard:true}
+}
+function languageTelegramKeyboard(){
+ return {keyboard:Object.keys(telegramChoiceMap).map(text=>[{text}]),resize_keyboard:true,one_time_keyboard:true}
+}
+function telegramSelectAction(text:string):{action:TelegramMenuAction,lang:TelegramLang}|null{
+ for(const lang of ['uz','ru','en'] as const){
+  const pos=telegramMenu[lang].indexOf(text)
+  if(pos!==-1)return {action:telegramActionNames[pos],lang}
+ }
+ if(text==='📚 Yo‘nalishlar')return {action:'programs',lang:'uz'} // Previous Cloudflare button
+ if(text==='🔄 Yangi test havolasi')return {action:'test',lang:'uz'}
+ return null
+}
+async function telegramLanguage(id:string):Promise<TelegramLang>{
+ // Store preferences independently of User: the visitor may not have shared
+ // their contact yet. If migration is pending, core OTP still works in Uzbek.
+ try{
+  const preference=await workerEnv.DB.prepare('SELECT language FROM TelegramBotPreference WHERE telegramId = ?').bind(id).first<{language:string}>()
+  if(preference?.language==='ru'||preference?.language==='en')return preference.language
+ }catch(e){console.warn('Telegram language preference unavailable',e instanceof Error?e.message:'unknown')}
+ return 'uz'
+}
+async function saveTelegramLanguage(id:string,lang:TelegramLang):Promise<void>{
+ try{
+  await workerEnv.DB.prepare('INSERT INTO TelegramBotPreference (telegramId,language) VALUES (?,?) ON CONFLICT(telegramId) DO UPDATE SET language=excluded.language').bind(id,lang).run()
+ }catch(e){console.warn('Telegram language preference unavailable',e instanceof Error?e.message:'unknown')}
+}
+async function telegramSend(chatId:string,text:string,reply_markup?:any,html=false){
  const token=String(workerEnv.TELEGRAM_BOT_TOKEN||'')
  if(!/^\d+:[\w-]{30,}$/.test(token))throw Error('Telegram token not configured')
- const result=await fetch(`https://api.telegram.org/bot${token}/sendMessage`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({chat_id:chatId,text,...(reply_markup?{reply_markup}:{})})})
+ const result=await fetch(`https://api.telegram.org/bot${token}/sendMessage`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({chat_id:chatId,text,...(html?{parse_mode:'HTML'}:{}),...(reply_markup?{reply_markup}:{})})})
  if(!result.ok)throw Error(`Telegram API response ${result.status}`)
 }
-const telegramMenu={keyboard:[[{text:'📲 Telefon raqamni yuborish',request_contact:true}]],resize_keyboard:true,one_time_keyboard:true}
-const telegramStartMenu={keyboard:[[{'text':'🚀 Testni boshlash'}],[{'text':'📚 Yo‘nalishlar'}]],resize_keyboard:true}
+async function telegramProgramCatalog(chat:string,lang:TelegramLang){
+ const words=telegramText[lang]
+ const records=await prisma.educationProgram.findMany({where:{isActive:true},select:{nameUz:true,nameRu:true,eligibleAfter:true,admissionDetails:true},orderBy:{nameUz:'asc'}})
+ const programs=records.length?records.map(p=>{
+  const fromOriginal=BST_BOT_PROGRAMS.find(old=>old[3]===p.nameUz)
+  const grade=p.eligibleAfter==='NINE'?9:p.eligibleAfter==='ELEVEN'?11:(fromOriginal?.[1]||9)
+  const dual=(p.admissionDetails||'').toLowerCase().includes('dual')||Boolean(fromOriginal?.[2])
+  const name=lang==='ru'?p.nameRu:lang==='en'?(fromOriginal?.[5]||p.nameUz):p.nameUz
+  return {emoji:fromOriginal?.[0]||'🎓',grade,dual,name}
+ }):BST_BOT_PROGRAMS.map(p=>({emoji:p[0],grade:p[1],dual:p[2],name:p[lang==='ru'?4:lang==='en'?5:3]}))
+ const parts=programs.map((p,i)=>{
+  const group=words[p.grade===9?'grade_nine':'grade_eleven']
+  return `${i+1}. ${p.emoji} <b>${telegramHtml(String(p.name))}</b>\n${group}${p.dual?words.dual:''}`
+ })
+ const header=records.length?words.programs:words.programs
+ await telegramSend(chat,header+parts.join('\n\n'),mainTelegramKeyboard(lang),true)
+}
+function telegramTestLink(token:string,lang:TelegramLang){
+ const raw=String(workerEnv.PUBLIC_SITE_ORIGIN||'')
+ let origin=''
+ try{const site=new URL(raw);if(site.protocol==='https:')origin=site.origin}catch{}
+ if(!origin)throw bad(503,'Set PUBLIC_SITE_ORIGIN to the deployed HTTPS site')
+ return `${origin}/test?bst_login=${encodeURIComponent(token)}&lang=${lang}`
+}
+async function sendTelegramTest(chat:string,id:string,lang:TelegramLang){
+ const user=await prisma.user.findUnique({where:{telegramId:id}})
+ if(!user?.phoneVerifiedAt||!user.phone){await telegramSend(chat,telegramText[lang].contact_first,contactTelegramKeyboard(lang));return}
+ studentOnly(user)
+ const token=await issueHandoff(user.id)
+ await telegramSend(chat,telegramText[lang].test_hint,{inline_keyboard:[[{text:telegramText[lang].test_button,url:telegramTestLink(token,lang)}]]})
+}
 app.post('/api/telegram/webhook',asyncRoute(async(req,res)=>{
  const configured=String(workerEnv.TELEGRAM_WEBHOOK_SECRET||'')
  const secret=req.header('X-Telegram-Bot-Api-Secret-Token')||''
  if(!configured||configured.length<20||!timingSafeEqual(createHash('sha256').update(secret).digest(),createHash('sha256').update(configured).digest()))throw bad(401,'Telegram webhook unauthorized')
  const message=req.body?.message, sender=message?.from
  if(!message||!sender?.id||!message?.chat?.id){res.json({ok:true});return}
+ // Telegram contact/OTP is private to the student: do not respond in group chats.
+ if(message.chat.type!=='private'){res.json({ok:true});return}
  const id=String(sender.id),chat=String(message.chat.id),text=String(message.text||'').trim()
+ const languageChoice=telegramChoiceMap[text]
+ let lang=await telegramLanguage(id)
+ if(languageChoice){
+  lang=languageChoice
+  await saveTelegramLanguage(id,lang)
+  await telegramSend(chat,telegramText[lang].menu,mainTelegramKeyboard(lang))
+  res.json({ok:true});return
+ }
+ const selection=telegramSelectAction(text)
+ if(selection&&selection.lang!==lang){
+  lang=selection.lang
+  await saveTelegramLanguage(id,lang)
+ }
  if(text==='/start'){
-  await telegramSend(chat,'Assalomu alaykum! BST Navigator botiga xush kelibsiz. O‘z kontaktingizni yuboring. So‘ng Telegram orqali 6 xonali tasdiqlash kodi olasiz.',telegramMenu)
+  await telegramSend(chat,telegramText[lang].welcome+'\n\n'+telegramText[lang].privacy,contactTelegramKeyboard(lang),true)
+ }else if(text==='/menu'||/^🏠 (Asosiy menyu|Главное меню|Main menu)$/.test(text)){
+  await telegramSend(chat,telegramText[lang].menu,mainTelegramKeyboard(lang))
+ }else if(text==='/language'||selection?.action==='language'){
+  await telegramSend(chat,telegramText[lang].choose_language,languageTelegramKeyboard())
  }else if(message.contact){
-  if(String(message.contact.user_id||'')!==id){await telegramSend(chat,'Faqat o‘zingizning Telegram kontaktingizni yuboring.',telegramMenu);res.json({ok:true});return}
+  // Existing OTP flow: verify the sender owns the phone number.
+  if(String(message.contact.user_id||'')!==id){await telegramSend(chat,telegramText[lang].bad_phone,contactTelegramKeyboard(lang));res.json({ok:true});return}
   let phone=String(message.contact.phone_number||'').replace(/[^\d]/g,'')
   if(phone.length===9)phone='998'+phone
-  if(!/^998\d{9}$/.test(phone)){await telegramSend(chat,'Iltimos, +998 formatdagi raqamingizni yuboring.',telegramMenu);res.json({ok:true});return}
+  if(!/^998\d{9}$/.test(phone)){await telegramSend(chat,telegramText[lang].bad_phone,contactTelegramKeyboard(lang));res.json({ok:true});return}
   try{
    const code=await beginTelegramOtp(id,'+'+phone)
-   await telegramSend(chat,`🔐 BST Navigator tasdiqlash kodingiz: ${code}\n\nKodni shu chatga yozing. Kod 5 daqiqa amal qiladi.`,{remove_keyboard:true})
+   const otpLabel=({uz:'🔐 Tasdiqlash kodingiz',ru:'🔐 Ваш код подтверждения',en:'🔐 Verification code'} as const)[lang]
+   const expires=({uz:'Kodni shu chatga yuboring. 5 daqiqa amal qiladi.',ru:'Отправьте этот код в чат. Действует 5 минут.',en:'Send this code here. Valid for 5 minutes.'} as const)[lang]
+   await telegramSend(chat,`${otpLabel}: <code>${code}</code>\n${expires}`,{remove_keyboard:true},true)
   }catch(e){
    if((e as {status?:number}).status===429)await telegramSend(chat,'⌛ Yangi kodni 60 soniyadan keyin so‘rashingiz mumkin.')
    else if((e as {status?:number}).status===403||(e as {status?:number}).status===409)await telegramSend(chat,'Bu raqam boshqa profilga bog‘langan. Texnikumga murojaat qiling.')
    else throw e
   }
  }else if(/^\d{6}$/.test(text)){
+  // Existing OTP verification and one-time website handoff are unchanged.
   try{
    const result=await verifyTelegramOtp(id,text)
-   const domain=String(workerEnv.PUBLIC_SITE_ORIGIN||'').replace(/\/$/,'')
-   if(!/^https:\/\//.test(domain))throw bad(503,'Set PUBLIC_SITE_ORIGIN to the deployed HTTPS site')
-   await telegramSend(chat,'✅ Telegram tasdiqlandi! Sinfingizni tanlash va testni boshlash uchun tugmani bosing.',{inline_keyboard:[[{text:'🚀 Testni boshlash',url:`${domain}/test?bst_login=${encodeURIComponent(result.token)}&lang=uz`}]]})
+   const verified=({uz:'✅ Telegram tasdiqlandi! Sinfingizni tanlash va testni boshlash uchun tugmani bosing.',ru:'✅ Telegram подтверждён! Выберите класс и начните тест.',en:'✅ Telegram verified! Choose your grade and start the test.'} as const)[lang]
+   await telegramSend(chat,verified,{inline_keyboard:[[{text:telegramText[lang].test_button,url:telegramTestLink(result.token,lang)}]]})
+   await telegramSend(chat,telegramText[lang].menu,mainTelegramKeyboard(lang))
   }catch(e){
    const code=(e as {status?:number}).status
-   if(code===401||code===429)await telegramSend(chat,'❌ Kod noto‘g‘ri yoki eskirgan. Qayta urinib ko‘ring yoki /start ni bosing.')
+   if(code===401||code===429)await telegramSend(chat,({uz:'❌ Kod noto‘g‘ri yoki eskirgan. Qayta urinib ko‘ring yoki /start ni bosing.',ru:'❌ Код неверный или истёк. Попробуйте снова или нажмите /start.',en:'❌ Invalid or expired code. Retry or use /start.'} as const)[lang])
    else throw e
   }
- }else if(/testni boshlash|начать тест|start test/i.test(text)){
-  const user=await prisma.user.findUnique({where:{telegramId:id}})
-  if(!user?.phoneVerifiedAt||!user.phone){await telegramSend(chat,'🔐 Avval kontaktni yuboring va 6 xonali kodni tasdiqlang.',telegramMenu);res.json({ok:true});return}
-  studentOnly(user)
-  const token=await issueHandoff(user.id)
-  const domain=String(workerEnv.PUBLIC_SITE_ORIGIN||'').replace(/\/$/,'')
-  if(!/^https:\/\//.test(domain))throw bad(503,'Set PUBLIC_SITE_ORIGIN to the deployed HTTPS site')
-  await telegramSend(chat,'Test uchun havola 5 daqiqa amal qiladi.',{inline_keyboard:[[{text:'🚀 Testni boshlash',url:`${domain}/test?bst_login=${encodeURIComponent(token)}&lang=uz`}]]})
- }else if(/yo‘nalishlar|yonalishlar|yönalişlar/i.test(text)){
-  const names=await prisma.educationProgram.findMany({where:{isActive:true},select:{nameUz:true,eligibleAfter:true},orderBy:{nameUz:'asc'}})
-  await telegramSend(chat,`BST yo‘nalishlari:\n${names.map(p=>`• ${p.nameUz} (${p.eligibleAfter==='NINE'?'9':'11'}-sinf)`).join('\n')}`,telegramStartMenu)
+ }else if(text==='/test'||selection?.action==='test'){
+  await sendTelegramTest(chat,id,lang)
+ }else if(selection?.action==='programs'){
+  await telegramProgramCatalog(chat,lang)
+ }else if(selection?.action==='about'){
+  await telegramSend(chat,telegramText[lang].about,{inline_keyboard:[[{text:'📍 Map / Xarita / Карта',url:'https://yandex.uz/maps/org/buxoro_soliq_texnikumi/120973612275/'}]]},true)
+ }else if(selection?.action==='admission'||selection?.action==='news'||selection?.action==='resources'||selection?.action==='admin'){
+  await telegramSend(chat,telegramText[lang][selection.action],mainTelegramKeyboard(lang),selection.action==='admission')
  }else{
-  await telegramSend(chat,'Boshlash uchun /start ni bosing, kontaktingizni yuboring va OTP kodini kiriting.')
+  await telegramSend(chat,telegramText[lang].menu,mainTelegramKeyboard(lang))
  }
  res.json({ok:true})
 }))

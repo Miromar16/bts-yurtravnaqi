@@ -53,6 +53,7 @@ def validate_configuration() -> None:
 
 
 class ContactState(StatesGroup):
+    waiting_for_language = State()
     waiting_for_phone = State()
     waiting_for_otp = State()
 
@@ -105,7 +106,6 @@ UI = {
         "resources": "📚 O‘quv resurslari keyinchalik qo‘shiladi.",
         "admin": "👨‍💼 Texnikum ma’muriyati bilan bog‘lanish uchun rasmiy aloqa kanallaridan foydalaning.\n"
                  "Arizalar BST Navigator boshqaruv panelida ko‘rib chiqiladi.",
-        "privacy": "🔒 Agar 18 yoshga to‘lmagan bo‘lsangiz, ariza yuborishga ota-ona yoki qonuniy vakil roziligi kerak.",
     },
     "ru": {
         "welcome": "👋 <b>Добро пожаловать в бот Бухарского налогового техникума!</b>\n\n"
@@ -138,7 +138,6 @@ UI = {
         "resources": "📚 Учебные материалы будут опубликованы позже.",
         "admin": "👨‍💼 Для связи с администрацией используйте официальные каналы техникума.\n"
                  "Заявки рассматриваются в панели BST Navigator.",
-        "privacy": "🔒 Для подачи заявки несовершеннолетнему требуется разрешение родителя или законного представителя.",
     },
     "en": {
         "welcome": "👋 <b>Welcome to Bukhara Tax Technical College!</b>\n\n"
@@ -171,7 +170,6 @@ UI = {
         "resources": "📚 Learning materials will be available soon.",
         "admin": "👨‍💼 Use the college's official channels to contact staff. "
                  "Applications are reviewed in BST Navigator's administration panel.",
-        "privacy": "🔒 Minors need permission from a parent or legal guardian to submit an application.",
     },
 }
 
@@ -335,8 +333,8 @@ dp.message.filter(F.chat.type == "private")
 async def start_handler(message: Message, state: FSMContext) -> None:
     lang = get_language(message.from_user.id)
     await state.clear()
-    await state.set_state(ContactState.waiting_for_phone)
-    await message.answer(UI[lang]["welcome"], reply_markup=phone_keyboard(lang))
+    await state.set_state(ContactState.waiting_for_language)
+    await message.answer(UI[lang]["choose_language"], reply_markup=language_keyboard())
 
 
 @dp.message(Command("language"))
@@ -351,8 +349,13 @@ async def choose_language_handler(message: Message, state: FSMContext) -> None:
 async def update_language_handler(message: Message, state: FSMContext) -> None:
     lang = LANG_CHOICES[message.text]
     user_languages[message.from_user.id] = lang
+    first_start = await state.get_state() == ContactState.waiting_for_language.state
     await state.clear()
-    await message.answer(UI[lang]["menu"], reply_markup=get_main_menu(lang))
+    if first_start:
+        await state.set_state(ContactState.waiting_for_phone)
+        await message.answer(UI[lang]["welcome"], reply_markup=phone_keyboard(lang))
+    else:
+        await message.answer(UI[lang]["menu"], reply_markup=get_main_menu(lang))
 
 
 @dp.message(F.contact)
