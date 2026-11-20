@@ -8,18 +8,19 @@
     "build": "tsc --noEmit",
     "start": "tsx src/index.ts",
     "db:generate": "prisma generate",
-    "db:setup": "prisma generate && prisma migrate dev --name init && tsx prisma/seed.ts",
+    "db:setup": "prisma migrate deploy && prisma generate && tsx prisma/seed.ts",
     "db:seed": "tsx prisma/seed.ts",
-    "db:upgrade": "prisma db push && prisma generate && node ../../scripts/verify-prisma-client.mjs && tsx prisma/seed.ts",
+    "db:upgrade": "prisma migrate deploy && prisma generate && node ../../scripts/verify-prisma-client.mjs && tsx prisma/seed.ts",
     "db:studio": "prisma studio",
     "test": "vitest run",
-    "db:sync": "prisma db push && prisma generate && node ../../scripts/verify-prisma-client.mjs",
+    "db:sync": "prisma migrate deploy && prisma generate && node ../../scripts/verify-prisma-client.mjs",
     "predev": "node ../../scripts/ensure-prisma-client.mjs",
     "prestart": "node ../../scripts/ensure-prisma-client.mjs",
     "prebuild": "node ../../scripts/ensure-prisma-client.mjs",
     "db:deploy": "prisma migrate deploy",
     "db:status": "prisma migrate status",
-    "pretest": "node ../../scripts/ensure-prisma-client.mjs"
+    "pretest": "node ../../scripts/ensure-prisma-client.mjs",
+    "db:baseline": "node ../../scripts/baseline-local-db.mjs --apply"
   },
   "dependencies": {
     "@prisma/client": "7.10.1",

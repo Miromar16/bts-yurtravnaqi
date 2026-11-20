@@ -13,7 +13,7 @@ for(const name of ['TelegramApplicationNotice','AdmissionApplication','TelegramL
 }
 assert.match(api,/prisma\.telegramApplicationNotice\.updateMany/)
 assert.match(api,/tx\.telegramApplicationNotice\.create/)
-assert.match(scripts['db:sync'],/prisma db push && prisma generate && node ..\/..\/scripts\/verify-prisma-client\.mjs/)
-assert.match(scripts['db:upgrade'],/prisma db push && prisma generate && node ..\/..\/scripts\/verify-prisma-client\.mjs/)
+assert.match(scripts['db:sync'],/prisma migrate deploy && prisma generate && node ..\/..\/scripts\/verify-prisma-client\.mjs/)
+assert.match(scripts['db:upgrade'],/prisma migrate deploy && prisma generate && node ..\/..\/scripts\/verify-prisma-client\.mjs/)
 assert.match(rootScripts['dev:local'],/npm run db:sync -w @bst\/api/)
 console.log('PASS: Telegram notification schema, API, client generation and local startup are in sync.')

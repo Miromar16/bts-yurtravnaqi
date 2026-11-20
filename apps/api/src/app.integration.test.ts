@@ -61,6 +61,14 @@ afterAll(async () => {
 })
 
 describe('Authorization over HTTP', () => {
+  it('reads legacy numeric timestamps and preserves their storage format', async () => {
+    const timestamp=Date.UTC(2020,0,2)
+    await prisma.$executeRaw`INSERT INTO User (id,role,createdAt) VALUES ('legacy-timestamp-user','student',${timestamp})`
+    const user=await prisma.user.findUniqueOrThrow({where:{id:'legacy-timestamp-user'}})
+    expect(user.createdAt.getTime()).toBe(timestamp)
+    const values=await prisma.$queryRaw<Array<{storage:string}>>`SELECT typeof(createdAt) AS storage FROM User WHERE id=${student}`
+    expect(values[0].storage).toBe('integer')
+  })
   it('reports readiness without exposing database errors', async () => {
     expect((await request('/api/ready')).status).toBe(200)
     const unavailable=vi.spyOn(prisma,'$queryRaw').mockRejectedValueOnce(new Error('private database details'))

@@ -1,0 +1,102 @@
+BTS Navigator — завершение оставшихся исправлений, 20.11.2026
+
+Результат
+Устранены оставшиеся восемь записей audit, оформлен baseline локальной SQLite,
+сняты блокировки install scripts и предупреждение Vite о большом JS-бандле.
+Проверки API, миграций, браузерных сценариев и локальной сборки Cloudflare выполнены.
+Этот отчёт заменяет списки оставшихся проблем в предыдущих отчётах.
+
+Зависимости и обоснование major-обновлений
+- Prisma CLI, @prisma/client, SQLite- и D1-адаптеры согласованы на 7.10.1.
+  Переход необходим для исправленной цепочки @prisma/config/deepmerge-ts.
+- Остаточный advisory effect устранён ограниченным override только внутри
+  @prisma/config@7.10.1: effect 3.20.0 -> 3.22.2. Это та же major-ветка;
+  штатные CLI-команды, миграции и тесты проверены после override.
+- ECharts 5.6.0 -> 6.1.0: устранение advisory; прежний вид сохранён официальной
+  темой совместимости v5, с сохранением Apache license в исходнике темы.
+- vue-tsc 2.2.12 -> 3.3.14: устранение уязвимой цепочки language-core/minimatch.
+  Найденные новым typecheck ошибки индексов options исправлены типизацией.
+- npm audit всех workspaces и корня: 0 уязвимостей (audit-final.json).
+  npm audit fix --force не использовался.
+- Разрешены точные install scripts Prisma 7, better-sqlite3 12.11.1 и workerd.
+  npm install-scripts ls: нет непроверенных install scripts.
+
+Prisma 7 и сохранение данных
+URL перенесён из datasource схемы в apps/api/prisma.config.ts.
+scripts/sqlite-url.mjs сохраняет прежнее разрешение относительного DATABASE_URL
+от apps/api/prisma: путь базы не изменился, .env не переписывался.
+apps/api/src/database.ts создаёт Prisma Client с официальным better-sqlite3 adapter
+и timestampFormat unixepoch-ms для совместимости с датами Prisma 6.
+Startup, seed, HTTP-тесты и verify-prisma-client используют адаптер.
+Локальный и D1 generated client по-прежнему находятся в разных каталогах.
+CLI-флаги тестов обновлены под Prisma 7; db:setup/sync/upgrade используют migrate deploy.
+cf:schema:sql теперь вызывает поддерживаемую команду Prisma вместо отсутствующего Python-файла.
+Для Cloudflare CLI добавлен отдельный cloudflare/prisma.config.ts: генерация SQL
+проверена на непустом результате CREATE TABLE; конфигурация не подключается к remote D1.
+
+Baseline рабочей локальной SQLite
+scripts/baseline-local-db.mjs сначала проверил отсутствие schema drift.
+Создана новая backup dev.db.before-baseline-*.bak рядом с базой.
+Обе существующие миграции отмечены применёнными только после проверки схемы.
+Снимки всех пользовательских таблиц (счётчики и SHA-256 содержимого) до и после
+baseline совпали. Рабочие записи не удалялись и не изменялись.
+prisma migrate status: 2 миграции, база актуальна.
+Без --apply скрипт только проверяет состояние; повторный --apply не переигрывает миграции.
+Не использовались reset, accept-data-loss или seed рабочей базы на этом этапе.
+
+Сборка и интерфейс
+Страницы вне главной загружаются через динамические импорты.
+В ECharts подключены только RadarChart, RadarComponent, TooltipComponent и CanvasRenderer.
+Начальный JS: 214.60 kB вместо прежних 1357.61 kB до gzip.
+Страница результатов: отдельный chunk 477.15 kB; предупреждения >500 kB больше нет.
+CSS, тексты и существующие иконки сохранены.
+Радар проверен в браузере и по screenshot .cache/radar-after-upgrade.png.
+
+Проверки
+PASS 17 backend-тестов: авторизация, роли, Telegram OTP/handoff, заявки, конкурентный
+retry, outbox, readiness, миграции, расчётный движок и legacy SQLite timestamps.
+PASS 5 Playwright E2E: полное прохождение тестов для 9-го и 11-го классов, результат
+и canvas диаграммы, защита анонимного доступа, отключённый demo SMS, смена языка.
+E2E используют отдельную временную БД, фиктивные тестовые ключи и localhost 3296/3297.
+Для браузера по умолчанию используется установленный Chrome; PLAYWRIGHT_CHANNEL
+позволяет выбрать другой установленный канал.
+PASS 13 Python bot unittest.
+PASS web production build, API TypeScript build, cf:build.
+PASS реальный HTTP API/Vite proxy на временных портах.
+PASS Cloudflare Worker wrangler deploy --dry-run после обновления адаптера.
+PASS test:prisma-telegram, test:telegram-otp, test:telegram, test:local-stack.
+PASS Cloudflare layout/seed: миграции и seed выполняются в памяти, проверяются
+число записей по seed-data.json, повторное применение и внешние ключи.
+Устаревшее требование скрывать D1 id заменено проверкой формата: id ресурса не секрет.
+
+Основные изменённые файлы этого этапа
+package.json, package-lock.json, apps/api/package.json, apps/web/package.json;
+apps/api/prisma.config.ts, apps/api/prisma/schema.prisma, cloudflare/prisma/schema.prisma,
+cloudflare/prisma.config.ts;
+apps/api/src/database.ts, index.ts, app.integration.test.ts, apps/api/prisma/seed.ts;
+scripts/sqlite-url.mjs, sqlite-url.d.mts, baseline-local-db.mjs, verify-prisma-client.mjs;
+scripts/check-prisma-telegram-contract.mjs, check-cloudflare-layout.mjs;
+apps/web/src/main.ts, views/Test.vue, components/Radar.vue, lib/echarts-v5-theme.ts;
+scripts/start-e2e.mjs, tests/flow.spec.ts, playwright.config.ts, .gitignore;
+audit-final.json и этот отчёт. Generated client, backup и тестовые артефакты исключены из Git.
+
+Команды
+npm run dev
+npm test
+npm run test:e2e
+npm run build
+npm run db:status -w @bst/api
+npm audit --workspaces --include-workspace-root
+
+Границы проверки
+Изменения и baseline выполнены локально. Production D1 не менялась, Worker не публиковался.
+Реальные сообщения Telegram не отправлялись; проверены HTTP-контракт, Python-код и E2E
+через изолированный bot bridge. Доступность внешнего Telegram/production не утверждается.
+Установка нативного драйвера может выводить upstream deprecation prebuild-install;
+это транзитивное предупреждение установщика, не найденная audit уязвимость.
+
+Источники
+https://www.prisma.io/docs/guides/upgrade-prisma-orm/v7
+https://www.prisma.io/docs/orm/v7/core-concepts/supported-databases/sqlite
+https://github.com/advisories/GHSA-7589-6fvf-x4pw
+https://github.com/apache/echarts-handbook/blob/master/contents/en/basics/release-note/v6-upgrade-guide.md

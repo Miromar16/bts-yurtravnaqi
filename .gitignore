@@ -9,6 +9,8 @@ dist/
 .cache/
 apps/api/generated/
 cloudflare/generated/
+test-results/
+playwright-report/
 coverage/
 .DS_Store
 

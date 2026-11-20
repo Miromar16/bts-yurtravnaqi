@@ -4,13 +4,13 @@ import {createRouter,createWebHistory} from 'vue-router'
 import App from './App.vue'
 import {useApp} from './stores/app'
 import Home from './views/Home.vue'
-import Test from './views/Test.vue'
-import Results from './views/Results.vue'
-import Opportunities from './views/Opportunities.vue'
-import Institution from './views/Institution.vue'
-import Dashboard from './views/Dashboard.vue'
-import Compare from './views/Compare.vue'
-import Login from './views/Login.vue'
+const Test=()=>import('./views/Test.vue')
+const Results=()=>import('./views/Results.vue')
+const Opportunities=()=>import('./views/Opportunities.vue')
+const Institution=()=>import('./views/Institution.vue')
+const Dashboard=()=>import('./views/Dashboard.vue')
+const Compare=()=>import('./views/Compare.vue')
+const Login=()=>import('./views/Login.vue')
 import './style.css'
 import './style-3d.css'
 import './readability.css'

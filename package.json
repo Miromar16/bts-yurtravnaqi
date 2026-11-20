@@ -39,8 +39,8 @@
     "cf:db:remote": "wrangler d1 migrations apply bst-navigator-db --remote --config cloudflare/wrangler.jsonc",
     "cf:seed:local": "wrangler d1 execute bst-navigator-db --local --file=cloudflare/seed.sql --config cloudflare/wrangler.jsonc",
     "cf:seed:remote": "wrangler d1 execute bst-navigator-db --remote --file=cloudflare/seed.sql --config cloudflare/wrangler.jsonc",
-    "cf:prisma": "prisma generate --schema cloudflare/prisma/schema.prisma",
-    "cf:schema:sql": "python cloudflare/scripts/generate-sql.py"
+    "cf:prisma": "prisma generate --config cloudflare/prisma.config.ts",
+    "cf:schema:sql": "prisma migrate diff --config cloudflare/prisma.config.ts --from-empty --to-schema cloudflare/prisma/schema.prisma --script"
   },
   "devDependencies": {
     "concurrently": "^9.1.2",
@@ -56,7 +56,12 @@
     "@prisma/client@7.10.1": true,
     "@prisma/engines@7.10.1": true,
     "prisma@7.10.1": true,
-    "better-sqlite3": true,
-    "workerd@1.20261117.1": true
+    "workerd@1.20261117.1": true,
+    "better-sqlite3@12.11.1": true
+  },
+  "overrides": {
+    "@prisma/config@7.10.1": {
+      "effect": "3.22.2"
+    }
   }
 }
