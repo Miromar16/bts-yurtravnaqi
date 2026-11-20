@@ -13,10 +13,13 @@
     "db:upgrade": "prisma db push && prisma generate && node ../../scripts/verify-prisma-client.mjs && tsx prisma/seed.ts",
     "db:studio": "prisma studio",
     "test": "vitest run",
-    "db:sync": "prisma db push && prisma generate && node ../../scripts/verify-prisma-client.mjs"
+    "db:sync": "prisma db push && prisma generate && node ../../scripts/verify-prisma-client.mjs",
+    "predev": "node ../../scripts/ensure-prisma-client.mjs",
+    "prestart": "node ../../scripts/ensure-prisma-client.mjs",
+    "prebuild": "node ../../scripts/ensure-prisma-client.mjs"
   },
   "dependencies": {
-    "@prisma/client": "^6.19.0",
+    "@prisma/client": "6.19.3",
     "express": "^4.21.2",
     "cors": "^2.8.5",
     "helmet": "^8.0.0",
@@ -34,7 +37,7 @@
     "@types/bcryptjs": "^2.4.6",
     "@types/jsonwebtoken": "^9.0.8",
     "@types/node": "^22.13.0",
-    "prisma": "^6.19.0",
+    "prisma": "6.19.3",
     "tsx": "^4.19.3",
     "vitest": "^2.1.9",
     "typescript": "^5.8.3"
