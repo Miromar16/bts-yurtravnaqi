@@ -1,0 +1,107 @@
+Последовательное улучшение backend BTS Navigator — 20.11.2026
+
+1. HTTP-интеграционные тесты
+apps/api/src/app.integration.test.ts использует настоящие Express и Prisma SQLite,
+случайный свободный порт и отдельную временную базу в .cache/bst-api-test-*.
+Тестовая конфигурация и секреты задаются в памяти; .env не изменяется.
+Проверяются JWT, роли, владение сессией, верификация телефона, согласие, дата рождения,
+выбор рекомендованной программы, конкурентная отправка заявки и единственная запись
+outbox, Telegram OTP, истечение/повторное использование handoff, readiness.
+Тестовая база удаляется только в созданном тестом временном каталоге.
+
+2. Миграции
+Добавлена 20261120170000_phone_telegram_admissions: существующий init не отражал
+актуальные поля User, Telegram и заявки. Исходный init не переписывался.
+Миграция переносит все прежние поля User через INSERT SELECT, сохраняя идентификаторы.
+Отдельный migrations.test.ts проверяет сохранение пользователя и профиля и foreign_key_check.
+HTTP-тесты разворачивают всю цепочку migrate deploy и выполняют migrate diff --exit-code.
+Рабочая база в этом этапе не мигрировалась и не сбрасывалась.
+Добавлены npm run db:deploy -w @bst/api и npm run db:status -w @bst/api.
+
+ВАЖНО для существующей базы после db push:
+Не запускайте migrate deploy вслепую: текущая схема может уже содержать новые таблицы
+без записей в _prisma_migrations. Сначала сделайте SQLite backup, выполните db:status
+и сравните схему с schema.prisma. Если схема полностью совпадает, можно отдельно
+оформить baseline через prisma migrate resolve --applied для обеих миграций.
+Если совпадает только начальная схема — отметить только init и применить новую миграцию.
+При промежуточной схеме нужен индивидуальный план; не применять reset/accept-data-loss.
+Для новой пустой базы используйте db:deploy, затем db:seed только при необходимости
+демо-данных. Старые db:sync/db:upgrade оставлены для совместимости локальных сценариев.
+
+3. Зависимости
+Vitest 2.1.9 -> 4.1.12: обоснованное устранение critical и уязвимых старых Vite/tinypool.
+Vite тестового workspace явно ограничен исправленной веткой ^6.4.6.
+Zod 3.25.76 -> 4.6.7: исправление high advisory; контракты проверяются HTTP-тестами.
+Обработчик ошибок использует flattenError Zod 4, сохраняя формат fieldErrors/formErrors.
+Audit всех workspaces: 15 (7 moderate, 6 high, 2 critical) -> 8 (4 moderate, 4 high).
+Остались high prisma/@prisma/config/deepmerge-ts/effect и moderate frontend-зависимостей.
+Prisma 7 не установлен: для него нужна отдельная миграция SQLite/D1 и конфигурации.
+Небезопасные overrides и audit fix --force не применялись.
+Подробности: audit-before.json и audit-after.json.
+
+4. Структура и доступ
+index.ts отвечает за запуск и завершение HTTP/Prisma; createApp получает Prisma и env,
+поэтому тестируется без побочного запуска сервера и без чтения рабочих секретов.
+routes/auth.ts, telegram.ts, admissions.ts, admin.ts разделяют группы маршрутов.
+routes/context.ts задаёт общий тип контекста; middleware/errors.ts обрабатывает ошибки.
+JWT проверяются с HS256 и проверкой формы claims. Удалённая учётная запись и снятая
+роль сотрудника лишают старый JWT доступа; Telegram student scope не повышается.
+Неожиданные ошибки не раскрывают HTTP-клиенту или логам параметры БД и тела запросов.
+Cloudflare API пока остаётся отдельной реализацией маршрутов; этот рефакторинг относится
+к локальному Node API, а не к полной унификации двух платформ.
+
+5. Health/readiness
+/api/health сохраняет прежний ответ liveness.
+/api/ready выполняет SELECT 1 и возвращает 200 либо 503 без деталей исключения,
+Cache-Control: no-store. Наличие начальных демо-данных readiness не гарантирует.
+
+6. Prisma SQLite/D1
+Локальный output: apps/api/generated/client; Cloudflare: cloudflare/generated/client.
+Импорты приложения, seed, проверочных скриптов и Cloudflare используют свой клиент.
+Generated-каталоги исключены из Git и создаются db:generate/cf:prisma.
+predev/prestart/prebuild/pretest проверяют локальный клиент и генерируют при необходимости.
+Команды генерации больше не перезаписывают клиент другой платформы.
+Prisma CLI, Client и D1 adapter сохранены на 6.19.3.
+
+Команды для backend-разработчика из активного корня
+npm test
+npm run build -w @bst/api
+npm run db:status -w @bst/api
+node scripts/check-api-proxy.mjs
+npm run test:prisma-telegram
+npm run test:telegram-otp
+
+Итоговые проверки
+PASS npm test: 16 тестов (11 HTTP, 1 сохранение данных при миграции, 4 движок).
+PASS npm run build: оба workspaces; после финальных backend-изменений также API tsc.
+PASS npm run cf:build и wrangler deploy --dry-run: Worker собран, публикации не было.
+PASS node scripts/check-api-proxy.mjs: web/API/proxy HTTP 200.
+PASS Python bot unittest: 13 тестов.
+PASS test:prisma-telegram, test:telegram-otp, test:telegram, test:local-stack,
+check-admission-school.mjs. Источниковые проверки обновлены под модули.
+Добавлена referrer policy no-referrer в web/index.html: токен Telegram-ссылки
+не должен передаваться сторонним ресурсам через Referer; дизайн не менялся.
+Для SQLite migration-теста нужен Node с node:sqlite (проверено на Node 24.18.0).
+Существующие предупреждения: крупный JS-бандл, заблокированный workerd postinstall;
+полный Telegram online/e2e и production D1 не запускались.
+
+Основные изменённые файлы
+apps/api/src/index.ts, app.ts, app.integration.test.ts, migrations.test.ts;
+apps/api/src/routes/{context,auth,telegram,admissions,admin}.ts;
+apps/api/src/middleware/errors.ts;
+apps/api/package.json, package-lock.json;
+apps/api/prisma/schema.prisma, prisma/seed.ts;
+apps/api/prisma/migrations/20261120170000_phone_telegram_admissions/migration.sql;
+cloudflare/prisma/schema.prisma, cloudflare/api.ts;
+scripts/ensure-prisma-client.mjs, verify-prisma-client.mjs;
+scripts/check-{prisma-telegram-contract,telegram-flow,telegram-otp,local-stack,
+staff-telegram-local,admission-school}.mjs;
+telegram-python-bot/tests/test_web_contract.py, test_application_notification.py;
+apps/web/index.html, .gitignore, audit-after.json и этот отчёт.
+Generated-каталоги и .cache являются локальными результатами проверок.
+
+Старые известные ограничения
+test:telegram ссылается на отсутствующий scripts/telegram-bot.mjs (проект перешёл на Python).
+Cloudflare layout-check имеет старые ожидания seed и D1 id; это не тест работы API.
+workerd postinstall пока не разрешён; рабочие remote D1 и Telegram не вызывались.
+Фронтенд, CSS и иконки в этом этапе не менялись.

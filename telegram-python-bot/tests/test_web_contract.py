@@ -6,7 +6,7 @@ ROOT = Path(__file__).resolve().parents[2]
 
 class WebContractTests(unittest.TestCase):
     def test_telegram_login_and_application_endpoints(self):
-        api = (ROOT/'apps/api/src/index.ts').read_text(encoding='utf-8')
+        api = '\n'.join((ROOT/'apps/api/src'/p).read_text(encoding='utf-8') for p in ['app.ts','routes/telegram.ts','routes/admissions.ts','routes/admin.ts'])
         for endpoint in ("'/api/telegram/bot/contact'", "'/api/telegram/bot/handoff'",
                          "'/api/telegram/consume'", "'/api/admissions'", "'/api/admin/admissions'"):
             self.assertIn(endpoint, api)

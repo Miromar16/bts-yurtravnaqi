@@ -3,13 +3,13 @@ import { readFileSync } from 'node:fs'
 import assert from 'node:assert/strict'
 import vm from 'node:vm'
 
-const api=readFileSync(new URL('../apps/api/src/index.ts',import.meta.url),'utf8')
+const api=['app.ts','routes/telegram.ts','routes/auth.ts'].map(p=>readFileSync(new URL('../apps/api/src/'+p,import.meta.url),'utf8')).join('\n')
 const cloud=readFileSync(new URL('../cloudflare/api.ts',import.meta.url),'utf8')
 const match=api.match(/function studentOnly\(u:\{role:string\},req:R\)\{[\s\S]*?\n\}/)
 assert.ok(match,'local studentOnly helper missing')
 const code=match[0].replace('function studentOnly(u:{role:string},req:R)','function studentOnly(u,req)')
 const env={NODE_ENV:'development'}
-const context=vm.createContext({process:{env},bad:(status,message)=>Object.assign(new Error(message),{status})})
+const context=vm.createContext({env,process:{env},bad:(status,message)=>Object.assign(new Error(message),{status})})
 const check=vm.runInContext(`${code}\nstudentOnly`,context)
 const allowed=(role,ip)=>check({role},{ip})
 const denied=(role,ip)=>assert.throws(()=>allowed(role,ip),e=>e.status===403)

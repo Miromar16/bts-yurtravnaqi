@@ -48,14 +48,15 @@
     "@playwright/test": "^1.50.1",
     "wrangler": "4.164.0",
     "@cloudflare/workers-types": "5.20261118.1",
-    "@prisma/adapter-d1": "6.19.3"
+    "@prisma/adapter-d1": "7.10.1"
   },
   "allowScripts": {
-    "@prisma/client@6.19.3": true,
-    "@prisma/engines@6.19.3": true,
-    "prisma@6.19.3": true,
-    "esbuild@0.21.5": true,
     "esbuild@0.25.12": true,
-    "esbuild@0.28.2": true
+    "esbuild@0.28.2": true,
+    "@prisma/client@7.10.1": true,
+    "@prisma/engines@7.10.1": true,
+    "prisma@7.10.1": true,
+    "better-sqlite3": true,
+    "workerd@1.20261117.1": true
   }
 }

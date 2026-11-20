@@ -1,5 +1,7 @@
 // Verify the actual generated Prisma Client and SQLite tables that the Telegram
 // application confirmation feature needs. Safe: no reset, writes or secrets.
+import { sqliteUrl } from './sqlite-url.mjs'
+import { PrismaBetterSqlite3 } from '@prisma/adapter-better-sqlite3'
 import { createRequire } from 'node:module'
 import { readFileSync, existsSync } from 'node:fs'
 import { resolve } from 'node:path'
@@ -21,8 +23,8 @@ const neededDelegates = ['user', 'telegramLoginTicket', 'admissionApplication', 
 const neededTables = ['TelegramLoginTicket', 'AdmissionApplication', 'TelegramApplicationNotice', 'AdminDirection']
 let prisma
 try {
-  const { PrismaClient } = require('@prisma/client')
-  prisma = new PrismaClient()
+  const { PrismaClient } = require(resolve(root, 'apps/api/generated/client/index.js'))
+  prisma = new PrismaClient({adapter:new PrismaBetterSqlite3({url:sqliteUrl()},{timestampFormat:'unixepoch-ms'})})
   const missing = neededDelegates.filter(name => typeof prisma[name]?.findFirst !== 'function')
   if (missing.length) {
     throw new Error('Generated Prisma Client is missing: ' + missing.join(', '))

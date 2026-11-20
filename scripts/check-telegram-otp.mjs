@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import ts from 'typescript';
 const read = (p) => readFileSync(new URL('../'+p,import.meta.url),'utf8');
-for(const path of ['apps/api/src/index.ts','cloudflare/api.ts']){
+for(const path of ['apps/api/src/routes/telegram.ts','cloudflare/api.ts']){
  const code=read(path);
  for(const needle of ['beginTelegramOtp','verifyTelegramOtp','telegramOtpHash','otp/verify','expiresAt:new Date(now.getTime()+300_000)','attempts:{lt:5}','phoneVerifiedAt:null','phoneVerifiedAt:now'])assert.ok(code.includes(needle),path+' missing '+needle);
  const result=ts.transpileModule(code,{fileName:path,reportDiagnostics:true,compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext}});

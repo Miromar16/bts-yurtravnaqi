@@ -40,7 +40,7 @@ class ApplicationNotificationTests(unittest.TestCase):
 
     def test_database_outbox_is_persistent_and_unique(self):
         schema = SCHEMA.read_text(encoding='utf-8')
-        api = API.read_text(encoding='utf-8')
+        api = '\n'.join((ROOT/'apps/api/src'/p).read_text(encoding='utf-8') for p in ['routes/telegram.ts','routes/admissions.ts'])
         for fragment in ('model TelegramApplicationNotice',
                          'applicationId String @unique', 'claimToken String?'):
             self.assertIn(fragment, schema)

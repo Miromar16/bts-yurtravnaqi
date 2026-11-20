@@ -1,7 +1,7 @@
 import 'dotenv/config'
-import { PrismaClient } from '@prisma/client'
+import { createPrismaClient } from '../src/database'
 import { readFileSync } from 'node:fs'
-const prisma = new PrismaClient()
+const prisma = createPrismaClient()
 type SeedData = {
   questions: {code:string;section:string;ru:string;uz:string;options:{ru:string;uz:string;impact:Record<string,number>;tracks?:Record<string,number>}[]}[];
   specialties:{slug:string;ru:string;uz:string;descRu:string;descUz:string;dims:Record<string,number>}[];

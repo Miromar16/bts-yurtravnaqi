@@ -6,6 +6,9 @@ dist/
 *.db-shm
 *.db-wal
 *.db.*.bak
+.cache/
+apps/api/generated/
+cloudflare/generated/
 coverage/
 .DS_Store
 

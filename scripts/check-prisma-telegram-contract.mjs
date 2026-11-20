@@ -3,7 +3,7 @@ import {readFileSync} from 'node:fs'
 import assert from 'node:assert/strict'
 const file=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8')
 const schema=file('apps/api/prisma/schema.prisma')
-const api=file('apps/api/src/index.ts')
+const api=['app.ts','routes/telegram.ts','routes/auth.ts','routes/admissions.ts','routes/admin.ts'].map(p=>file('apps/api/src/'+p)).join('\n')
 const scripts=JSON.parse(file('apps/api/package.json')).scripts
 const rootScripts=JSON.parse(file('package.json')).scripts
 const checker=file('scripts/verify-prisma-client.mjs')

@@ -8,11 +8,11 @@ const root = resolve(import.meta.dirname, '..')
 const require = createRequire(new URL('../apps/api/package.json', import.meta.url))
 const schema = resolve(root, 'apps/api/prisma/schema.prisma')
 const hash = path => createHash('sha256').update(readFileSync(path)).digest('hex')
-const generated = resolve(require.resolve('@prisma/client/package.json'), '../../../.prisma/client/schema.prisma')
+const generated = resolve(root, 'apps/api/generated/client/schema.prisma')
 const stamp = resolve(generated, '../bst-api-schema.json')
 let ready = false
 try {
-  const { Prisma, PrismaClient } = require('@prisma/client')
+  const { Prisma, PrismaClient } = require(resolve(root, 'apps/api/generated/client/index.js'))
   const previous = JSON.parse(readFileSync(stamp, 'utf8'))
   ready = existsSync(generated) && previous.sourceHash === hash(schema) && previous.generatedHash === hash(generated)
     && !!Prisma.dmmf && typeof PrismaClient === 'function'

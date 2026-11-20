@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 
-const api = readFileSync(new URL('../apps/api/src/index.ts', import.meta.url), 'utf8')
+const api = readFileSync(new URL('../apps/api/src/routes/admissions.ts', import.meta.url), 'utf8')
 const form = readFileSync(new URL('../apps/web/src/components/AdmissionApplicationModal.vue', import.meta.url), 'utf8')
 const client = readFileSync(new URL('../apps/web/src/lib/api.ts', import.meta.url), 'utf8')
 
