@@ -1,0 +1,30 @@
+"""Verify this Python bot matches the existing BST Navigator frontend/API contract."""
+from pathlib import Path
+import unittest
+
+ROOT = Path(__file__).resolve().parents[2]
+
+class WebContractTests(unittest.TestCase):
+    def test_telegram_login_and_application_endpoints(self):
+        api = (ROOT/'apps/api/src/index.ts').read_text(encoding='utf-8')
+        for endpoint in ("'/api/telegram/bot/contact'", "'/api/telegram/bot/handoff'",
+                         "'/api/telegram/consume'", "'/api/admissions'", "'/api/admin/admissions'"):
+            self.assertIn(endpoint, api)
+        self.assertIn("req.header('x-bst-bot-secret')", api)
+
+    def test_site_reads_language_and_one_time_ticket(self):
+        test = (ROOT/'apps/web/src/views/Test.vue').read_text(encoding='utf-8')
+        self.assertIn("url.searchParams.get('bst_login')",test)
+        self.assertIn("url.searchParams.get('lang')",test)
+        self.assertIn("store.setLang(botLang)",test)
+        self.assertIn("url.searchParams.delete('bst_login')",test)
+        self.assertIn("url.searchParams.delete('lang')",test)
+        self.assertIn("await post('/telegram/consume',{token})",test)
+        self.assertIn("telegramConnected.value=true",test)
+
+    def test_application_form_fields(self):
+        modal=(ROOT/'apps/web/src/components/AdmissionApplicationModal.vue').read_text(encoding='utf-8')
+        for field in ('fullName', 'birthDate', 'school', 'schoolStatus', 'consent'):
+            self.assertIn(field,modal)
+
+if __name__=='__main__':unittest.main()

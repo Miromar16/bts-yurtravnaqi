@@ -1,0 +1,1233 @@
+{
+  "dimensions": [
+    "analytics",
+    "technology",
+    "communication",
+    "management",
+    "creativity",
+    "practice"
+  ],
+  "questions": [
+    {
+      "section": "interests",
+      "ru": "Какой урок ты ждёшь с наибольшим интересом?",
+      "uz": "Qaysi darsni ko‘proq qiziqib kutasan?",
+      "options": [
+        {
+          "ru": "Математика и задачи",
+          "uz": "Matematika va masalalar",
+          "impact": {
+            "analytics": 3
+          }
+        },
+        {
+          "ru": "Информатика и технологии",
+          "uz": "Informatika va texnologiya",
+          "impact": {
+            "technology": 3
+          }
+        },
+        {
+          "ru": "Языки и общение",
+          "uz": "Tillar va muloqot",
+          "impact": {
+            "communication": 3
+          }
+        },
+        {
+          "ru": "Искусство и дизайн",
+          "uz": "San’at va dizayn",
+          "impact": {
+            "creativity": 3
+          }
+        }
+      ]
+    },
+    {
+      "section": "interests",
+      "ru": "Что любишь делать после занятий?",
+      "uz": "Darsdan keyin nima qilishni yoqtirasan?",
+      "options": [
+        {
+          "ru": "Разбираться в цифрах и фактах",
+          "uz": "Raqam va faktlarni tahlil qilish",
+          "impact": {
+            "analytics": 3
+          }
+        },
+        {
+          "ru": "Создавать сайты или что-то техническое",
+          "uz": "Sayt yoki texnik loyihalar yaratish",
+          "impact": {
+            "technology": 3
+          }
+        },
+        {
+          "ru": "Организовывать встречи или события",
+          "uz": "Uchrashuv va tadbirlarni tashkil qilish",
+          "impact": {
+            "management": 3
+          }
+        },
+        {
+          "ru": "Мастерить вещи руками",
+          "uz": "Qo‘lda narsa yasash",
+          "impact": {
+            "practice": 3
+          }
+        }
+      ]
+    },
+    {
+      "section": "interests",
+      "ru": "Какая тема тебе ближе?",
+      "uz": "Qaysi mavzu senga yaqinroq?",
+      "options": [
+        {
+          "ru": "Как работают деньги и экономика",
+          "uz": "Pul va iqtisodiyot qanday ishlashi",
+          "impact": {
+            "analytics": 3,
+            "management": 1
+          }
+        },
+        {
+          "ru": "Как создают приложения",
+          "uz": "Ilovalar qanday yaratilishi",
+          "impact": {
+            "technology": 3
+          }
+        },
+        {
+          "ru": "Как люди находят общий язык",
+          "uz": "Odamlar qanday til topishishi",
+          "impact": {
+            "communication": 3
+          }
+        },
+        {
+          "ru": "Как устроены устройства",
+          "uz": "Qurilmalar qanday ishlashi",
+          "impact": {
+            "practice": 3
+          }
+        }
+      ]
+    },
+    {
+      "section": "interests",
+      "ru": "Какой проект ты выбрал бы?",
+      "uz": "Qaysi loyihani tanlar eding?",
+      "options": [
+        {
+          "ru": "Посчитать бюджет школьного праздника",
+          "uz": "Maktab bayrami byudjetini hisoblash",
+          "impact": {
+            "analytics": 3
+          }
+        },
+        {
+          "ru": "Сделать сайт для класса",
+          "uz": "Sinf uchun sayt yaratish",
+          "impact": {
+            "technology": 3
+          }
+        },
+        {
+          "ru": "Нарисовать афишу",
+          "uz": "Afishani loyihalash",
+          "impact": {
+            "creativity": 3
+          }
+        },
+        {
+          "ru": "Координировать команду",
+          "uz": "Jamoani boshqarish",
+          "impact": {
+            "management": 3
+          }
+        }
+      ]
+    },
+    {
+      "section": "interests",
+      "ru": "Что приносит больше удовлетворения?",
+      "uz": "Senga nima ko‘proq mamnuniyat beradi?",
+      "options": [
+        {
+          "ru": "Найти точный ответ",
+          "uz": "Aniq javob topish",
+          "impact": {
+            "analytics": 3
+          }
+        },
+        {
+          "ru": "Придумать новый подход",
+          "uz": "Yangi usul o‘ylab topish",
+          "impact": {
+            "creativity": 3
+          }
+        },
+        {
+          "ru": "Помочь кому-то разобраться",
+          "uz": "Birovga tushuntirish",
+          "impact": {
+            "communication": 3
+          }
+        },
+        {
+          "ru": "Довести дело до результата",
+          "uz": "Ishni natijaga yetkazish",
+          "impact": {
+            "practice": 3
+          }
+        }
+      ]
+    },
+    {
+      "section": "interests",
+      "ru": "Где тебе было бы интереснее побывать на экскурсии?",
+      "uz": "Qayerga ekskursiya qilishni xohlarding?",
+      "options": [
+        {
+          "ru": "В банке или финансовом отделе",
+          "uz": "Bank yoki moliya bo‘limida",
+          "impact": {
+            "analytics": 3
+          }
+        },
+        {
+          "ru": "В IT-компании",
+          "uz": "IT kompaniyasida",
+          "impact": {
+            "technology": 3
+          }
+        },
+        {
+          "ru": "В студии дизайна",
+          "uz": "Dizayn studiyasida",
+          "impact": {
+            "creativity": 3
+          }
+        },
+        {
+          "ru": "На производстве",
+          "uz": "Ishlab chiqarishda",
+          "impact": {
+            "practice": 3
+          }
+        }
+      ]
+    },
+    {
+      "section": "skills",
+      "ru": "Есть 3 коробки, в каждой по 4 книги. Сколько книг всего?",
+      "uz": "3 ta qutining har birida 4 tadan kitob bor. Jami nechta?",
+      "options": [
+        {
+          "ru": "12",
+          "uz": "12",
+          "impact": {
+            "analytics": 3
+          }
+        },
+        {
+          "ru": "7",
+          "uz": "7",
+          "impact": {}
+        },
+        {
+          "ru": "14",
+          "uz": "14",
+          "impact": {}
+        }
+      ]
+    },
+    {
+      "section": "skills",
+      "ru": "Последовательность: 2, 4, 8, 16, ... Что дальше?",
+      "uz": "Ketma-ketlik: 2, 4, 8, 16, ... Keyingisi qaysi?",
+      "options": [
+        {
+          "ru": "20",
+          "uz": "20",
+          "impact": {}
+        },
+        {
+          "ru": "32",
+          "uz": "32",
+          "impact": {
+            "analytics": 3,
+            "technology": 1
+          }
+        },
+        {
+          "ru": "24",
+          "uz": "24",
+          "impact": {}
+        }
+      ]
+    },
+    {
+      "section": "skills",
+      "ru": "Тебе нужно найти ошибку в длинной таблице. Что сделаешь?",
+      "uz": "Katta jadvaldagi xatoni topishing kerak. Nima qilasan?",
+      "options": [
+        {
+          "ru": "Проверю строку за строкой",
+          "uz": "Qatorlarni birma-bir tekshiraman",
+          "impact": {
+            "analytics": 3,
+            "practice": 1
+          }
+        },
+        {
+          "ru": "Создам формулу или фильтр",
+          "uz": "Formula yoki filtr yarataman",
+          "impact": {
+            "technology": 3,
+            "analytics": 1
+          }
+        },
+        {
+          "ru": "Попрошу команду разделить работу",
+          "uz": "Jamoa bilan vazifani bo‘laman",
+          "impact": {
+            "management": 3
+          }
+        }
+      ]
+    },
+    {
+      "section": "skills",
+      "ru": "В команде двое спорят о решении. Твои действия?",
+      "uz": "Jamoada ikki kishi bahslashmoqda. Nima qilasan?",
+      "options": [
+        {
+          "ru": "Выслушаю обе стороны",
+          "uz": "Ikkalasini tinglayman",
+          "impact": {
+            "communication": 3
+          }
+        },
+        {
+          "ru": "Предложу проверить факты",
+          "uz": "Faktlarni tekshirishni taklif qilaman",
+          "impact": {
+            "analytics": 3
+          }
+        },
+        {
+          "ru": "Распределю роли и задачи",
+          "uz": "Vazifalarni taqsimlayman",
+          "impact": {
+            "management": 3
+          }
+        }
+      ]
+    },
+    {
+      "section": "skills",
+      "ru": "Для проекта не хватает инструкции. Твой первый шаг?",
+      "uz": "Loyiha uchun yo‘riqnoma yo‘q. Birinchi qadaming?",
+      "options": [
+        {
+          "ru": "Найду и сравню источники",
+          "uz": "Manbalarni topib solishtiraman",
+          "impact": {
+            "analytics": 3
+          }
+        },
+        {
+          "ru": "Соберу пробную версию",
+          "uz": "Sinov nusxasini yig‘aman",
+          "impact": {
+            "practice": 3,
+            "technology": 1
+          }
+        },
+        {
+          "ru": "Придумаю собственный вариант",
+          "uz": "O‘z usulimni o‘ylayman",
+          "impact": {
+            "creativity": 3
+          }
+        }
+      ]
+    },
+    {
+      "section": "skills",
+      "ru": "Есть 100 000 сум и скидка 20%. Сколько нужно заплатить?",
+      "uz": "100 000 so‘mga 20% chegirma berildi. Qancha to‘laysan?",
+      "options": [
+        {
+          "ru": "80 000",
+          "uz": "80 000",
+          "impact": {
+            "analytics": 3
+          }
+        },
+        {
+          "ru": "90 000",
+          "uz": "90 000",
+          "impact": {}
+        },
+        {
+          "ru": "120 000",
+          "uz": "120 000",
+          "impact": {}
+        }
+      ]
+    },
+    {
+      "section": "scenarios",
+      "ru": "Школе нужно улучшить библиотеку. За что возьмёшься?",
+      "uz": "Maktab kutubxonasini yaxshilash kerak. Nima qilasan?",
+      "options": [
+        {
+          "ru": "Проанализирую, какие книги чаще берут",
+          "uz": "Eng ko‘p olingan kitoblarni tahlil qilaman",
+          "impact": {
+            "analytics": 3
+          }
+        },
+        {
+          "ru": "Разработаю электронный каталог",
+          "uz": "Elektron katalog yarataman",
+          "impact": {
+            "technology": 3
+          }
+        },
+        {
+          "ru": "Организую волонтёров",
+          "uz": "Ko‘ngillilarni tashkil qilaman",
+          "impact": {
+            "management": 3
+          }
+        },
+        {
+          "ru": "Оформлю пространство",
+          "uz": "Joyni chiroyli bezayman",
+          "impact": {
+            "creativity": 3
+          }
+        }
+      ]
+    },
+    {
+      "section": "scenarios",
+      "ru": "Магазин теряет покупателей. Что предложишь?",
+      "uz": "Do‘kon xaridorlarni yo‘qotmoqda. Nima taklif qilasan?",
+      "options": [
+        {
+          "ru": "Изучить показатели продаж",
+          "uz": "Savdo ko‘rsatkichlarini o‘rganish",
+          "impact": {
+            "analytics": 3
+          }
+        },
+        {
+          "ru": "Поговорить с посетителями",
+          "uz": "Xaridorlar bilan suhbatlashish",
+          "impact": {
+            "communication": 3
+          }
+        },
+        {
+          "ru": "Обновить визуальный стиль",
+          "uz": "Dizaynni yangilash",
+          "impact": {
+            "creativity": 3
+          }
+        },
+        {
+          "ru": "Изменить организацию работы",
+          "uz": "Ish jarayonini o‘zgartirish",
+          "impact": {
+            "management": 3
+          }
+        }
+      ]
+    },
+    {
+      "section": "scenarios",
+      "ru": "В группе надо подготовить презентацию. Твоя роль?",
+      "uz": "Guruh taqdimot tayyorlayapti. Sening roling?",
+      "options": [
+        {
+          "ru": "Собрать и проверить цифры",
+          "uz": "Raqamlarni yig‘ib tekshirish",
+          "impact": {
+            "analytics": 3
+          }
+        },
+        {
+          "ru": "Оформить слайды",
+          "uz": "Slaydlarni bezash",
+          "impact": {
+            "creativity": 3
+          }
+        },
+        {
+          "ru": "Представить проект публике",
+          "uz": "Loyihani taqdim etish",
+          "impact": {
+            "communication": 3
+          }
+        },
+        {
+          "ru": "Распределить сроки и задачи",
+          "uz": "Muddat va vazifalarni taqsimlash",
+          "impact": {
+            "management": 3
+          }
+        }
+      ]
+    },
+    {
+      "section": "scenarios",
+      "ru": "У тебя появился простой робот-конструктор. Что интереснее?",
+      "uz": "Senda oddiy robot-konstruktor bor. Nima qiziq?",
+      "options": [
+        {
+          "ru": "Написать программу управления",
+          "uz": "Boshqaruv dasturini yozish",
+          "impact": {
+            "technology": 3
+          }
+        },
+        {
+          "ru": "Собрать механическую часть",
+          "uz": "Mexanik qismini yig‘ish",
+          "impact": {
+            "practice": 3
+          }
+        },
+        {
+          "ru": "Объяснить работу друзьям",
+          "uz": "Do‘stlarga ishlashini tushuntirish",
+          "impact": {
+            "communication": 3
+          }
+        }
+      ]
+    },
+    {
+      "section": "scenarios",
+      "ru": "Для школьного события есть небольшой бюджет. Как поступишь?",
+      "uz": "Maktab tadbirida byudjet kichik. Nima qilasan?",
+      "options": [
+        {
+          "ru": "Составлю точную смету",
+          "uz": "Aniq smeta tuzaman",
+          "impact": {
+            "analytics": 3
+          }
+        },
+        {
+          "ru": "Найду необычную бюджетную идею",
+          "uz": "Tejamkor kreativ g‘oya topaman",
+          "impact": {
+            "creativity": 3
+          }
+        },
+        {
+          "ru": "Договорюсь о партнёрстве",
+          "uz": "Hamkorlar bilan kelishaman",
+          "impact": {
+            "communication": 3,
+            "management": 1
+          }
+        }
+      ]
+    },
+    {
+      "section": "scenarios",
+      "ru": "Нужно за день освоить новую программу. Что выберешь?",
+      "uz": "Bir kunda yangi dasturni o‘rganishing kerak. Qanday?",
+      "options": [
+        {
+          "ru": "Пройду короткий практический урок",
+          "uz": "Qisqa amaliy darsni o‘taman",
+          "impact": {
+            "practice": 3
+          }
+        },
+        {
+          "ru": "Разберусь в настройках самостоятельно",
+          "uz": "Sozlamalarni mustaqil o‘rganaman",
+          "impact": {
+            "technology": 3
+          }
+        },
+        {
+          "ru": "Попрошу показать и объяснить",
+          "uz": "Kimdandir ko‘rsatishni so‘rayman",
+          "impact": {
+            "communication": 3
+          }
+        }
+      ]
+    },
+    {
+      "section": "preferences",
+      "ru": "В будущей профессии мне важно...",
+      "uz": "Kelajakdagi kasbimda menga muhim...",
+      "options": [
+        {
+          "ru": "Работать с точными данными",
+          "uz": "Aniq ma’lumotlar bilan ishlash",
+          "impact": {
+            "analytics": 3
+          }
+        },
+        {
+          "ru": "Создавать технологические решения",
+          "uz": "Texnologik yechim yaratish",
+          "impact": {
+            "technology": 3
+          }
+        },
+        {
+          "ru": "Постоянно общаться с людьми",
+          "uz": "Odamlar bilan doimiy muloqot",
+          "impact": {
+            "communication": 3
+          }
+        },
+        {
+          "ru": "Управлять процессами",
+          "uz": "Jarayonlarni boshqarish",
+          "impact": {
+            "management": 3
+          }
+        }
+      ]
+    },
+    {
+      "section": "preferences",
+      "ru": "Что тебе ближе?",
+      "uz": "Senga qaysi biri yaqinroq?",
+      "options": [
+        {
+          "ru": "Понятные правила и структура",
+          "uz": "Aniq qoidalar va tartib",
+          "impact": {
+            "analytics": 2,
+            "practice": 1
+          }
+        },
+        {
+          "ru": "Возможность экспериментировать",
+          "uz": "Tajriba qilish imkoniyati",
+          "impact": {
+            "creativity": 3
+          }
+        },
+        {
+          "ru": "Быстрая практическая работа",
+          "uz": "Tez amaliy ish",
+          "impact": {
+            "practice": 3
+          }
+        }
+      ]
+    },
+    {
+      "section": "preferences",
+      "ru": "Какие задачи хотел бы решать чаще?",
+      "uz": "Qanday vazifalarni ko‘proq bajarishni xohlaysan?",
+      "options": [
+        {
+          "ru": "Финансовые и расчётные",
+          "uz": "Moliya va hisob-kitob",
+          "impact": {
+            "analytics": 3
+          }
+        },
+        {
+          "ru": "Программные и технические",
+          "uz": "Dasturiy va texnik",
+          "impact": {
+            "technology": 3
+          }
+        },
+        {
+          "ru": "Командные и организационные",
+          "uz": "Jamoaviy va tashkiliy",
+          "impact": {
+            "management": 3
+          }
+        },
+        {
+          "ru": "Визуальные и творческие",
+          "uz": "Vizual va ijodiy",
+          "impact": {
+            "creativity": 3
+          }
+        }
+      ]
+    },
+    {
+      "section": "preferences",
+      "ru": "В каком формате проще учиться?",
+      "uz": "Qanday usulda o‘rganish osonroq?",
+      "options": [
+        {
+          "ru": "По учебнику и примерам",
+          "uz": "Darslik va misollar bilan",
+          "impact": {
+            "analytics": 2
+          }
+        },
+        {
+          "ru": "Через практику и эксперименты",
+          "uz": "Amaliyot va tajriba orqali",
+          "impact": {
+            "practice": 3
+          }
+        },
+        {
+          "ru": "В команде, обсуждая идеи",
+          "uz": "Jamoada fikr almashib",
+          "impact": {
+            "communication": 3
+          }
+        }
+      ]
+    },
+    {
+      "section": "preferences",
+      "ru": "Какую ценность хочешь приносить?",
+      "uz": "Qanday foyda keltirmoqchisan?",
+      "options": [
+        {
+          "ru": "Помогать принимать решения на основе данных",
+          "uz": "Ma’lumot asosida qaror chiqarishga yordam",
+          "impact": {
+            "analytics": 3
+          }
+        },
+        {
+          "ru": "Упрощать задачи технологиями",
+          "uz": "Texnologiya bilan ishni osonlashtirish",
+          "impact": {
+            "technology": 3
+          }
+        },
+        {
+          "ru": "Объединять людей",
+          "uz": "Odamlarni birlashtirish",
+          "impact": {
+            "management": 3,
+            "communication": 1
+          }
+        },
+        {
+          "ru": "Делать мир удобнее и красивее",
+          "uz": "Dunyoni qulay va chiroyli qilish",
+          "impact": {
+            "creativity": 3
+          }
+        }
+      ]
+    },
+    {
+      "section": "preferences",
+      "ru": "Какая среда тебе приятнее?",
+      "uz": "Qaysi muhit senga yoqadi?",
+      "options": [
+        {
+          "ru": "Тихое место для глубокого анализа",
+          "uz": "Tahlil uchun tinch joy",
+          "impact": {
+            "analytics": 3
+          }
+        },
+        {
+          "ru": "Технологическая лаборатория",
+          "uz": "Texnologik laboratoriya",
+          "impact": {
+            "technology": 3
+          }
+        },
+        {
+          "ru": "Команда и встречи",
+          "uz": "Jamoa va uchrashuvlar",
+          "impact": {
+            "communication": 3
+          }
+        },
+        {
+          "ru": "Мастерская",
+          "uz": "Ustaxona",
+          "impact": {
+            "practice": 3
+          }
+        }
+      ]
+    },
+    {
+      "section": "plans",
+      "ru": "После окончания учёбы ты скорее хочешь...",
+      "uz": "O‘qishni tugatgach ko‘proq nimani xohlaysan?",
+      "options": [
+        {
+          "ru": "Начать практическую работу",
+          "uz": "Amaliy ish boshlash",
+          "impact": {
+            "practice": 3
+          }
+        },
+        {
+          "ru": "Продолжить углублённое образование",
+          "uz": "Ta’limni chuqur davom ettirish",
+          "impact": {
+            "analytics": 2,
+            "technology": 1
+          }
+        },
+        {
+          "ru": "Попробовать свой проект",
+          "uz": "O‘z loyihamni boshlash",
+          "impact": {
+            "management": 2,
+            "creativity": 1
+          }
+        }
+      ]
+    },
+    {
+      "section": "plans",
+      "ru": "Что тебе интереснее при выборе программы?",
+      "uz": "Dasturni tanlashda nimalar qiziqroq?",
+      "options": [
+        {
+          "ru": "Финансы и управление",
+          "uz": "Moliya va boshqaruv",
+          "impact": {
+            "analytics": 2,
+            "management": 2
+          }
+        },
+        {
+          "ru": "Технологии и разработка",
+          "uz": "Texnologiya va dasturlash",
+          "impact": {
+            "technology": 3
+          }
+        },
+        {
+          "ru": "Дизайн и коммуникации",
+          "uz": "Dizayn va muloqot",
+          "impact": {
+            "creativity": 2,
+            "communication": 2
+          }
+        }
+      ]
+    },
+    {
+      "section": "plans",
+      "ru": "Как относишься к самостоятельным проектам?",
+      "uz": "Mustaqil loyihalarga qanday qaraysan?",
+      "options": [
+        {
+          "ru": "Люблю планировать и руководить",
+          "uz": "Rejalash va boshqarishni yoqtiraman",
+          "impact": {
+            "management": 3
+          }
+        },
+        {
+          "ru": "Люблю выполнять техническую часть",
+          "uz": "Texnik qismini bajarishni yoqtiraman",
+          "impact": {
+            "technology": 2,
+            "practice": 1
+          }
+        },
+        {
+          "ru": "Люблю исследовать возможности",
+          "uz": "Imkoniyatlarni o‘rganishni yoqtiraman",
+          "impact": {
+            "analytics": 3
+          }
+        }
+      ]
+    },
+    {
+      "section": "plans",
+      "ru": "Твой идеальный результат обучения?",
+      "uz": "O‘qishning ideal natijasi?",
+      "options": [
+        {
+          "ru": "Научиться точно считать и анализировать",
+          "uz": "Aniq hisoblash va tahlil qilish",
+          "impact": {
+            "analytics": 3
+          }
+        },
+        {
+          "ru": "Уметь создавать рабочие цифровые проекты",
+          "uz": "Ishlaydigan raqamli loyiha yaratish",
+          "impact": {
+            "technology": 3
+          }
+        },
+        {
+          "ru": "Уметь эффективно работать с людьми",
+          "uz": "Odamlar bilan samarali ishlash",
+          "impact": {
+            "communication": 3
+          }
+        },
+        {
+          "ru": "Получить прикладной навык",
+          "uz": "Amaliy ko‘nikma olish",
+          "impact": {
+            "practice": 3
+          }
+        }
+      ]
+    },
+    {
+      "section": "plans",
+      "ru": "Что ты сделал бы на каникулах?",
+      "uz": "Ta’tilda nima qilgan bo‘larding?",
+      "options": [
+        {
+          "ru": "Прошёл курс по финансам",
+          "uz": "Moliya kursini o‘tardim",
+          "impact": {
+            "analytics": 3
+          }
+        },
+        {
+          "ru": "Сделал небольшое приложение",
+          "uz": "Kichik ilova yaratardim",
+          "impact": {
+            "technology": 3
+          }
+        },
+        {
+          "ru": "Организовал школьное мероприятие",
+          "uz": "Maktab tadbirini tashkil qilardim",
+          "impact": {
+            "management": 3
+          }
+        },
+        {
+          "ru": "Освоил ремесло или инструмент",
+          "uz": "Hunarmandchilikni o‘rganardim",
+          "impact": {
+            "practice": 3
+          }
+        }
+      ]
+    },
+    {
+      "section": "plans",
+      "ru": "Если первая идея не сработала, что ты делаешь?",
+      "uz": "Birinchi g‘oya ishlamasa nima qilasan?",
+      "options": [
+        {
+          "ru": "Смотрю на ошибки и измеряю результат",
+          "uz": "Xatolarni tahlil qilaman",
+          "impact": {
+            "analytics": 3
+          }
+        },
+        {
+          "ru": "Пробую другую реализацию",
+          "uz": "Boshqacha yechim sinayman",
+          "impact": {
+            "technology": 2,
+            "practice": 1
+          }
+        },
+        {
+          "ru": "Ищу нестандартную идею",
+          "uz": "Noodatiy g‘oya izlayman",
+          "impact": {
+            "creativity": 3
+          }
+        },
+        {
+          "ru": "Прошу обратную связь",
+          "uz": "Fikr-mulohaza so‘rayman",
+          "impact": {
+            "communication": 3
+          }
+        }
+      ]
+    }
+  ],
+  "specialties": [
+    {
+      "slug": "accounting",
+      "ru": "Бухгалтерский учёт",
+      "uz": "Buxgalteriya hisobi",
+      "descRu": "Работа с финансовыми документами, отчётностью и точными расчётами.",
+      "descUz": "Moliyaviy hujjatlar va aniq hisob-kitoblar bilan ishlash.",
+      "dims": {
+        "analytics": 95,
+        "technology": 35,
+        "communication": 30,
+        "management": 48,
+        "creativity": 12,
+        "practice": 60
+      }
+    },
+    {
+      "slug": "finance",
+      "ru": "Финансы и экономический анализ",
+      "uz": "Moliya va iqtisodiy tahlil",
+      "descRu": "Анализ финансовых данных, планирование и бюджетирование.",
+      "descUz": "Moliya ma’lumotlarini tahlil qilish va byudjet rejalash.",
+      "dims": {
+        "analytics": 94,
+        "technology": 44,
+        "communication": 40,
+        "management": 62,
+        "creativity": 18,
+        "practice": 34
+      }
+    },
+    {
+      "slug": "business",
+      "ru": "Управление и предпринимательство",
+      "uz": "Boshqaruv va tadbirkorlik",
+      "descRu": "Организация проектов, команд и бизнес-процессов.",
+      "descUz": "Loyihalar, jamoalar va biznes jarayonlarini boshqarish.",
+      "dims": {
+        "analytics": 54,
+        "technology": 32,
+        "communication": 74,
+        "management": 95,
+        "creativity": 48,
+        "practice": 40
+      }
+    },
+    {
+      "slug": "software",
+      "ru": "Разработка программного обеспечения",
+      "uz": "Dasturiy ta’minot yaratish",
+      "descRu": "Создание сайтов, приложений и цифровых сервисов.",
+      "descUz": "Saytlar, ilovalar va raqamli servislar yaratish.",
+      "dims": {
+        "analytics": 77,
+        "technology": 98,
+        "communication": 24,
+        "management": 24,
+        "creativity": 50,
+        "practice": 64
+      }
+    },
+    {
+      "slug": "design",
+      "ru": "Цифровой дизайн",
+      "uz": "Raqamli dizayn",
+      "descRu": "Визуальные решения, интерфейсы и пользовательский опыт.",
+      "descUz": "Vizual yechimlar, interfeys va foydalanuvchi tajribasi.",
+      "dims": {
+        "analytics": 35,
+        "technology": 53,
+        "communication": 43,
+        "management": 27,
+        "creativity": 99,
+        "practice": 58
+      }
+    },
+    {
+      "slug": "marketing",
+      "ru": "Маркетинг и коммуникации",
+      "uz": "Marketing va kommunikatsiya",
+      "descRu": "Исследование аудитории, коммуникации и продвижение.",
+      "descUz": "Auditoriyani o‘rganish, muloqot va targ‘ibot.",
+      "dims": {
+        "analytics": 50,
+        "technology": 39,
+        "communication": 93,
+        "management": 58,
+        "creativity": 80,
+        "practice": 28
+      }
+    },
+    {
+      "slug": "logistics",
+      "ru": "Логистика и организация процессов",
+      "uz": "Logistika va jarayonlarni tashkil etish",
+      "descRu": "Планирование поставок, маршрутов и рабочих процессов.",
+      "descUz": "Yetkazish, yo‘nalish va ish jarayonlarini rejalash.",
+      "dims": {
+        "analytics": 65,
+        "technology": 30,
+        "communication": 45,
+        "management": 89,
+        "creativity": 15,
+        "practice": 76
+      }
+    },
+    {
+      "slug": "it-support",
+      "ru": "Компьютерные системы и поддержка",
+      "uz": "Kompyuter tizimlari va qo‘llab-quvvatlash",
+      "descRu": "Настройка устройств, поиск неисправностей и поддержка пользователей.",
+      "descUz": "Qurilmalarni sozlash, muammolarni hal qilish va yordam.",
+      "dims": {
+        "analytics": 43,
+        "technology": 88,
+        "communication": 54,
+        "management": 22,
+        "creativity": 18,
+        "practice": 96
+      }
+    },
+    {
+      "slug": "tourism",
+      "ru": "Сервис и туризм",
+      "uz": "Servis va turizm",
+      "descRu": "Организация обслуживания и взаимодействие с гостями.",
+      "descUz": "Mehmonlar bilan ishlash va xizmat ko‘rsatishni tashkil qilish.",
+      "dims": {
+        "analytics": 20,
+        "technology": 14,
+        "communication": 96,
+        "management": 65,
+        "creativity": 34,
+        "practice": 84
+      }
+    },
+    {
+      "slug": "data",
+      "ru": "Аналитика данных",
+      "uz": "Ma’lumotlar tahlili",
+      "descRu": "Обработка информации, поиск закономерностей и визуализация данных.",
+      "descUz": "Ma’lumotlarni qayta ishlash va qonuniyatlarni topish.",
+      "dims": {
+        "analytics": 100,
+        "technology": 82,
+        "communication": 32,
+        "management": 24,
+        "creativity": 25,
+        "practice": 36
+      }
+    }
+  ],
+  "institutions": [
+    {
+      "slug": "bst",
+      "ru": "Buxoro Soliq Texnikumi",
+      "uz": "Buxoro Soliq Texnikumi",
+      "city": "Бухара",
+      "type": "TECHNIKUM",
+      "ruDescription": "Бухарский налоговый техникум. Данные о программах в этой демонстрации требуют подтверждения администрацией.",
+      "uzDescription": "Buxoro soliq texnikumi. Ushbu demodagi dasturlar ma’muriyat tomonidan tasdiqlanishi kerak."
+    },
+    {
+      "slug": "demo-tech",
+      "ru": "Демонстрационный профессиональный техникум",
+      "uz": "Namuna kasb-hunar texnikumi",
+      "city": "Бухара",
+      "type": "TECHNIKUM",
+      "ruDescription": "Вымышленное учреждение для демонстрации интерфейса.",
+      "uzDescription": "Interfeys namoyishi uchun xayoliy ta’lim muassasasi."
+    },
+    {
+      "slug": "demo-university",
+      "ru": "Демонстрационный университет",
+      "uz": "Namuna universitet",
+      "city": "Ташкент",
+      "type": "UNIVERSITY",
+      "ruDescription": "Вымышленный университет для тестирования маршрута после 11-го класса.",
+      "uzDescription": "11-sinfdan keyingi yo‘nalishni sinash uchun xayoliy universitet."
+    }
+  ],
+  "programs": [
+    {
+      "institution": "bst",
+      "specialty": "accounting",
+      "grade": "BOTH",
+      "duration": "2 года",
+      "language": "uz"
+    },
+    {
+      "institution": "bst",
+      "specialty": "finance",
+      "grade": "BOTH",
+      "duration": "2 года",
+      "language": "uz"
+    },
+    {
+      "institution": "bst",
+      "specialty": "business",
+      "grade": "BOTH",
+      "duration": "2 года",
+      "language": "ru"
+    },
+    {
+      "institution": "demo-tech",
+      "specialty": "software",
+      "grade": "BOTH",
+      "duration": "2 года",
+      "language": "uz"
+    },
+    {
+      "institution": "demo-tech",
+      "specialty": "design",
+      "grade": "BOTH",
+      "duration": "2 года",
+      "language": "ru"
+    },
+    {
+      "institution": "demo-tech",
+      "specialty": "it-support",
+      "grade": "BOTH",
+      "duration": "2 года",
+      "language": "uz"
+    },
+    {
+      "institution": "demo-tech",
+      "specialty": "logistics",
+      "grade": "BOTH",
+      "duration": "2 года",
+      "language": "uz"
+    },
+    {
+      "institution": "demo-tech",
+      "specialty": "tourism",
+      "grade": "BOTH",
+      "duration": "2 года",
+      "language": "ru"
+    },
+    {
+      "institution": "demo-university",
+      "specialty": "data",
+      "grade": "ELEVEN",
+      "duration": "4 года",
+      "language": "uz"
+    },
+    {
+      "institution": "demo-university",
+      "specialty": "software",
+      "grade": "ELEVEN",
+      "duration": "4 года",
+      "language": "ru"
+    },
+    {
+      "institution": "demo-university",
+      "specialty": "marketing",
+      "grade": "ELEVEN",
+      "duration": "4 года",
+      "language": "uz"
+    },
+    {
+      "institution": "demo-university",
+      "specialty": "finance",
+      "grade": "ELEVEN",
+      "duration": "4 года",
+      "language": "ru"
+    }
+  ]
+}

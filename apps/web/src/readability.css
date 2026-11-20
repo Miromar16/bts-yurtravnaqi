@@ -1,0 +1,73 @@
+/* Readability pass across all major BST Navigator screens.
+   Foreground/background pairs chosen for >=4.5:1 normal text (except decorative art). */
+:root { --readable-text:#19213d; --readable-secondary:#4a536b; --readable-dark:#f8f9ff; }
+html,body{color:var(--readable-text)}
+/* Neutral surfaces — never inherited white text on white cards. */
+:is(.test-page,.results-page,.dashboard-page,.admin-page,.compare-page,.institution-page,.auth-page,.catalog-page) {color:var(--readable-text)}
+:is(.test-page,.results-page,.dashboard-page,.admin-page,.compare-page,.institution-page,.auth-page,.catalog-page)
+ :is(.intro-main,.intro-aside,.quiz-main,.quiz-sidebar,.option-card,.dashboard-panel,.admin-panel,.profile-card,.strength-card,.recommendation-card,.catalog-card,.institution-program-card,.empty-card,.loading-card,.modal-panel,.future-path,.grade-card,.admin-edit-question,.admin-record,.comparison-table td,.comparison-table th){ color:var(--readable-text); }
+:is(.test-page,.results-page,.dashboard-page,.admin-page,.compare-page,.institution-page,.auth-page,.catalog-page)
+ :is(.muted,.small-quiet,.quiz-sidebar-note p,.future-warning,.catalog-disclaimer,.privacy-note,.intro-aside p,.question-type,.quiz-question>p,.dash-empty,.notice,.catalog-card p,.recommendation-card p,.admin-panel p,.institution-program-card p){ color:var(--readable-secondary); }
+:is(.option-card,.grade-card,.dashboard-panel,.admin-panel,.admin-record,.catalog-card,.recommendation-card,.profile-card,.strength-card,.intro-main,.intro-aside,.quiz-main,.quiz-sidebar,.auth-form-panel,.auth-phone-field,.future-path) {--ink:var(--readable-text)}
+.option-card{background:#fff;color:#202a49;border-color:#aeb8ce}
+.option-card.chosen{background:#f1f3ff;color:#172447;border-color:#374db3}
+.option-card.chosen .option-letter{background:#182557;color:#fff}
+.option-card .option-radio{border-color:#8491aa;color:#23335b}
+.quiz-sidebar{background:#f3f5fc;color:#1c2c4d}
+.quiz-stage{color:#384667}.quiz-stage.active{color:#11205a}
+input,select,textarea{color:#1a2445;background:#fff}
+input::placeholder,textarea::placeholder{color:#656e86;opacity:1}
+:is(input,select,textarea):focus-visible{outline:3px solid #8a6a18;outline-offset:2px}
+.btn-primary{background:#daba64;color:#111941;border-color:#a78630}
+.btn-primary:hover{background:#eccd80;color:#111941}
+.btn-soft,.btn-ghost{color:#202a54}
+/* Navy / gold editorial sections */
+:is(.site-header,.bst-hero,.bst-dark-manifest,.bst-last-cta,.auth-story,.footer){color:var(--readable-dark)}
+:is(.site-header,.bst-hero,.bst-dark-manifest,.bst-last-cta,.auth-story,.footer) :is(h1,h2,h3,h4){color:var(--readable-dark)}
+.bst-hero .hero-intro-tag,.bst-dark-manifest .bst-kicker{color:#ffe3a1}
+.bst-hero :is(.bst-hero-lead,.hero-micro,.bst-hero-side,.bst-hero-footer),.bst-dark-manifest p,.bst-last-cta p,.auth-story p,.footer p{color:#e4e5f4}
+.bst-manifest-top h2,.bst-last-cta h2{color:#fdfbff}
+.bst-hero .text-outline,.bst-manifest-top .manifest-outline{-webkit-text-stroke:2px #f6efff;color:#fff0}
+.bst-hero .h1-gold,.bst-dark-manifest .manifest-gold{color:#ffda76}
+/* Catalog's navy header should not inherit headings from general light-page rules. */
+.catalog-heading{background:#101540;color:#fff}
+.catalog-heading :is(h1,h2,h3,p,.muted,.eyebrow){color:#f5f4ff}
+/* Contrast-preserving link and control states. */
+.site-header .nav-desktop a,.site-header .header-login{color:#fbfbff}
+.site-header .nav-desktop a:hover,.site-header .nav-desktop a.router-link-exact-active{color:#ffe29b}
+.lang-switch{display:inline-flex;align-items:center;gap:2px;background:#293259;border:1px solid #7e87a8;border-radius:6px;padding:3px}
+.lang-switch button{color:#f8f9ff;background:transparent;min-width:36px;min-height:34px;padding:7px 9px;border:0;border-radius:4px;font-weight:800}
+.lang-switch button.active{color:#11183d;background:#f3d27c}
+.lang-switch button:hover:not(.active){background:#465275;color:#fff}
+.mobile-menu{background:#10163d;color:#fff}
+.mobile-menu a{color:#f6f5ff}
+.mobile-menu .lang-switch{display:flex;max-width:100%;flex-wrap:wrap}
+.mobile-menu .lang-switch button{flex:1;min-width:70px}
+:is(.admin-tabs,.catalog-filter-bar) button{min-height:38px}
+:is(.test-page,.results-page,.dashboard-page,.admin-page,.compare-page,.institution-page,.auth-page,.catalog-page) .error-text{color:#9b2727}
+:is(.test-page,.results-page,.dashboard-page,.admin-page,.compare-page,.institution-page,.auth-page,.catalog-page) .inline-notice{color:#1a5e36}
+/* Prevent long translated strings from disappearing or overlapping at smaller widths. */
+:is(.bst-editorial-heading,.bst-section-heading,.bst-hero h1,.bst-manifest-top h2,.bst-last-cta h2,.test-intro-head h1,.results-hero h1,.catalog-heading h1){overflow-wrap:anywhere;hyphens:auto}
+.bst-hero .text-outline,.heading-hollow,.manifest-outline{white-space:normal}
+.lang-switch button:focus-visible,.option-card:focus-visible,.btn:focus-visible{outline:3px solid #f1cc66;outline-offset:3px}
+@media(max-width:760px){.header-actions .lang-switch{display:none}.mobile-menu .lang-switch{display:flex}.bst-hero h1{font-size:clamp(38px,9vw,67px)} }
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+/* The existing 3D stylesheet forces these panels navy with !important.
+   Keep their foreground light instead of making it unreadable on navy. */
+.quiz-sidebar{background:#111649!important;color:#f8f7ff!important}
+.quiz-sidebar :is(.quiz-brand,.quiz-stage.active,.quiz-stage.finished,.quiz-sidebar-title){color:#f8f7ff!important}
+.quiz-sidebar .quiz-stage{color:#d4d9f0!important}
+.quiz-sidebar .quiz-stage-mark{border-color:#a6b1d2;color:#f4f5ff}
+.quiz-sidebar .quiz-stage.active .quiz-stage-mark{background:#e2c275;border-color:#e2c275;color:#141b45}
+.quiz-sidebar .quiz-stage.finished .quiz-stage-mark{background:#294d63;color:#fff;border-color:#527888}
+.quiz-sidebar .quiz-sidebar-note{border-top-color:#5d6490;color:#e2c275}
+.quiz-sidebar .quiz-sidebar-note p{color:#e0e4f5!important}
+.intro-aside{background:#15164e;color:#fff!important}
+.intro-aside h3{color:#fff!important}
+.intro-aside p{color:#e0e4f8!important}
+.intro-aside .aside-tags span{color:#f6f3da!important;border-color:#e7e4f044}
+/* High-contrast contextual labels on color surfaces and mobile. */
+.bst-dark-manifest :is(.bst-section-meta,.bst-kicker,.bst-manifest-copy p){color:#f3f0fa}
+.bst-last-cta :is(.bst-section-meta,.bst-last-row p){color:#eeefff}
+.bst-route-section :is(h1,h2,h3,p,.bst-section-meta){color:#141835}
+@media(max-width:760px){.quiz-sidebar{position:static}.mobile-menu .lang-switch{background:#273156}}

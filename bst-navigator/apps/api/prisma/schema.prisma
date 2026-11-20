@@ -1,0 +1,230 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id String @id @default(cuid())
+  email String @unique
+  passwordHash String
+  role String @default("student")
+  createdAt DateTime @default(now())
+  profile StudentProfile?
+  sessions TestSession[]
+  saved SavedProgram[]
+  consultations ConsultationRequest[]
+  auditLogs AdminAuditLog[]
+}
+model StudentProfile {
+  id String @id @default(cuid())
+  userId String @unique
+  user User @relation(fields:[userId],references:[id],onDelete:Cascade)
+  nickname String?
+  grade Int?
+  city String?
+  language String @default("uz")
+  createdAt DateTime @default(now())
+}
+model Institution {
+  id String @id @default(cuid())
+  nameRu String
+  nameUz String
+  city String
+  type String
+  descriptionRu String
+  descriptionUz String
+  website String?
+  logoUrl String?
+  status String @default("DEMO")
+  lastVerifiedAt DateTime?
+  updatedAt DateTime @updatedAt
+  programs EducationProgram[]
+  verifications InstitutionDataVerification[]
+}
+model Specialty {
+  id String @id @default(cuid())
+  slug String @unique
+  nameRu String
+  nameUz String
+  descriptionRu String
+  descriptionUz String
+  dimensionsJson String
+  programs EducationProgram[]
+}
+model EducationProgram {
+  id String @id @default(cuid())
+  institutionId String
+  institution Institution @relation(fields:[institutionId],references:[id])
+  specialtyId String
+  specialty Specialty @relation(fields:[specialtyId],references:[id])
+  nameRu String
+  nameUz String
+  duration String?
+  mode String @default("day")
+  language String @default("uz")
+  eligibleAfter String @default("BOTH")
+  status String @default("DEMO")
+  isActive Boolean @default(true)
+  admissionDetails String?
+  lastVerifiedAt DateTime?
+  groups StudyGroup[]
+  recommendations Recommendation[]
+  saved SavedProgram[]
+  path LearningPath[]
+  requirements AdmissionRequirement[]
+}
+model StudyGroup {
+  id String @id @default(cuid())
+  programId String
+  program EducationProgram @relation(fields:[programId],references:[id])
+  name String
+  language String
+  schedule String?
+  seats Int?
+  status String @default("DEMO")
+  isActive Boolean @default(true)
+  updatedAt DateTime @updatedAt
+}
+model AdmissionRequirement {
+  id String @id @default(cuid())
+  programId String
+  program EducationProgram @relation(fields:[programId],references:[id],onDelete:Cascade)
+  requirementRu String
+  requirementUz String
+  verified Boolean @default(false)
+  updatedAt DateTime @updatedAt
+}
+model TestVersion {
+  id String @id @default(cuid())
+  version Int @unique
+  isPublished Boolean @default(false)
+  createdAt DateTime @default(now())
+  questions Question[]
+  sessions TestSession[]
+}
+model Question {
+  id String @id @default(cuid())
+  code String @unique
+  testVersionId String
+  testVersion TestVersion @relation(fields:[testVersionId],references:[id])
+  section String
+  promptRu String
+  promptUz String
+  kind String @default("single")
+  position Int
+  isRequired Boolean @default(true)
+  options AnswerOption[]
+  answers StudentAnswer[]
+}
+model AnswerOption {
+  id String @id @default(cuid())
+  questionId String
+  question Question @relation(fields:[questionId],references:[id],onDelete:Cascade)
+  textRu String
+  textUz String
+  impactJson String @default("{}")
+  position Int
+}
+model TestSession {
+  id String @id @default(cuid())
+  userId String?
+  user User? @relation(fields:[userId],references:[id])
+  guestKey String?
+  testVersionId String
+  testVersion TestVersion @relation(fields:[testVersionId],references:[id])
+  grade Int
+  nickname String?
+  city String?
+  language String @default("uz")
+  willingToMove Boolean @default(false)
+  preferredMode String @default("any")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  completedAt DateTime?
+  answers StudentAnswer[]
+  recommendations Recommendation[]
+}
+model StudentAnswer {
+  id String @id @default(cuid())
+  sessionId String
+  session TestSession @relation(fields:[sessionId],references:[id],onDelete:Cascade)
+  questionId String
+  question Question @relation(fields:[questionId],references:[id])
+  selectedIdsJson String
+  updatedAt DateTime @updatedAt
+  @@unique([sessionId,questionId])
+}
+model Recommendation {
+  id String @id @default(cuid())
+  sessionId String
+  session TestSession @relation(fields:[sessionId],references:[id],onDelete:Cascade)
+  programId String
+  program EducationProgram @relation(fields:[programId],references:[id])
+  score Int
+  rank Int
+  explanationJson String
+  competencyJson String
+  batchId String @default(cuid())
+  algorithmVersion String @default("1.0.0")
+  createdAt DateTime @default(now())
+  @@index([sessionId,createdAt])
+}
+model SavedProgram {
+  id String @id @default(cuid())
+  userId String
+  user User @relation(fields:[userId],references:[id],onDelete:Cascade)
+  programId String
+  program EducationProgram @relation(fields:[programId],references:[id])
+  createdAt DateTime @default(now())
+  @@unique([userId,programId])
+}
+model ConsultationRequest {
+  id String @id @default(cuid())
+  userId String?
+  user User? @relation(fields:[userId],references:[id])
+  name String
+  contact String
+  direction String
+  preferredTime String?
+  note String?
+  consent Boolean
+  status String @default("new")
+  createdAt DateTime @default(now())
+}
+model LearningPath {
+  id String @id @default(cuid())
+  userId String
+  programId String
+  program EducationProgram @relation(fields:[programId],references:[id])
+  tasks LearningTask[]
+}
+model LearningTask {
+  id String @id @default(cuid())
+  pathId String
+  path LearningPath @relation(fields:[pathId],references:[id],onDelete:Cascade)
+  titleRu String
+  titleUz String
+  dueDate DateTime?
+  completed Boolean @default(false)
+}
+model AdminAuditLog {
+  id String @id @default(cuid())
+  actorId String
+  actor User @relation(fields:[actorId],references:[id])
+  action String
+  entityId String?
+  createdAt DateTime @default(now())
+}
+model InstitutionDataVerification {
+  id String @id @default(cuid())
+  institutionId String
+  institution Institution @relation(fields:[institutionId],references:[id],onDelete:Cascade)
+  status String
+  source String?
+  verifiedAt DateTime?
+  note String?
+}

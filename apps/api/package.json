@@ -1,0 +1,45 @@
+{
+  "name": "@bst/api",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "build": "tsc --noEmit",
+    "start": "tsx src/index.ts",
+    "db:generate": "prisma generate",
+    "db:setup": "prisma generate && prisma migrate dev --name init && tsx prisma/seed.ts",
+    "db:seed": "tsx prisma/seed.ts",
+    "db:upgrade": "prisma db push && prisma generate && node ../../scripts/verify-prisma-client.mjs && tsx prisma/seed.ts",
+    "db:studio": "prisma studio",
+    "test": "vitest run",
+    "db:sync": "prisma db push && prisma generate && node ../../scripts/verify-prisma-client.mjs",
+    "predev": "node ../../scripts/ensure-prisma-client.mjs",
+    "prestart": "node ../../scripts/ensure-prisma-client.mjs",
+    "prebuild": "node ../../scripts/ensure-prisma-client.mjs"
+  },
+  "dependencies": {
+    "@prisma/client": "6.19.3",
+    "express": "^4.21.2",
+    "cors": "^2.8.5",
+    "helmet": "^8.0.0",
+    "cookie-parser": "^1.4.7",
+    "zod": "^3.24.2",
+    "bcryptjs": "^2.4.3",
+    "jsonwebtoken": "^9.0.2",
+    "express-rate-limit": "^7.5.0",
+    "dotenv": "^16.4.7"
+  },
+  "devDependencies": {
+    "@types/express": "^4.17.21",
+    "@types/cors": "^2.8.17",
+    "@types/cookie-parser": "^1.4.8",
+    "@types/bcryptjs": "^2.4.6",
+    "@types/jsonwebtoken": "^9.0.8",
+    "@types/node": "^22.13.0",
+    "prisma": "6.19.3",
+    "tsx": "^4.19.3",
+    "vitest": "^2.1.9",
+    "typescript": "^5.8.3"
+  }
+}

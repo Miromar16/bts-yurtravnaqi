@@ -1,0 +1,26 @@
+import {readFileSync,existsSync} from 'node:fs'
+import assert from 'node:assert/strict'
+const root='apps/web/'
+const home=readFileSync(`${root}src/views/Home.vue`,'utf8')
+const carousel=readFileSync(`${root}src/components/AlumniCarousel.vue`,'utf8')
+const css=readFileSync(`${root}src/alumni-carousel.css`,'utf8')
+const main=readFileSync(`${root}src/main.ts`,'utf8')
+assert.ok(home.includes('<AlumniCarousel/>'), 'Home must render carousel')
+assert.ok(!home.includes('class="bst-ticker"'), 'Old running text must be removed from Home')
+assert.ok(main.includes("import './alumni-carousel.css'"), 'Carousel CSS must be imported')
+assert.match(css,/\.site-header\s*\{[^}]*position:\s*sticky/s, 'Header must remain sticky')
+assert.match(css,/\.site-header\s*\{[^}]*top:\s*0/s, 'Sticky header must be pinned to top')
+assert.match(css,/\.bst-showcase-track\s*\{[^}]*display:\s*flex/s,'Continuous ticker track must be present')
+assert.ok(!css.includes('scroll-snap-type: x mandatory'),'Carousel must not use snap-by-snap animation')
+assert.match(carousel,/requestAnimationFrame\(animate\)/,'Ticker must animate smoothly per frame')
+assert.match(carousel,/v-for=\"copy in copies\"/,'Seamless loop requires duplicated cards')
+assert.match(carousel,/cycleWidth=originalGroup\.value\.getBoundingClientRect\(\)\.width \+ gap/, 'Loop distance must be measured')
+assert.match(carousel,/v-for="\(person,index\) in alumni"/, 'Carousel must render graduate cards')
+assert.match(carousel,/store\.lang/, 'Carousel must support language changes')
+const count=[...carousel.matchAll(/name:'[^']+', year:'/g)].length
+assert.equal(count,7, 'Six demo cards and one submitted graduate expected')
+for(let i=1;i<=6;i++)assert.ok(existsSync(`${root}public/alumni/alumni-${i}.svg`), `Missing offline fallback ${i}`)
+assert.ok(existsSync(`${root}public/alumni/soxibov-ulugbek.jpg`), 'Missing submitted graduate photo')
+assert.ok(carousel.includes("name:'Soxibov Ulugbek', year:'2025', submitted:true"), 'Graduate data missing')
+assert.match(carousel, /v-if="!person\.submitted"/, 'Demo badge must only appear on demo profiles')
+console.log('Showcase checks passed: no text ticker, continuous seamless motion, 7 poster cards, 3 languages, sticky header, fallbacks.')

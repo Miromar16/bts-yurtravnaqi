@@ -1,0 +1,28 @@
+import {readFileSync,existsSync} from 'node:fs'
+import {strict as assert} from 'node:assert'
+const read=p=>readFileSync(p,'utf8')
+const opportunities=read('apps/web/src/views/Opportunities.vue')
+const hero=read('apps/web/src/components/CampusHero.vue')
+const css=read('apps/web/src/opportunities-rebuild.css')
+const data=read('apps/web/src/data/opportunity-data.ts')
+const main=read('apps/web/src/main.ts')
+assert.ok(!opportunities.includes('<CampusHero mode="opportunities"'),'Upper opportunities hero was intentionally removed')
+assert.ok(opportunities.includes('bst-op-partner-marquee')&&opportunities.includes('partnerLoop'),'Partner carousel required')
+assert.ok(css.includes('@keyframes bstPartnerMarquee'),'Continuous partner animation required')
+assert.ok(main.includes("import './opportunities-rebuild.css'"))
+assert.ok(hero.includes('mode?:\'home\'|\'opportunities\''))
+assert.ok(hero.includes('const opportunitySlides:Slide[]'))
+assert.ok(opportunities.includes('selectedTrack')&&opportunities.includes('selectedCity')&&opportunities.includes('query'))
+assert.ok(opportunities.includes('verified:true'),'Organization records should be labeled explicitly')
+assert.ok(opportunities.includes('tasdiqlovchi hujjatlar'),'Disclosure of documentary verification is required')
+assert.ok(opportunities.includes('document')||opportunities.includes('документ'),'Verification caveat required')
+assert.ok(opportunities.includes('university-card'),'University card UI required')
+assert.ok(data.includes('https://tsue.uz/')&&data.includes('https://buxdu.uz/'))
+assert.ok((data.match(/id:'\w+',initials/g)||[]).length>=15, 'At least 15 universities required')
+for(const image of ['campus-entrance.webp','campus-classroom.webp','campus-community.webp','campus-study-wide.webp'])assert.ok(existsSync('apps/web/public/campus/'+image))
+for(const file of ['apps/web/src/components/CampusHero.vue','apps/web/src/views/Opportunities.vue','apps/web/src/data/opportunity-data.ts']){
+ assert.ok(existsSync(file),`Missing source: ${file}`)
+}
+assert.ok(css.includes('@media(max-width:680px)'))
+assert.ok(css.includes('--op-navy:#0b1035'))
+console.log('Opportunities check passed: no hero, continuous partner carousel, university grid, filters, responsive styles, source photos present.')

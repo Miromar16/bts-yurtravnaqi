@@ -1,0 +1,1052 @@
+{
+  "dimensions": [
+    "analytics",
+    "technology",
+    "communication",
+    "management",
+    "creativity",
+    "practice"
+  ],
+  "questions": [
+    {
+      "code": "bst3-01",
+      "section": "interests",
+      "uz": "Maktab loyihasida qaysi vazifani tanlaysan?",
+      "ru": "Какую задачу выберешь для школьного проекта?",
+      "options": [
+        {
+          "uz": "Bank tölovlari röyxatini tekşiriş",
+          "ru": "Проверять список банковских платежей",
+          "impact": {
+            "analytics": 2,
+            "management": 1,
+            "communication": 1
+          },
+          "tracks": {
+            "bank-inspector": 3
+          }
+        },
+        {
+          "uz": "Ma’lumotlarni elektron jadvalga tartib bilan kiritiş",
+          "ru": "Упорядочить данные в таблице",
+          "impact": {
+            "technology": 2,
+            "analytics": 2,
+            "practice": 1
+          },
+          "tracks": {
+            "digital-data": 3
+          }
+        },
+        {
+          "uz": "Kompyuterlarni bir tarmoqqa ulaş",
+          "ru": "Соединить компьютеры в сеть",
+          "impact": {
+            "technology": 2,
+            "practice": 2
+          },
+          "tracks": {
+            "it-networks": 3
+          }
+        },
+        {
+          "uz": "Loyiha uçun afişa dizayn qiliş",
+          "ru": "Создать афишу для проекта",
+          "impact": {
+            "creativity": 3,
+            "technology": 1
+          },
+          "tracks": {
+            "graphic-design": 3
+          }
+        }
+      ]
+    },
+    {
+      "code": "bst3-02",
+      "section": "interests",
+      "uz": "Qaysi mavzu senga qiziqroq?",
+      "ru": "Какая тема интереснее?",
+      "options": [
+        {
+          "uz": "Soliq hisobotlari qanday tayyorlanadi?",
+          "ru": "Как составляют налоговые отчёты?",
+          "impact": {
+            "analytics": 3,
+            "management": 1
+          },
+          "tracks": {
+            "taxation": 3
+          }
+        },
+        {
+          "uz": "Yuklar qayerdan qayerga yetkaziladi?",
+          "ru": "Как организуют доставку грузов?",
+          "impact": {
+            "management": 2,
+            "practice": 2,
+            "analytics": 1
+          },
+          "tracks": {
+            "logistics": 3
+          }
+        },
+        {
+          "uz": "Onlayn hisoblarni qanday himoyalaş mumkin?",
+          "ru": "Как защищают онлайн-аккаунты?",
+          "impact": {
+            "technology": 2,
+            "analytics": 2,
+            "practice": 1
+          },
+          "tracks": {
+            "cybersecurity": 3
+          }
+        },
+        {
+          "uz": "Telefon va internet signali qanday yetib keladi?",
+          "ru": "Как передаётся мобильный и интернет-сигнал?",
+          "impact": {
+            "technology": 2,
+            "practice": 2,
+            "communication": 1
+          },
+          "tracks": {
+            "telecom": 3
+          }
+        }
+      ]
+    },
+    {
+      "code": "bst3-03",
+      "section": "interests",
+      "uz": "Öquv markaziga yordam bersang, nimani tanlaysan?",
+      "ru": "Чем бы ты помог учебному центру?",
+      "options": [
+        {
+          "uz": "Tölov qaydlarini tartibga soliş",
+          "ru": "Привести в порядок сведения об оплате",
+          "impact": {
+            "analytics": 2,
+            "management": 1,
+            "communication": 1
+          },
+          "tracks": {
+            "bank-inspector": 3
+          }
+        },
+        {
+          "uz": "Öquvçilar ma’lumotlarini jadvalga kiritiş",
+          "ru": "Внести данные учеников в таблицу",
+          "impact": {
+            "technology": 2,
+            "analytics": 2,
+            "practice": 1
+          },
+          "tracks": {
+            "digital-data": 3
+          }
+        },
+        {
+          "uz": "Wi-Fi şaroitlarini tekşiriş",
+          "ru": "Проверить работу Wi-Fi",
+          "impact": {
+            "technology": 2,
+            "practice": 2
+          },
+          "tracks": {
+            "it-networks": 3
+          }
+        },
+        {
+          "uz": "E’lon va bannerlar tayyorlaş",
+          "ru": "Подготовить объявления и баннеры",
+          "impact": {
+            "creativity": 3,
+            "technology": 1
+          },
+          "tracks": {
+            "graphic-design": 3
+          }
+        }
+      ]
+    },
+    {
+      "code": "bst3-04",
+      "section": "skills",
+      "uz": "Jadval yoki röyxat bilan işlaganda nimani qilişni istaysan?",
+      "ru": "Что интереснее делать с таблицей или списком?",
+      "options": [
+        {
+          "uz": "Soliq summalarini misol asosida hisoblaş",
+          "ru": "Посчитать суммы налога по примеру",
+          "impact": {
+            "analytics": 3,
+            "management": 1
+          },
+          "tracks": {
+            "taxation": 3
+          }
+        },
+        {
+          "uz": "Yetkazib beriş vaqti va manzilini rejalaştiriş",
+          "ru": "Распланировать время и адреса доставки",
+          "impact": {
+            "management": 2,
+            "practice": 2,
+            "analytics": 1
+          },
+          "tracks": {
+            "logistics": 3
+          }
+        },
+        {
+          "uz": "Ma’lumotga kiriş huquqlarini tekşiriş",
+          "ru": "Проверить права доступа к данным",
+          "impact": {
+            "technology": 2,
+            "analytics": 2,
+            "practice": 1
+          },
+          "tracks": {
+            "cybersecurity": 3
+          }
+        },
+        {
+          "uz": "Aloqa uskunalarining holatini tekşiriş",
+          "ru": "Проверить состояние оборудования связи",
+          "impact": {
+            "technology": 2,
+            "practice": 2,
+            "communication": 1
+          },
+          "tracks": {
+            "telecom": 3
+          }
+        }
+      ]
+    },
+    {
+      "code": "bst3-05",
+      "section": "skills",
+      "uz": "Boş vaqtingda qaysi amaliyot maşğulotini tanlarding?",
+      "ru": "Какое практическое занятие выберешь?",
+      "options": [
+        {
+          "uz": "Bank hujjatlarini soliştiriş",
+          "ru": "Сравнить банковские документы",
+          "impact": {
+            "analytics": 2,
+            "management": 1,
+            "communication": 1
+          },
+          "tracks": {
+            "bank-inspector": 3
+          }
+        },
+        {
+          "uz": "Elektron fayllarni tartiblaş",
+          "ru": "Организовать digital-файлы",
+          "impact": {
+            "technology": 2,
+            "analytics": 2,
+            "practice": 1
+          },
+          "tracks": {
+            "digital-data": 3
+          }
+        },
+        {
+          "uz": "Router va kabellarni ulab köriş",
+          "ru": "Попробовать подключить роутер и кабели",
+          "impact": {
+            "technology": 2,
+            "practice": 2
+          },
+          "tracks": {
+            "it-networks": 3
+          }
+        },
+        {
+          "uz": "Grafik muharrirda rasm tayyorlaş",
+          "ru": "Создать изображение в графическом редакторе",
+          "impact": {
+            "creativity": 3,
+            "technology": 1
+          },
+          "tracks": {
+            "graphic-design": 3
+          }
+        }
+      ]
+    },
+    {
+      "code": "bst3-06",
+      "section": "skills",
+      "uz": "Yangi bilimlarni qaysi iş orqali sinab körişni xohlaysan?",
+      "ru": "Как ты хотел бы применить новое знание?",
+      "options": [
+        {
+          "uz": "Namunaviy soliq deklaratsiyasini töldiriş",
+          "ru": "Заполнить образец налоговой декларации",
+          "impact": {
+            "analytics": 3,
+            "management": 1
+          },
+          "tracks": {
+            "taxation": 3
+          }
+        },
+        {
+          "uz": "Yuklar uçun yönalış xaritasini tuziş",
+          "ru": "Составить маршрут доставки",
+          "impact": {
+            "management": 2,
+            "practice": 2,
+            "analytics": 1
+          },
+          "tracks": {
+            "logistics": 3
+          }
+        },
+        {
+          "uz": "Xavfsiz kiriş sozlamalarini tekşiriş",
+          "ru": "Проверить настройки безопасного входа",
+          "impact": {
+            "technology": 2,
+            "analytics": 2,
+            "practice": 1
+          },
+          "tracks": {
+            "cybersecurity": 3
+          }
+        },
+        {
+          "uz": "Telefon aloqasi signalini ölçaş",
+          "ru": "Измерить качество мобильного сигнала",
+          "impact": {
+            "technology": 2,
+            "practice": 2,
+            "communication": 1
+          },
+          "tracks": {
+            "telecom": 3
+          }
+        }
+      ]
+    },
+    {
+      "code": "bst3-07",
+      "section": "scenarios",
+      "uz": "Maktab tadbiri uçun qaysi işni bajararding?",
+      "ru": "Какую работу возьмёшь на школьном мероприятии?",
+      "options": [
+        {
+          "uz": "Kirim-çiqim jadvalini tekşiriş",
+          "ru": "Проверить таблицу доходов и расходов",
+          "impact": {
+            "analytics": 2,
+            "management": 1,
+            "communication": 1
+          },
+          "tracks": {
+            "bank-inspector": 3
+          }
+        },
+        {
+          "uz": "Qatnaşuvçilar röyxatini elektronlaştiriş",
+          "ru": "Сделать электронный список участников",
+          "impact": {
+            "technology": 2,
+            "analytics": 2,
+            "practice": 1
+          },
+          "tracks": {
+            "digital-data": 3
+          }
+        },
+        {
+          "uz": "Kompyuter va printerlarni tarmoqqa ulaş",
+          "ru": "Подключить компьютеры и принтеры",
+          "impact": {
+            "technology": 2,
+            "practice": 2
+          },
+          "tracks": {
+            "it-networks": 3
+          }
+        },
+        {
+          "uz": "Tadbirning vizual bezagini yaratış",
+          "ru": "Создать визуальное оформление мероприятия",
+          "impact": {
+            "creativity": 3,
+            "technology": 1
+          },
+          "tracks": {
+            "graphic-design": 3
+          }
+        }
+      ]
+    },
+    {
+      "code": "bst3-08",
+      "section": "scenarios",
+      "uz": "Maktab kiçik bir yarmarka ötkazmoqda. Nimaga yordam berasan?",
+      "ru": "В школе проходит небольшая ярмарка. Чем поможешь?",
+      "options": [
+        {
+          "uz": "Sotuvdan olinadigan soliqlarni misolda körsatiş",
+          "ru": "Показать пример расчёта налогов с продажи",
+          "impact": {
+            "analytics": 3,
+            "management": 1
+          },
+          "tracks": {
+            "taxation": 3
+          }
+        },
+        {
+          "uz": "Mahsulotlarni yetkazib berişni taşkil etiş",
+          "ru": "Организовать доставку товаров",
+          "impact": {
+            "management": 2,
+            "practice": 2,
+            "analytics": 1
+          },
+          "tracks": {
+            "logistics": 3
+          }
+        },
+        {
+          "uz": "Röyxatdagi şaxsiy ma’lumotlarni himoyalaş",
+          "ru": "Защитить данные участников",
+          "impact": {
+            "technology": 2,
+            "analytics": 2,
+            "practice": 1
+          },
+          "tracks": {
+            "cybersecurity": 3
+          }
+        },
+        {
+          "uz": "Aloqa vositalari işlaşini tekşiriş",
+          "ru": "Проверить устройства связи",
+          "impact": {
+            "technology": 2,
+            "practice": 2,
+            "communication": 1
+          },
+          "tracks": {
+            "telecom": 3
+          }
+        }
+      ]
+    },
+    {
+      "code": "bst3-09",
+      "section": "scenarios",
+      "uz": "Sinf kompyuter xonasi yaxşiroq işlaşini xohlaydi. Nima qilarding?",
+      "ru": "Класс хочет улучшить компьютерный кабинет. Что выберешь?",
+      "options": [
+        {
+          "uz": "Jihoz xarajatlarini soliştiriş",
+          "ru": "Сравнить расходы на оборудование",
+          "impact": {
+            "analytics": 2,
+            "management": 1,
+            "communication": 1
+          },
+          "tracks": {
+            "bank-inspector": 3
+          }
+        },
+        {
+          "uz": "Jihozlar röyxatini elektronlaştiriş",
+          "ru": "Создать цифровой список оборудования",
+          "impact": {
+            "technology": 2,
+            "analytics": 2,
+            "practice": 1
+          },
+          "tracks": {
+            "digital-data": 3
+          }
+        },
+        {
+          "uz": "Tarmoq ulanişlarini sozlaş",
+          "ru": "Настроить подключения компьютерной сети",
+          "impact": {
+            "technology": 2,
+            "practice": 2
+          },
+          "tracks": {
+            "it-networks": 3
+          }
+        },
+        {
+          "uz": "Xona uçun tuşunarli yöriqnomalar çiziş",
+          "ru": "Нарисовать понятные инструкции",
+          "impact": {
+            "creativity": 3,
+            "technology": 1
+          },
+          "tracks": {
+            "graphic-design": 3
+          }
+        }
+      ]
+    },
+    {
+      "code": "bst3-10",
+      "section": "preferences",
+      "uz": "Qaysi turdagi ma’lumot bilan işlaş senga yoqadi?",
+      "ru": "С какими данными тебе интереснее работать?",
+      "options": [
+        {
+          "uz": "Soliq tölovlariga oid hujjatlar",
+          "ru": "Документы о налоговых платежах",
+          "impact": {
+            "analytics": 3,
+            "management": 1
+          },
+          "tracks": {
+            "taxation": 3
+          }
+        },
+        {
+          "uz": "Yuklar va manzillar röyxati",
+          "ru": "Список грузов и адресов",
+          "impact": {
+            "management": 2,
+            "practice": 2,
+            "analytics": 1
+          },
+          "tracks": {
+            "logistics": 3
+          }
+        },
+        {
+          "uz": "Ruxsat va maxfiylik sozlamalari",
+          "ru": "Настройки доступа и конфиденциальности",
+          "impact": {
+            "technology": 2,
+            "analytics": 2,
+            "practice": 1
+          },
+          "tracks": {
+            "cybersecurity": 3
+          }
+        },
+        {
+          "uz": "Aloqa tarmoği signallari",
+          "ru": "Параметры сигнала связи",
+          "impact": {
+            "technology": 2,
+            "practice": 2,
+            "communication": 1
+          },
+          "tracks": {
+            "telecom": 3
+          }
+        }
+      ]
+    },
+    {
+      "code": "bst3-11",
+      "section": "preferences",
+      "uz": "Özing mustaqil tayyorlaydigan iş qanday bölsin?",
+      "ru": "Какую самостоятельную работу тебе было бы интересно сделать?",
+      "options": [
+        {
+          "uz": "Bank hisob-kitoblari bilan namunaviy hisobot",
+          "ru": "Пример отчёта с банковскими расчётами",
+          "impact": {
+            "analytics": 2,
+            "management": 1,
+            "communication": 1
+          },
+          "tracks": {
+            "bank-inspector": 3
+          }
+        },
+        {
+          "uz": "Toza va tartibli elektron jadval",
+          "ru": "Удобная электронная таблица",
+          "impact": {
+            "technology": 2,
+            "analytics": 2,
+            "practice": 1
+          },
+          "tracks": {
+            "digital-data": 3
+          }
+        },
+        {
+          "uz": "Kompyuter tarmoği çizmasi",
+          "ru": "Схема компьютерной сети",
+          "impact": {
+            "technology": 2,
+            "practice": 2
+          },
+          "tracks": {
+            "it-networks": 3
+          }
+        },
+        {
+          "uz": "Sayt uçun rasmlar va ranglar töplami",
+          "ru": "Набор графики и цветов для сайта",
+          "impact": {
+            "creativity": 3,
+            "technology": 1
+          },
+          "tracks": {
+            "graphic-design": 3
+          }
+        }
+      ]
+    },
+    {
+      "code": "bst3-12",
+      "section": "preferences",
+      "uz": "Qaysi mutaxassis işini yaqindan körib çiqmoqçisan?",
+      "ru": "За работой какого специалиста хотелось бы понаблюдать?",
+      "options": [
+        {
+          "uz": "Soliq hisobotlarini tayyorlovçi xodim",
+          "ru": "Сотрудник, готовящий налоговые отчёты",
+          "impact": {
+            "analytics": 3,
+            "management": 1
+          },
+          "tracks": {
+            "taxation": 3
+          }
+        },
+        {
+          "uz": "Yetkazib berişni muvofiqlaştiruvçi",
+          "ru": "Координатор поставок",
+          "impact": {
+            "management": 2,
+            "practice": 2,
+            "analytics": 1
+          },
+          "tracks": {
+            "logistics": 3
+          }
+        },
+        {
+          "uz": "Axborot xavfsizligi mutaxassisi",
+          "ru": "Специалист по информационной безопасности",
+          "impact": {
+            "technology": 2,
+            "analytics": 2,
+            "practice": 1
+          },
+          "tracks": {
+            "cybersecurity": 3
+          }
+        },
+        {
+          "uz": "Telekommunikatsiya muhandisi",
+          "ru": "Инженер телекоммуникаций",
+          "impact": {
+            "technology": 2,
+            "practice": 2,
+            "communication": 1
+          },
+          "tracks": {
+            "telecom": 3
+          }
+        }
+      ]
+    },
+    {
+      "code": "bst3-13",
+      "section": "plans",
+      "uz": "Kelasi oy qaysi qisqa kursni sinab körarding?",
+      "ru": "Какой короткий курс попробуешь в следующем месяце?",
+      "options": [
+        {
+          "uz": "Bank işi asoslari",
+          "ru": "Основы банковского дела",
+          "impact": {
+            "analytics": 2,
+            "management": 1,
+            "communication": 1
+          },
+          "tracks": {
+            "bank-inspector": 3
+          }
+        },
+        {
+          "uz": "Elektron jadvallar va ma’lumotlar",
+          "ru": "Работа с электронными таблицами и данными",
+          "impact": {
+            "technology": 2,
+            "analytics": 2,
+            "practice": 1
+          },
+          "tracks": {
+            "digital-data": 3
+          }
+        },
+        {
+          "uz": "Tarmoqlar va IT-servis asoslari",
+          "ru": "Основы сетей и IT-поддержки",
+          "impact": {
+            "technology": 2,
+            "practice": 2
+          },
+          "tracks": {
+            "it-networks": 3
+          }
+        },
+        {
+          "uz": "Grafik dizayn muharrirlari",
+          "ru": "Графические редакторы",
+          "impact": {
+            "creativity": 3,
+            "technology": 1
+          },
+          "tracks": {
+            "graphic-design": 3
+          }
+        }
+      ]
+    },
+    {
+      "code": "bst3-14",
+      "section": "plans",
+      "uz": "Kelajakda qaysi loyiha ustida işlaş qiziqroq?",
+      "ru": "Над каким проектом хотелось бы работать в будущем?",
+      "options": [
+        {
+          "uz": "Soliq hujjatlarini qulayroq yuritiş",
+          "ru": "Сделать налоговый учёт удобнее",
+          "impact": {
+            "analytics": 3,
+            "management": 1
+          },
+          "tracks": {
+            "taxation": 3
+          }
+        },
+        {
+          "uz": "Tovarlarni tezroq yetkazib beriş",
+          "ru": "Улучшить доставку товаров",
+          "impact": {
+            "management": 2,
+            "practice": 2,
+            "analytics": 1
+          },
+          "tracks": {
+            "logistics": 3
+          }
+        },
+        {
+          "uz": "Maktab saytining xavfsizligini yaxşilaş",
+          "ru": "Улучшить безопасность школьного сайта",
+          "impact": {
+            "technology": 2,
+            "analytics": 2,
+            "practice": 1
+          },
+          "tracks": {
+            "cybersecurity": 3
+          }
+        },
+        {
+          "uz": "Internet aloqasi sifatini yaxşilaş",
+          "ru": "Улучшить качество связи и интернета",
+          "impact": {
+            "technology": 2,
+            "practice": 2,
+            "communication": 1
+          },
+          "tracks": {
+            "telecom": 3
+          }
+        }
+      ]
+    },
+    {
+      "code": "bst3-15",
+      "section": "plans",
+      "uz": "Portfoliongda qaysi tayyor işni körsatişni xohlaysan?",
+      "ru": "Какой готовый проект ты бы показал в портфолио?",
+      "options": [
+        {
+          "uz": "Bank operatsiyalari böyiça hisobot",
+          "ru": "Отчёт по банковским операциям",
+          "impact": {
+            "analytics": 2,
+            "management": 1,
+            "communication": 1
+          },
+          "tracks": {
+            "bank-inspector": 3
+          }
+        },
+        {
+          "uz": "Ma’lumotlar bilan elektron jadval",
+          "ru": "Электронную таблицу с данными",
+          "impact": {
+            "technology": 2,
+            "analytics": 2,
+            "practice": 1
+          },
+          "tracks": {
+            "digital-data": 3
+          }
+        },
+        {
+          "uz": "Kiçik tarmoqni ulaş va sozlaş",
+          "ru": "Настроенную небольшую сеть",
+          "impact": {
+            "technology": 2,
+            "practice": 2
+          },
+          "tracks": {
+            "it-networks": 3
+          }
+        },
+        {
+          "uz": "Grafik poster yoki brend maketi",
+          "ru": "Графический постер или макет бренда",
+          "impact": {
+            "creativity": 3,
+            "technology": 1
+          },
+          "tracks": {
+            "graphic-design": 3
+          }
+        }
+      ]
+    }
+  ],
+  "specialties": [
+    {
+      "slug": "bank-inspector",
+      "nameEn": "Banking operations and control",
+      "ru": "Банковский контролёр",
+      "uz": "Bank nazoratçisi",
+      "descUz": "Bank hujjatlari, hisob-kitoblar va bank operatsiyalarini tekşiriş bilan tanişiş.",
+      "descRu": "Знакомство с банковскими документами, расчётами и контролем операций.",
+      "descriptionEn": "Learn to review banking documents, calculations and transactions.",
+      "dims": {
+        "analytics": 92,
+        "technology": 45,
+        "communication": 60,
+        "management": 60,
+        "creativity": 12,
+        "practice": 38
+      }
+    },
+    {
+      "slug": "digital-data",
+      "nameEn": "Digital information processing specialist",
+      "ru": "Мастер обработки цифровой информации",
+      "uz": "Raqamli axborotlarni qayta işlaş ustasi",
+      "descUz": "Elektron jadvallar, hujjatlar, ma’lumotlarni kiritiş, qayta işlaş va tizimlaştiriş.",
+      "descRu": "Работа с электронными таблицами, документами, вводом и обработкой данных.",
+      "descriptionEn": "Work with spreadsheets, digital documents, data entry and processing.",
+      "dims": {
+        "analytics": 87,
+        "technology": 86,
+        "communication": 25,
+        "management": 32,
+        "creativity": 26,
+        "practice": 75
+      }
+    },
+    {
+      "slug": "it-networks",
+      "nameEn": "Computer networks and IT service",
+      "ru": "Компьютерные сети и IT-сервис",
+      "uz": "Kompyuter tarmoqlari va IT-servis",
+      "descUz": "Kompyuter tarmoqlarini ulaş, sozlaş va foydalanuvçilarga texnik yordam körsatiş.",
+      "descRu": "Настройка компьютерных сетей, оборудования и техническая поддержка.",
+      "descriptionEn": "Set up networks, troubleshoot devices and support computer users.",
+      "dims": {
+        "analytics": 66,
+        "technology": 98,
+        "communication": 40,
+        "management": 30,
+        "creativity": 22,
+        "practice": 90
+      }
+    },
+    {
+      "slug": "graphic-design",
+      "nameEn": "Graphic and design technology",
+      "ru": "Графика и технологии дизайна",
+      "uz": "Grafik va dizayn texnologiyasi",
+      "descUz": "Grafik materiallar, raqamli maketlar, taqdimot va vizual materiallar tayyorlaş.",
+      "descRu": "Создание графики, цифровых макетов, презентаций и визуальных материалов.",
+      "descriptionEn": "Create graphic layouts, presentations and visual communication materials.",
+      "dims": {
+        "analytics": 34,
+        "technology": 72,
+        "communication": 57,
+        "management": 22,
+        "creativity": 100,
+        "practice": 65
+      }
+    },
+    {
+      "slug": "taxation",
+      "nameEn": "Taxation and tax administration",
+      "ru": "Налоги и налогообложение",
+      "uz": "Soliq va soliqqa tortiş",
+      "descUz": "Soliq hujjatlari, hisobotlar va asosiy hisob-kitoblar bilan işlaş.",
+      "descRu": "Работа с налоговыми документами, отчётностью и базовыми расчётами.",
+      "descriptionEn": "Work with tax documents, reports and basic financial calculations.",
+      "dims": {
+        "analytics": 100,
+        "technology": 55,
+        "communication": 45,
+        "management": 68,
+        "creativity": 15,
+        "practice": 40
+      }
+    },
+    {
+      "slug": "logistics",
+      "nameEn": "Logistics",
+      "ru": "Логистика",
+      "uz": "Logistika",
+      "descUz": "Yuk va buyurtmalar harakatini rejalaştiriş, yetkazib beriş va ombor jarayonlari.",
+      "descRu": "Планирование маршрутов, доставки, заказов и складских процессов.",
+      "descriptionEn": "Plan shipments, routes, orders and warehouse processes.",
+      "dims": {
+        "analytics": 73,
+        "technology": 50,
+        "communication": 57,
+        "management": 86,
+        "creativity": 24,
+        "practice": 89
+      }
+    },
+    {
+      "slug": "cybersecurity",
+      "nameEn": "Information security",
+      "ru": "Информационная безопасность",
+      "uz": "Axborot xavfsizligi",
+      "descUz": "Hisoblarni himoyalaş, xavfsiz parollar, ruxsatlar va raqamli xavflarni aniqlaş.",
+      "descRu": "Защита учётных записей, настройка доступа и основы цифровой безопасности.",
+      "descriptionEn": "Learn account protection, access settings and everyday cybersecurity.",
+      "dims": {
+        "analytics": 92,
+        "technology": 99,
+        "communication": 32,
+        "management": 40,
+        "creativity": 25,
+        "practice": 64
+      }
+    },
+    {
+      "slug": "telecom",
+      "nameEn": "Telecommunications technology",
+      "ru": "Телекоммуникационные технологии",
+      "uz": "Telekommunikatsiya texnologiyalari",
+      "descUz": "Aloqa tarmoqlari, signallar, kabellar va uskunalarni sozlaş asoslari.",
+      "descRu": "Основы связи, сигналов, кабелей и настройки телекоммуникационного оборудования.",
+      "descriptionEn": "Explore communication networks, signals, cables and network equipment.",
+      "dims": {
+        "analytics": 70,
+        "technology": 97,
+        "communication": 38,
+        "management": 50,
+        "creativity": 18,
+        "practice": 98
+      }
+    }
+  ],
+  "institutions": [
+    {
+      "slug": "bst",
+      "ru": "Buxoro Soliq Texnikumi",
+      "uz": "Buxoro Soliq Texnikumi",
+      "city": "Buxoro",
+      "type": "TECHNIKUM",
+      "ruDescription": "Бухарский налоговый техникум. Данные о программах в этой демонстрации требуют подтверждения администрацией.",
+      "uzDescription": "Buxoro soliq texnikumi. Uşbu demodagi dasturlar ma’muriyat tomonidan tasdiqlanişi kerak."
+    }
+  ],
+  "programs": [
+    {
+      "institution": "bst",
+      "specialty": "bank-inspector",
+      "grade": "NINE",
+      "duration": null,
+      "language": "uz",
+      "mode": "day",
+      "dual": false
+    },
+    {
+      "institution": "bst",
+      "specialty": "digital-data",
+      "grade": "NINE",
+      "duration": null,
+      "language": "uz",
+      "mode": "day",
+      "dual": false
+    },
+    {
+      "institution": "bst",
+      "specialty": "it-networks",
+      "grade": "NINE",
+      "duration": null,
+      "language": "uz",
+      "mode": "day",
+      "dual": false
+    },
+    {
+      "institution": "bst",
+      "specialty": "graphic-design",
+      "grade": "NINE",
+      "duration": null,
+      "language": "uz",
+      "mode": "day",
+      "dual": false
+    },
+    {
+      "institution": "bst",
+      "specialty": "taxation",
+      "grade": "ELEVEN",
+      "duration": null,
+      "language": "uz",
+      "mode": "day",
+      "dual": false
+    },
+    {
+      "institution": "bst",
+      "specialty": "logistics",
+      "grade": "ELEVEN",
+      "duration": null,
+      "language": "uz",
+      "mode": "day",
+      "dual": false
+    },
+    {
+      "institution": "bst",
+      "specialty": "cybersecurity",
+      "grade": "ELEVEN",
+      "duration": null,
+      "language": "uz",
+      "mode": "day",
+      "dual": true
+    },
+    {
+      "institution": "bst",
+      "specialty": "telecom",
+      "grade": "ELEVEN",
+      "duration": null,
+      "language": "uz",
+      "mode": "day",
+      "dual": true
+    }
+  ]
+}

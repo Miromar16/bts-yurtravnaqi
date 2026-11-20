@@ -1,0 +1,30 @@
+{
+ "name": "@bst/web",
+ "private": true,
+ "version": "1.0.0",
+ "type": "module",
+ "scripts": {
+  "dev": "vite --host 0.0.0.0",
+  "build": "vue-tsc -b && vite build",
+  "preview": "vite preview --host 0.0.0.0"
+ },
+ "dependencies": {
+  "@lucide/vue": "^1.77.0",
+  "@vueuse/core": "^13.0.0",
+  "echarts": "^5.6.0",
+  "lucide-vue-next": "^0.468.0",
+  "pinia": "^3.0.1",
+  "vue": "^3.5.13",
+  "vue-router": "^4.5.0"
+ },
+ "devDependencies": {
+  "@types/node": "^22.13.0",
+  "@vitejs/plugin-vue": "^5.2.1",
+  "autoprefixer": "^10.4.20",
+  "postcss": "^8.5.3",
+  "tailwindcss": "^3.4.17",
+  "typescript": "^5.8.3",
+  "vite": "^6.4.6",
+  "vue-tsc": "^2.2.0"
+ }
+}

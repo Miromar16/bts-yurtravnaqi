@@ -1,0 +1,96 @@
+BTS Navigator — отчёт о восстановлении, 20 ноября 2026
+
+Область проверки
+Активный корень: bts-navigator-main внутри рабочей папки; workspaces apps/api и apps/web.
+Вложенный bst-navigator не входит в эти workspaces и не изменялся.
+В поставленной папке отсутствует .git, поэтому git diff/status недоступны.
+Среда: Node 24.18.0, npm 12.2.2.
+
+Причины
+1. @prisma/client содержал заглушку без сгенерированных моделей (Prisma.dmmf отсутствовал).
+   Точная исходная ошибка named export сейчас не повторилась, но запуск воспроизвёл
+   "@prisma/client did not initialize yet". Это подтверждённая причина остановки API.
+2. Prisma CLI и Client уже имели одинаковую установленную версию 6.19.3.
+   provider prisma-client-js и SQLite datasource корректны; prisma validate проходит.
+   Менять импорт Prisma или переходить на Prisma 7 для исправления запуска не нужно.
+3. npm 12 использует allowScripts. Prisma уже был разрешён, esbuild отсутствовал
+   в разрешениях. Также отсутствовал schema-engine; явная генерация скачала движок.
+4. Vite уже проксировал /api на 127.0.0.1:3000. ECONNREFUSED следовал из остановки API.
+5. Локальная SQLite перед восстановлением не содержала ни одной таблицы.
+
+Изменения
+- package.json: точечные разрешения install scripts трёх установленных версий esbuild.
+- apps/api/package.json: Prisma CLI и Client закреплены на 6.19.3; predev/prestart/
+  prebuild вызывают scripts/ensure-prisma-client.mjs.
+- scripts/ensure-prisma-client.mjs: проверка версии, наличия моделей и хешей схемы;
+  явная генерация только при необходимости. Метка хранится в node_modules.
+  Учитывается перезапись общего generated client командой cf:prisma.
+  Безусловная генерация при работающем API на Windows приводит к EPERM блокированной DLL,
+  поэтому неизменённый клиент повторно не генерируется. При изменении схемы API нужно остановить.
+- apps/web/package.json: минимальная версия Vite повышена до ^6.4.6 (уже установленная
+  исправленная версия); package-lock.json согласован с обоими workspace-манифестами.
+- apps/web/vite.config.ts: API_PROXY_TARGET позволяет проверять другой порт;
+  стандартный target 127.0.0.1:3000 сохранён.
+- scripts/check-api-proxy.mjs: реальная HTTP-проверка API и прокси на 3194/3195,
+  завершает только собственные процессы.
+- scripts/check-lucide-migration.mjs: проверка наличия и SVG всех используемых иконок.
+- .gitignore: исключены резервные копии SQLite.
+- audit-before.json: полный полученный отчёт npm audit без секретов.
+
+База и конфигурация
+Создана SQLite backup apps/api/prisma/dev.db.before-repair.bak.
+Затем prisma db push --skip-generate создал таблицы в пустой локальной базе.
+Не запускались reset, seed или --accept-data-loss. .env не изменялся и не выводился.
+Схема исходников не менялась. Демо-каталог автоматически не заполнен.
+
+Проверки
+PASS npm run build: Vue typecheck + Vite production build + API tsc --noEmit.
+PASS npm test: 4 теста API.
+PASS prisma validate.
+PASS node scripts/verify-prisma-client.mjs: модели и таблицы Telegram/admission/admin.
+PASS npm run test:prisma-telegram.
+PASS npm ls --depth=0: зависимости обоих workspaces разрешены.
+PASS npm rebuild esbuild: скрипты esbuild выполнены; оставшееся предупреждение — workerd.
+PASS HTTP: API health, web и Vite /api proxy возвращают 200 на временных портах.
+     Стандартный 5173 уже занят; существующий процесс не останавливался.
+PASS повторный ensure-prisma-client: генерация пропускается для неизменённого клиента.
+FAIL npm run test:cloudflare: четыре проверки — D1 database id и ожидаемые количества
+     программ (8), вопросов (15), вариантов (60). Cloudflare deployment не выполнялся.
+WARN Vite: основной JS chunk около 1.36 MB; оптимизация разбиения вне минимального ремонта.
+Полный UI/e2e с заполненной базой и Telegram не проверен.
+
+Безопасность зависимостей
+npm audit подтвердил 15: 7 moderate, 6 high, 2 critical. Дерево версий не обновлялось,
+поэтому эти уязвимости остаются. npm audit fix --force не применялся.
+Фронтенд использует Vite 6.4.6; уязвимый Vite 5.4.21 приходит через старый Vitest.
+Предложения audit (это кандидаты на отдельные миграции, а не проверенные обновления):
+- Vitest 2 -> 5.1.1: устранение цепочки vitest/@vitest/mocker/vite-node/Vite/esbuild/
+  tinypool, включая critical. Нужна проверка совместимости Node, конфигурации и тестов.
+- vue-tsc 2 -> 3.3.14: цепочка @vue/language-core/minimatch; проверить Vue typecheck.
+- ECharts 5 -> 6.1.0: требуется проверка графиков и визуальных изменений.
+- Zod 3 -> 4.6.7: проверить схемы, обработку ошибок и все контракты API.
+- Prisma -> 7.10.1: audit предлагает это для @prisma/config/deepmerge-ts/effect.
+  Потребует отдельной миграции конфигурации, генератора/импортов и адаптеров SQLite/D1.
+  Принудительные overrides deepmerge-ts 7 -> 8 или effect 3 -> 4 без проверки несовместимы
+  с целью минимального исправления. Major здесь обоснован audit, но не применён вслепую.
+Безопасные изменения в этом ремонте: фиксация согласованных Prisma 6.19.3 и нижней
+границы исправленного Vite 6.4.6. Они обеспечивают воспроизводимость, но не обнуляют audit.
+workerd@1.20261117.1 по-прежнему не разрешён в allowScripts; для локальных API/web не нужен.
+
+Lucide
+По официальной инструкции API @lucide/vue совместим, но меняются brand icons.
+Все 61 используемая иконка экспортируются уже установленным @lucide/vue 1.77.0.
+У 30 отличается SVG после исключения class и aria-hidden. Также меняются CSS-классы.
+Это не доказательство поломки интерфейса, но требует визуальной проверки страниц.
+Импорты и дизайн сохранены; безопасная миграция возможна отдельным изменением с UI QA.
+
+Источники
+https://docs.npmjs.com/cli/v12/configuring-npm/package-json/#allowscripts
+https://www.prisma.io/docs/orm/v6/prisma-client/setup-and-configuration/generating-prisma-client
+https://lucide.dev/guide/vue/migration
+Ссылки на конкретные advisories и диапазоны версий находятся в audit-before.json.
+
+Запуск из активного корня
+npm run dev
+Проверка: npm run build; npm test; node scripts/check-api-proxy.mjs
+Перед явным npm run db:generate -w @bst/api остановить работающий API на Windows.
