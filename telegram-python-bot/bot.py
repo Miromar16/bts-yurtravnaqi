@@ -241,8 +241,9 @@ async def bridge(endpoint: str, body: dict[str, object]) -> dict:
                 f"{API_ROOT}/api/telegram/bot/{endpoint}",
                 json=body,
                 headers={"x-bst-bot-secret": BRIDGE_SECRET},
+                allow_redirects=False,
             ) as response:
-                if response.status >= 400:
+                if response.status >= 300:
                     raise BridgeError(f"BST API returned HTTP {response.status}")
                 payload = await response.json()
                 if not isinstance(payload, dict):

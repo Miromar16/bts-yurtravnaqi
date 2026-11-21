@@ -1,3 +1,4 @@
+import { isIP } from 'node:net'
 import {expressFetch,dispatchTelegramNotices} from './api'
 export interface Env {
  DB:D1Database; ASSETS:Fetcher; JWT_SECRET:string; BST_BOT_BRIDGE_SECRET?:string;
@@ -10,7 +11,11 @@ export default {
  async fetch(request:Request,env:Env,ctx:ExecutionContext):Promise<Response>{
   const url=new URL(request.url)
   if(url.pathname.startsWith('/api/')){
-   const response=await expressFetch.fetch(request,env,ctx) as Response
+   const headers=new Headers(request.headers)
+   headers.delete('x-bst-client-ip');headers.delete('x-forwarded-for');headers.delete('x-real-ip')
+   const edgeIp=request.cf?request.headers.get('CF-Connecting-IP'):null
+   headers.set('x-bst-client-ip',edgeIp&&isIP(edgeIp)?edgeIp:'127.0.0.1')
+   const response=await expressFetch.fetch(new Request(request,{headers}),env,ctx) as Response
    if(url.pathname==='/api/admissions' && request.method==='POST' && (response.status===201||response.status===200))ctx.waitUntil(dispatchTelegramNotices())
    return response
   }
@@ -21,9 +26,16 @@ export default {
    if(/^https:\/\/[^/]+$/.test(target))return Response.redirect(`${target}/`,302)
    return new Response('The administration panel is a separate Cloudflare application.',{status:404})
   }
-  return env.ASSETS.fetch(request)
+  const asset=await env.ASSETS.fetch(request)
+  const headers=new Headers(asset.headers)
+  headers.set('X-Content-Type-Options','nosniff')
+  headers.set('X-Frame-Options','DENY')
+  headers.set('Referrer-Policy','no-referrer')
+  headers.set('Content-Security-Policy',"frame-ancestors 'none'; base-uri 'self'; object-src 'none'")
+  if(url.protocol==='https:')headers.set('Strict-Transport-Security','max-age=31536000')
+  return new Response(asset.body,{status:asset.status,statusText:asset.statusText,headers})
  },
- async scheduled(_event:ScheduledEvent,_env:Env,ctx:ExecutionContext):Promise<void>{
+ async scheduled(_event:ScheduledController,_env:Env,ctx:ExecutionContext):Promise<void>{
   ctx.waitUntil(dispatchTelegramNotices())
  }
 } satisfies ExportedHandler<Env>

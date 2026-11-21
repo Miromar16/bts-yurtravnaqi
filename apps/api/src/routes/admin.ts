@@ -1,8 +1,12 @@
+import type {Prisma} from '../../generated/client/index.js'
 import { z } from 'zod'
 import type { ApiRequest as R, RouteContext } from './context'
 
 export function registerAdminRoutes(context: RouteContext) {
  const {app,prisma,env,asyncRoute,bad,requireAdmin,requireSuperAdmin,audit} = context
+async function auditedMutation<T extends {id:string}>(actorId:string,action:string,operation:(tx:Prisma.TransactionClient)=>Promise<T>):Promise<T>{
+ return prisma.$transaction(async tx=>{const row=await operation(tx);await tx.adminAuditLog.create({data:{actorId,action,entityId:row.id}});return row})
+}
 // Admin endpoints; ALL writes are server-authorized and audited.
 app.get('/api/admin/dashboard',asyncRoute(async(req,res)=>{
  requireAdmin(req)
@@ -26,51 +30,49 @@ app.get('/api/admin/admissions',asyncRoute(async(req,res)=>{
 app.patch('/api/admin/admissions/:id',asyncRoute(async(req,res)=>{
  const actor=requireAdmin(req)
  const {status}=z.object({status:z.enum(['new','in_progress','closed'])}).parse(req.body)
- const row=await prisma.admissionApplication.update({where:{id:req.params.id},data:{status}})
- await audit(actor.id,`admission:${status}`,row.id)
+ const row=await auditedMutation(actor.id,`admission:${status}`,tx=>tx.admissionApplication.update({where:{id:req.params.id},data:{status}}));
  res.json({application:{id:row.id,status:row.status}})
 }))
 
-app.patch('/api/admin/consultations/:id',asyncRoute(async(req,res)=>{const u=requireAdmin(req);const {status}=z.object({status:z.enum(['new','in_progress','closed'])}).parse(req.body);const row=await prisma.consultationRequest.update({where:{id:req.params.id},data:{status}});await audit(u.id,`consultation:${status}`,row.id);res.json({consultation:row})}))
+app.patch('/api/admin/consultations/:id',asyncRoute(async(req,res)=>{const u=requireAdmin(req);const {status}=z.object({status:z.enum(['new','in_progress','closed'])}).parse(req.body);const row=await auditedMutation(u.id,`consultation:${status}`,tx=>tx.consultationRequest.update({where:{id:req.params.id},data:{status}}));res.json({consultation:row})}))
 app.get('/api/admin/questions',asyncRoute(async(req,res)=>{requireAdmin(req);res.json({questions:await prisma.question.findMany({where:{testVersion:{isPublished:true}},include:{options:true},orderBy:{position:'asc'}})})}))
 app.patch('/api/admin/questions/:id',asyncRoute(async(req,res)=>{
  const u=requireSuperAdmin(req)
  const data=z.object({promptRu:z.string().min(5).optional(),promptUz:z.string().min(5).optional(),isRequired:z.boolean().optional()}).parse(req.body)
- const q=await prisma.question.update({where:{id:req.params.id},data});await audit(u.id,'question:update',q.id);res.json({question:q})
+ const q=await auditedMutation(u.id,'question:update',tx=>tx.question.update({where:{id:req.params.id},data}));res.json({question:q})
 }))
 app.get('/api/admin/institutions',asyncRoute(async(req,res)=>{requireAdmin(req);res.json({institutions:await prisma.institution.findMany({orderBy:{nameRu:'asc'}})})}))
 app.post('/api/admin/institutions',asyncRoute(async(req,res)=>{
  const u=requireSuperAdmin(req)
  const data=z.object({nameRu:z.string().min(2),nameUz:z.string().min(2),city:z.string().min(2),type:z.enum(['UNIVERSITY','TECHNIKUM','COLLEGE']),descriptionRu:z.string().default(''),descriptionUz:z.string().default('')}).parse(req.body)
- const row=await prisma.institution.create({data:{...data,status:'DRAFT'}});await audit(u.id,'institution:create',row.id);res.status(201).json({institution:row})
+ const row=await auditedMutation(u.id,'institution:create',tx=>tx.institution.create({data:{...data,status:'DRAFT'}}));res.status(201).json({institution:row})
 }))
 app.patch('/api/admin/institutions/:id',asyncRoute(async(req,res)=>{
  const u=requireSuperAdmin(req)
  const data=z.object({nameRu:z.string().min(2).optional(),nameUz:z.string().min(2).optional(),city:z.string().min(2).optional(),descriptionRu:z.string().optional(),descriptionUz:z.string().optional(),status:z.enum(['DRAFT','DEMO','VERIFIED']).optional()}).parse(req.body)
- const row=await prisma.institution.update({where:{id:req.params.id},data:{...data,...(data.status==='VERIFIED'?{lastVerifiedAt:new Date()}:{})}})
- await audit(u.id,'institution:update',row.id);res.json({institution:row})
+ const row=await auditedMutation(u.id,'institution:update',tx=>tx.institution.update({where:{id:req.params.id},data:{...data,...(data.status==='VERIFIED'?{lastVerifiedAt:new Date()}:{})}}));res.json({institution:row})
 }))
 app.get('/api/admin/programs',asyncRoute(async(req,res)=>{requireAdmin(req);res.json({programs:await prisma.educationProgram.findMany({include:{institution:true,specialty:true},orderBy:{nameRu:'asc'}})})}))
 app.post('/api/admin/programs',asyncRoute(async(req,res)=>{
  const u=requireSuperAdmin(req)
  const data=z.object({institutionId:z.string(),specialtyId:z.string(),nameRu:z.string().min(2),nameUz:z.string().min(2),eligibleAfter:z.enum(['NINE','ELEVEN','BOTH']),language:z.enum(['uz','ru']),duration:z.string().optional(),mode:z.string().default('day')}).parse(req.body)
- const row=await prisma.educationProgram.create({data:{...data,status:'DRAFT',isActive:false}});await audit(u.id,'program:create',row.id);res.status(201).json({program:row})
+ const row=await auditedMutation(u.id,'program:create',tx=>tx.educationProgram.create({data:{...data,status:'DRAFT',isActive:false}}));res.status(201).json({program:row})
 }))
 app.patch('/api/admin/programs/:id',asyncRoute(async(req,res)=>{
  const u=requireSuperAdmin(req)
  const data=z.object({nameRu:z.string().min(2).optional(),nameUz:z.string().min(2).optional(),eligibleAfter:z.enum(['NINE','ELEVEN','BOTH']).optional(),language:z.enum(['uz','ru']).optional(),isActive:z.boolean().optional(),status:z.enum(['DRAFT','DEMO','VERIFIED']).optional(),admissionDetails:z.string().nullable().optional()}).parse(req.body)
- const row=await prisma.educationProgram.update({where:{id:req.params.id},data:{...data,...(data.status==='VERIFIED'?{lastVerifiedAt:new Date()}:{})}});await audit(u.id,'program:update',row.id);res.json({program:row})
+ const row=await auditedMutation(u.id,'program:update',tx=>tx.educationProgram.update({where:{id:req.params.id},data:{...data,...(data.status==='VERIFIED'?{lastVerifiedAt:new Date()}:{})}}));res.json({program:row})
 }))
 app.get('/api/admin/groups',asyncRoute(async(req,res)=>{requireAdmin(req);res.json({groups:await prisma.studyGroup.findMany({include:{program:true}})})}))
 app.post('/api/admin/groups',asyncRoute(async(req,res)=>{
  const u=requireSuperAdmin(req)
  const data=z.object({programId:z.string(),name:z.string().min(2),language:z.enum(['uz','ru']),schedule:z.string().optional(),seats:z.number().int().nonnegative().nullable().optional()}).parse(req.body)
- const row=await prisma.studyGroup.create({data:{...data,status:'DRAFT',isActive:false}});await audit(u.id,'group:create',row.id);res.status(201).json({group:row})
+ const row=await auditedMutation(u.id,'group:create',tx=>tx.studyGroup.create({data:{...data,status:'DRAFT',isActive:false}}));res.status(201).json({group:row})
 }))
 app.patch('/api/admin/groups/:id',asyncRoute(async(req,res)=>{
  const u=requireSuperAdmin(req)
  const data=z.object({name:z.string().optional(),language:z.enum(['uz','ru']).optional(),schedule:z.string().nullable().optional(),seats:z.number().int().nonnegative().nullable().optional(),isActive:z.boolean().optional(),status:z.enum(['DRAFT','DEMO','VERIFIED']).optional()}).parse(req.body)
- const row=await prisma.studyGroup.update({where:{id:req.params.id},data});await audit(u.id,'group:update',row.id);res.json({group:row})
+ const row=await auditedMutation(u.id,'group:update',tx=>tx.studyGroup.update({where:{id:req.params.id},data}));res.json({group:row})
 }))
 // Local-only adapter for the standalone Vue admin dashboard. In production
 // the independent Cloudflare admin Worker uses signed Access JWT + Service Binding.
@@ -108,8 +110,7 @@ app.patch('/api/cf-admin/admissions/:id',asyncRoute(async(req,res)=>{
  const actor=await localAdminActor(req)
  localAdminMutation(req)
  const {status}=z.object({status:z.enum(['new','in_progress','closed'])}).parse(req.body)
- const application=await prisma.admissionApplication.update({where:{id:req.params.id},data:{status}})
- await audit(actor.id,`admission:${status}`,application.id)
+ const application=await auditedMutation(actor.id,`admission:${status}`,tx=>tx.admissionApplication.update({where:{id:req.params.id},data:{status}}));
  res.json({application:{id:application.id,status:application.status}})
 }))
 app.get('/api/directions',asyncRoute(async(req,res)=>{
@@ -129,28 +130,33 @@ app.patch('/api/directions/:id',asyncRoute(async(req,res)=>{
   name:z.string().min(2).max(150),code:z.string().min(2).max(40),description:z.string().nullable().optional(),durationYears:z.number().int().min(1).max(5),
   educationForm:z.enum(['kunduzgi','dual']),status:z.enum(['active','inactive'])
  }).parse(req.body)
- const id=z.coerce.number().int().positive().parse(req.params.id)
+ const id=z.coerce.number().int().positive().max(2147483647).parse(req.params.id)
  const before=await prisma.adminDirection.findUnique({where:{id}})
  if(!before)throw bad(404,'Direction not found')
  const program=await prisma.educationProgram.findUnique({where:{id:before.programId}})
  if(!program)throw bad(404,'Program not found')
- await prisma.educationProgram.update({where:{id:before.programId},data:{nameUz:name,nameRu:name,isActive:status==='active',duration:`${durationYears} yil`,admissionDetails:educationForm==='dual'?'Kunduzgi · Dual ta’lim':'Kunduzgi'}})
- await prisma.studyGroup.updateMany({where:{programId:before.programId},data:{isActive:status==='active'}})
- const row=await prisma.adminDirection.update({where:{id},data:{name,code,description,durationYears,educationForm,status}})
- await audit(actor.id,'direction:update',before.programId)
+ const row=await prisma.$transaction(async tx=>{
+ await tx.educationProgram.update({where:{id:before.programId},data:{nameUz:name,nameRu:name,isActive:status==='active',duration:`${durationYears} yil`,admissionDetails:educationForm==='dual'?'Kunduzgi · Dual ta’lim':'Kunduzgi'}})
+ await tx.studyGroup.updateMany({where:{programId:before.programId},data:{isActive:status==='active'}})
+ const row=await tx.adminDirection.update({where:{id},data:{name,code,description,durationYears,educationForm,status}})
+ await tx.adminAuditLog.create({data:{actorId:actor.id,action:'direction:update',entityId:before.programId}})
+ return row
+ })
  res.json(row)
 }))
 app.delete('/api/directions/:id',asyncRoute(async(req,res)=>{
  const actor=await localAdminActor(req)
  if(actor.role!=='admin')throw bad(403,'Administrator only')
  localAdminMutation(req)
- const id=z.coerce.number().int().positive().parse(req.params.id)
+ const id=z.coerce.number().int().positive().max(2147483647).parse(req.params.id)
  const row=await prisma.adminDirection.findUnique({where:{id}})
  if(!row)throw bad(404,'Direction not found')
- await prisma.educationProgram.update({where:{id:row.programId},data:{isActive:false}})
- await prisma.studyGroup.updateMany({where:{programId:row.programId},data:{isActive:false}})
- await prisma.adminDirection.update({where:{id},data:{status:'inactive'}})
- await audit(actor.id,'direction:deactivate',row.programId)
+ await prisma.$transaction(async tx=>{
+ await tx.educationProgram.update({where:{id:row.programId},data:{isActive:false}})
+ await tx.studyGroup.updateMany({where:{programId:row.programId},data:{isActive:false}})
+ await tx.adminDirection.update({where:{id},data:{status:'inactive'}})
+ await tx.adminAuditLog.create({data:{actorId:actor.id,action:'direction:deactivate',entityId:row.programId}})
+ })
  res.status(204).end()
 }))
 

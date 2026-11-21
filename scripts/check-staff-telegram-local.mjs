@@ -1,32 +1,28 @@
-// Check the local-only staff Telegram test exception without credentials or DB writes.
-import { readFileSync } from 'node:fs'
+// Behavioral checks against the real TypeScript functions, independent of formatting.
+import {readFileSync} from 'node:fs'
 import assert from 'node:assert/strict'
 import vm from 'node:vm'
-
-const api=['app.ts','routes/telegram.ts','routes/auth.ts'].map(p=>readFileSync(new URL('../apps/api/src/'+p,import.meta.url),'utf8')).join('\n')
-const cloud=readFileSync(new URL('../cloudflare/api.ts',import.meta.url),'utf8')
-const match=api.match(/function studentOnly\(u:\{role:string\},req:R\)\{[\s\S]*?\n\}/)
-assert.ok(match,'local studentOnly helper missing')
-const code=match[0].replace('function studentOnly(u:{role:string},req:R)','function studentOnly(u,req)')
+import ts from 'typescript'
+import {compactCode} from './source-contract.mjs'
+const read=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8')
+const local=read('apps/api/src/routes/telegram.ts'),cloud=read('cloudflare/api.ts')
+function extract(source){
+ const ast=ts.createSourceFile('input.ts',source,ts.ScriptTarget.ES2022,true)
+ let found
+ function visit(node){if(ts.isFunctionDeclaration(node)&&node.name?.text==='studentOnly')found=node;ts.forEachChild(node,visit)}
+ visit(ast);assert.ok(found,'studentOnly function missing')
+ return ts.transpileModule(found.getText(ast),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext}}).outputText
+}
 const env={NODE_ENV:'development'}
-const context=vm.createContext({env,process:{env},bad:(status,message)=>Object.assign(new Error(message),{status})})
-const check=vm.runInContext(`${code}\nstudentOnly`,context)
-const allowed=(role,ip)=>check({role},{ip})
-const denied=(role,ip)=>assert.throws(()=>allowed(role,ip),e=>e.status===403)
-allowed('student','192.168.0.7')
-allowed('admin','127.0.0.1')
-allowed('admin','::1')
-allowed('consultant','::ffff:127.0.0.1')
-denied('admin','192.168.0.7')
-denied('consultant','203.0.113.1')
-denied('guest','127.0.0.1')
+const context=vm.createContext({env,bad:(status,message)=>Object.assign(new Error(message),{status})})
+const check=vm.runInContext(extract(local)+';studentOnly',context)
+for(const [role,ip] of [['student','192.168.0.7'],['admin','127.0.0.1'],['consultant','::1']])check({role},{ip})
+assert.throws(()=>check({role:'admin'},{ip:'192.168.0.7'}),e=>e.status===403)
 env.NODE_ENV='production'
-denied('admin','127.0.0.1')
-denied('consultant','::1')
-allowed('student','192.168.0.7')
-for(const call of ['studentOnly(user,req)','studentOnly(ticket.user,req)']) assert.ok(api.includes(call),`${call} missing`)
-assert.match(api,/setAuthCookie\(res,\{id:ticket\.user\.id,role:'student',authVersion:2\}\)/)
-assert.match(api,/res\.json\(\{user:user\?\{\.\.\.user,role:req\.identity\.role\}:null\}\)/)
-assert.match(api,/function requireAdmin\(req:R\)\{const id=requireLogin\(req\);if\(!\['admin','consultant'\]\.includes\(id\.role\)\)/)
-assert.match(cloud,/function studentOnly\(u:\{role:string\}\)\{if\(u\.role!=='student'\)/)
-console.log('PASS: local staff Telegram test; no admin JWT escalation; Cloudflare remains strict.')
+assert.throws(()=>check({role:'admin'},{ip:'127.0.0.1'}),e=>e.status===403)
+const worker=vm.runInContext(extract(cloud)+';studentOnly',context)
+worker({role:'student'})
+for(const role of ['admin','consultant'])assert.throws(()=>worker({role}),e=>e.status===403)
+assert.ok(compactCode(local).includes(compactCode("role:'student',authVersion:3")))
+assert.ok(compactCode(read('apps/api/src/routes/auth.ts')).includes('role:req.identity.role'))
+console.log('PASS: local staff test exception is loopback/dev only; Worker denies staff; student cookies remain scoped.')

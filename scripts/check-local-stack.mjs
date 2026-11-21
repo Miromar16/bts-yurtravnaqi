@@ -1,3 +1,4 @@
+import {compactCode,matchCode} from './source-contract.mjs'
 import assert from 'node:assert/strict'
 import {readFileSync,existsSync} from 'node:fs'
 const read=file=>readFileSync(file,'utf8')
@@ -17,11 +18,11 @@ assert.match(helper,/ipaddress.IPv4Network\("192\.168\.0\.0\/16"\)/)
 assert.match(bot,/contact\.user_id != message\.from_user\.id/)
 assert.match(bot,/local_test=LOCAL_TEST/)
 assert.match(bot,/BST_CLEAR_WEBHOOK_ON_START/)
-assert.match(api,/app\.post\('\/api\/telegram\/bot\/contact'/)
-assert.match(api,/app\.post\('\/api\/telegram\/bot\/handoff'/)
-assert.match(api,/app\.post\('\/api\/telegram\/consume'/)
-assert.match(api,/app\.post\('\/api\/admissions'/)
-assert.match(api,/process\.env\.BST_API_BIND_HOST/)
+matchCode(api,/app\.post\('\/api\/telegram\/bot\/contact'/)
+matchCode(api,/app\.post\('\/api\/telegram\/bot\/handoff'/)
+matchCode(api,/app\.post\('\/api\/telegram\/consume'/)
+matchCode(api,/app\.post\('\/api\/admissions'/)
+matchCode(api,/process\.env\.BST_API_BIND_HOST/)
 assert.match(vite,/http:\/\/127\.0\.0\.1:3000/)
 assert.match(front,/url\.searchParams\.get\('bst_login'\)/)
 assert.match(pkg.scripts['dev:local'],/concurrently/)

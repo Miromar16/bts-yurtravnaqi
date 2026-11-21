@@ -8,6 +8,7 @@ datasource db {
 }
 
 model User {
+  authSessions AuthSession[]
   id String @id @default(cuid())
   email String? @unique
   passwordHash String?
@@ -313,4 +314,14 @@ model AdminDirection {
   status String @default("inactive")
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+}
+
+model AuthSession {
+  id String @id
+  userId String
+  user User @relation(fields:[userId],references:[id],onDelete:Cascade)
+  role String
+  expiresAt DateTime
+  @@index([userId])
+  @@index([expiresAt])
 }

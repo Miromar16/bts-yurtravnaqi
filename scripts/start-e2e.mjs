@@ -12,7 +12,7 @@ await writeFile(join(directory,'test.db'),'')
 const env={...process.env,DATABASE_URL:'file:'+join(directory,'test.db').replaceAll('\\','/'),NODE_ENV:'test',
  JWT_SECRET:'bst-e2e-only-jwt-secret-not-for-real-use-123456789',
  BST_BOT_BRIDGE_SECRET:'bst-e2e-only-bridge-secret-not-for-real-use-123456789',BST_DEV_OTP:'false',
- PORT:'3296',BST_API_BIND_HOST:'127.0.0.1',WEB_ORIGIN:'http://127.0.0.1:3297',API_PROXY_TARGET:'http://127.0.0.1:3296'}
+ BST_ADMIN_PHONE:'',BST_ADMIN_EMAIL:'',BOT_TOKEN:'',TELEGRAM_BOT_TOKEN:'',PORT:'3296',BST_API_BIND_HOST:'127.0.0.1',WEB_ORIGIN:'http://127.0.0.1:3297',API_PROXY_TARGET:'http://127.0.0.1:3296'}
 const apiRoot=resolve(root,'apps/api')
 const require=createRequire(new URL('../apps/api/package.json',import.meta.url))
 const children=[]
@@ -23,6 +23,7 @@ process.on('exit',()=>{for(const child of children)child.kill()})
 try{
  run([require.resolve('prisma/build/index.js'),'migrate','deploy'])
  run(['--import','tsx','prisma/seed.ts'])
+ run(['--import','tsx','--input-type=module','-e',"const {createPrismaClient}=await import('./src/database.ts');const db=createPrismaClient();try{if(await db.user.count())throw new Error('Unexpected non-synthetic E2E users')}finally{await db.$disconnect()}"])
  for(const [cwd,args] of [[apiRoot,['--import','tsx','src/index.ts']],[resolve(root,'apps/web'),[resolve(root,'node_modules/vite/bin/vite.js'),'--host','127.0.0.1','--port','3297','--strictPort']]]){
   const child=spawn(process.execPath,args,{cwd,env,stdio:'pipe',windowsHide:true});children.push(child)
   child.stdout.resume();child.stderr.resume()

@@ -19,8 +19,8 @@ if (!process.env.DATABASE_URL && existsSync(apiEnv)) {
 }
 
 const require = createRequire(import.meta.url)
-const neededDelegates = ['user', 'telegramLoginTicket', 'admissionApplication', 'telegramApplicationNotice', 'adminDirection']
-const neededTables = ['TelegramLoginTicket', 'AdmissionApplication', 'TelegramApplicationNotice', 'AdminDirection']
+const neededDelegates = ['authSession', 'user', 'telegramLoginTicket', 'admissionApplication', 'telegramApplicationNotice', 'adminDirection']
+const neededTables = ['AuthSession', 'TelegramLoginTicket', 'AdmissionApplication', 'TelegramApplicationNotice', 'AdminDirection']
 let prisma
 try {
   const { PrismaClient } = require(resolve(root, 'apps/api/generated/client/index.js'))

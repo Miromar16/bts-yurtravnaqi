@@ -1,3 +1,6 @@
+import re
+def compact(source):
+    return re.sub(r",([)\]}])", r"\1", re.sub(r"\s+", "", source).replace(chr(34), chr(39)))
 """Verify this Python bot matches the existing BST Navigator frontend/API contract."""
 from pathlib import Path
 import unittest
@@ -9,8 +12,8 @@ class WebContractTests(unittest.TestCase):
         api = '\n'.join((ROOT/'apps/api/src'/p).read_text(encoding='utf-8') for p in ['app.ts','routes/telegram.ts','routes/admissions.ts','routes/admin.ts'])
         for endpoint in ("'/api/telegram/bot/contact'", "'/api/telegram/bot/handoff'",
                          "'/api/telegram/consume'", "'/api/admissions'", "'/api/admin/admissions'"):
-            self.assertIn(endpoint, api)
-        self.assertIn("req.header('x-bst-bot-secret')", api)
+            self.assertIn(compact(endpoint), compact(api))
+        self.assertIn(compact("req.header('x-bst-bot-secret')"), compact(api))
 
     def test_site_reads_language_and_one_time_ticket(self):
         test = (ROOT/'apps/web/src/views/Test.vue').read_text(encoding='utf-8')

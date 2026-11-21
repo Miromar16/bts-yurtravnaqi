@@ -40,7 +40,10 @@
     "cf:seed:local": "wrangler d1 execute bst-navigator-db --local --file=cloudflare/seed.sql --config cloudflare/wrangler.jsonc",
     "cf:seed:remote": "wrangler d1 execute bst-navigator-db --remote --file=cloudflare/seed.sql --config cloudflare/wrangler.jsonc",
     "cf:prisma": "prisma generate --config cloudflare/prisma.config.ts",
-    "cf:schema:sql": "prisma migrate diff --config cloudflare/prisma.config.ts --from-empty --to-schema cloudflare/prisma/schema.prisma --script"
+    "cf:schema:sql": "prisma migrate diff --config cloudflare/prisma.config.ts --from-empty --to-schema cloudflare/prisma/schema.prisma --script",
+    "typecheck:cloudflare": "tsc -p cloudflare/tsconfig.json",
+    "test:security:worker": "node scripts/check-worker-security.mjs",
+    "test:security": "npm test && npm run test:security:worker"
   },
   "devDependencies": {
     "concurrently": "^9.1.2",

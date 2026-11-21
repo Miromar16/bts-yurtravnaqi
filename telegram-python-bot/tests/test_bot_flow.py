@@ -20,7 +20,7 @@ class BSTBotTests(unittest.TestCase):
         token = 'a' * 43
         for lang in ('uz','en','ru'):
             url = make_test_url('https://bst.example.uz', token, lang)
-            self.assertEqual(url, f'https://bst.example.uz/test?bst_login={token}&lang={lang}')
+            self.assertEqual(url, f'https://bst.example.uz/test#bst_login={token}&lang={lang}')
         self.assertNotIn('+998', url)
         self.assertNotIn('BOT_TOKEN', url)
 
@@ -39,7 +39,7 @@ class BSTBotTests(unittest.TestCase):
             with self.assertRaises(ConfigurationError):
                 make_test_url(local_site, token)
             self.assertEqual(make_test_url(local_site, token, 'ru', local_test=True),
-                             local_site + '/test?bst_login=' + token + '&lang=ru')
+                             local_site + '/test#bst_login=' + token + '&lang=ru')
         # Never emit plaintext one-use tickets on public HTTP endpoints.
         for unsafe in ('http://example.com:5173', 'http://8.8.8.8:5173',
                        'http://192.168.1.5:3000', 'http://user:pass@127.0.0.1:5173',

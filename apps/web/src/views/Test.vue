@@ -23,12 +23,12 @@ const sectionTitle=computed(()=>sectionLabel(question.value?.section||'interests
 async function load(){loading.value=true;try{test.value=await api('/tests/current');const id=localStorage.getItem('bst-active-session');if(id){try{const response:any=await api(`/tests/sessions/${id}`);if(response.session.completedAt){localStorage.removeItem('bst-active-session')}else{if(response.session.testVersionId!==test.value.id)test.value=await api(`/tests/versions/${response.session.testVersionId}`);session.value=response.session;grade.value=session.value.grade;city.value=session.value.city||'';nickname.value=session.value.nickname||'';move.value=session.value.willingToMove;mode.value=session.value.preferredMode;for(const a of response.session.answers)selected.value[a.questionId]=JSON.parse(a.selectedIdsJson);const first=test.value.questions.findIndex((q:any)=>!selected.value[q.id]?.length);index.value=Math.max(0,first===-1?total.value-1:first);stage.value='quiz'}}catch{localStorage.removeItem('bst-active-session')}}}catch(e:any){error.value=e.message}finally{loading.value=false}}
 async function initialize(){
  const url=new URL(window.location.href)
- const token=url.searchParams.get('bst_login')
+ const token=url.searchParams.get('bst_login')||new URLSearchParams(url.hash.slice(1)).get('bst_login')
  if(token){
-  const botLang=url.searchParams.get('lang')
+  const botLang=(url.searchParams.get('lang')||new URLSearchParams(url.hash.slice(1)).get('lang'))
   if(botLang==='uz'||botLang==='ru'||botLang==='en')store.setLang(botLang)
   url.searchParams.delete('bst_login')
-  url.searchParams.delete('lang')
+  url.searchParams.delete('lang');if(new URLSearchParams(url.hash.slice(1)).has('bst_login'))url.hash=''
   window.history.replaceState(window.history.state,'',url.pathname+url.search+url.hash)
   try{
    await post('/telegram/consume',{token})

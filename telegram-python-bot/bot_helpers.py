@@ -81,6 +81,6 @@ def make_test_url(site: str, token: str, language: str = "uz", *, local_test: bo
         language = "uz"
     parts = urlsplit(checked)
     base_path = parts.path.rstrip("/")
-    return urlunsplit((parts.scheme, parts.netloc, base_path + "/test", urlencode({
+    return urlunsplit((parts.scheme, parts.netloc, base_path + "/test", "", urlencode({
         "bst_login": token, "lang": language,
-    }), ""))
+    })))

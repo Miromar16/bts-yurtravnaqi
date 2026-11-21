@@ -1,3 +1,4 @@
+import {compactCode,matchCode} from './source-contract.mjs'
 import assert from 'node:assert/strict'
 import {readFileSync,existsSync} from 'node:fs'
 
@@ -13,13 +14,13 @@ const adminEmbedded=existsSync('apps/web/src/views/Admin.vue')
 const admin=adminEmbedded?text('apps/web/src/views/Admin.vue'):null
 
 for(const fragment of ['model TelegramLoginTicket','tokenHash String @id','expiresAt DateTime','telegramId String? @unique','model AdmissionApplication','sessionId String @unique','birthDate DateTime','schoolStatus String'])assert.ok(schema.includes(fragment),`Missing schema ${fragment}`)
-for(const endpoint of ["'/api/telegram/bot/contact'","'/api/telegram/bot/handoff'","'/api/telegram/consume'","'/api/admissions'","'/api/admin/admissions'","'/api/admin/admissions/:id'"])assert.ok(api.includes(endpoint),`Missing API endpoint ${endpoint}`)
-assert.match(api,/timingSafeEqual\(expectedHash,providedHash\)/)
-assert.match(api,/randomBytes\(32\)\.toString\('base64url'\)/)
-assert.match(api,/telegramLoginTicket\.deleteMany\(\{where:\{tokenHash:key,expiresAt:/)
-assert.match(api,/session\.userId!==user\.id\|\|!session\.completedAt/)
-assert.match(api,/selected\.program\.isActive\|\|!isCurrentBSTProgram/)
-assert.match(api,/user\?\.phoneVerifiedAt/)
+for(const endpoint of ["'/api/telegram/bot/contact'","'/api/telegram/bot/handoff'","'/api/telegram/consume'","'/api/admissions'","'/api/admin/admissions'","'/api/admin/admissions/:id'"])assert.ok(compactCode(api).includes(compactCode(endpoint)),`Missing API endpoint ${endpoint}`)
+matchCode(api,/timingSafeEqual\(expectedHash,providedHash\)/)
+matchCode(api,/randomBytes\(32\)\.toString\('base64url'\)/)
+matchCode(api,/telegramLoginTicket\.deleteMany\(\{where:\{tokenHash:key,expiresAt:/)
+matchCode(api,/session\.userId!==user\.id\|\|!session\.completedAt/)
+matchCode(api,/selected\.program\.isActive\|\|!isCurrentBSTProgram/)
+matchCode(api,/user\?\.phoneVerifiedAt/)
 for(const fragment of ['contact.user_id != message.from_user.id','request_contact=True','bst_start_test','bst_login'])assert.ok(bot.includes(fragment),'Missing Python bot contract '+fragment)
 assert.match(test,/window\.history\.replaceState/)
 assert.match(test,/await post\('\/telegram\/consume',\{token\}\)/)

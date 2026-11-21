@@ -1,3 +1,6 @@
+import re
+def compact(source):
+    return re.sub(r",([)\]}])", r"\1", re.sub(r"\s+", "", source).replace(chr(34), chr(39)))
 """Offline checks of applicant Telegram confirmations and compact modal."""
 import ast
 from html import escape
@@ -48,7 +51,7 @@ class ApplicationNotificationTests(unittest.TestCase):
                          'tx.telegramApplicationNotice.create',
                          "app.post('/api/telegram/bot/notifications/claim'",
                          "app.post('/api/telegram/bot/notifications/ack'"):
-            self.assertIn(fragment, api)
+            self.assertIn(compact(fragment), compact(api))
 
     def test_modal_is_usable_and_above_sticky_header(self):
         modal = MODAL.read_text(encoding='utf-8')
