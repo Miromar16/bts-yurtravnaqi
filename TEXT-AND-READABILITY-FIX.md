@@ -2,7 +2,7 @@
 
 ## Changes
 
-- Test intro heading: **Kel, senga mos yölni topamiz.** (informal *Kel*, not *Keling*).
+- Test intro heading: **Kel, senga mos yölni topamiz.** (informal _Kel_, not _Keling_).
 - Grade prompt: **Hozir qaysi sinfda öqiysan?**
 - Corrected all 15 Uzbek assessment questions and 60 options, without changing their order or scoring.
 - Removed a small number of non-Uzbek characters from headings and menu text.

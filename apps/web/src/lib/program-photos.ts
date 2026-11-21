@@ -1,4 +1,3 @@
-/** Generated illustrative images, not actual students or photos of specific BST groups. */
 export type ProgramVisual = {
   src: string;
   portrait: string;

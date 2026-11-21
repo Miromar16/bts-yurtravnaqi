@@ -5,17 +5,10 @@
       "name": "@prisma/config",
       "severity": "high",
       "isDirect": false,
-      "via": [
-        "deepmerge-ts",
-        "effect"
-      ],
-      "effects": [
-        "prisma"
-      ],
+      "via": ["deepmerge-ts", "effect"],
+      "effects": ["prisma"],
       "range": ">=6.13.0-dev.1",
-      "nodes": [
-        "node_modules/@prisma/config"
-      ],
+      "nodes": ["node_modules/@prisma/config"],
       "fixAvailable": {
         "name": "prisma",
         "version": "7.10.1",
@@ -34,9 +27,7 @@
           "title": "Vitest: Path Traversal / Arbitrary File Read via @vitest/mocker Redirect Mock",
           "url": "https://github.com/advisories/GHSA-82fw-gwwq-j7x9",
           "severity": "moderate",
-          "cwe": [
-            "CWE-22"
-          ],
+          "cwe": ["CWE-22"],
           "cvss": {
             "score": 5.9,
             "vectorString": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:N/A:N"
@@ -50,11 +41,7 @@
           "title": "Vitest: Code injection via unauthenticated manual mock registration",
           "url": "https://github.com/advisories/GHSA-qxg6-89mg-rqv8",
           "severity": "moderate",
-          "cwe": [
-            "CWE-94",
-            "CWE-116",
-            "CWE-306"
-          ],
+          "cwe": ["CWE-94", "CWE-116", "CWE-306"],
           "cvss": {
             "score": 4.7,
             "vectorString": "CVSS:3.1/AV:N/AC:H/PR:N/UI:R/S:C/C:L/I:L/A:N"
@@ -63,13 +50,9 @@
         },
         "vite"
       ],
-      "effects": [
-        "vitest"
-      ],
+      "effects": ["vitest"],
       "range": "<=4.1.11",
-      "nodes": [
-        "node_modules/vitest/node_modules/@vitest/mocker"
-      ],
+      "nodes": ["node_modules/vitest/node_modules/@vitest/mocker"],
       "fixAvailable": {
         "name": "vitest",
         "version": "5.1.1",
@@ -80,16 +63,10 @@
       "name": "@vue/language-core",
       "severity": "moderate",
       "isDirect": false,
-      "via": [
-        "minimatch"
-      ],
-      "effects": [
-        "vue-tsc"
-      ],
+      "via": ["minimatch"],
+      "effects": ["vue-tsc"],
       "range": "<=3.0.1",
-      "nodes": [
-        "node_modules/@vue/language-core"
-      ],
+      "nodes": ["node_modules/@vue/language-core"],
       "fixAvailable": {
         "name": "vue-tsc",
         "version": "3.3.14",
@@ -108,9 +85,7 @@
           "title": "DeepmergeTS has stack exhaustion when merging recursive object graphs",
           "url": "https://github.com/advisories/GHSA-ggr8-5vv4-36mx",
           "severity": "high",
-          "cwe": [
-            "CWE-674"
-          ],
+          "cwe": ["CWE-674"],
           "cvss": {
             "score": 0,
             "vectorString": null
@@ -118,13 +93,9 @@
           "range": "<8.0.0"
         }
       ],
-      "effects": [
-        "@prisma/config"
-      ],
+      "effects": ["@prisma/config"],
       "range": "<8.0.0",
-      "nodes": [
-        "node_modules/deepmerge-ts"
-      ],
+      "nodes": ["node_modules/deepmerge-ts"],
       "fixAvailable": {
         "name": "prisma",
         "version": "7.10.1",
@@ -143,9 +114,7 @@
           "title": "Apache ECharts has a cross-site scripting (XSS) vulnerability",
           "url": "https://github.com/advisories/GHSA-fgmj-fm8m-jvvx",
           "severity": "moderate",
-          "cwe": [
-            "CWE-79"
-          ],
+          "cwe": ["CWE-79"],
           "cvss": {
             "score": 6.1,
             "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:C/C:L/I:L/A:N"
@@ -155,9 +124,7 @@
       ],
       "effects": [],
       "range": "<6.1.0",
-      "nodes": [
-        "node_modules/echarts"
-      ],
+      "nodes": ["node_modules/echarts"],
       "fixAvailable": {
         "name": "echarts",
         "version": "6.1.0",
@@ -176,9 +143,7 @@
           "title": "Effect: ReDoS in Schema.TemplateLiteral compiled regex",
           "url": "https://github.com/advisories/GHSA-7589-6fvf-x4pw",
           "severity": "high",
-          "cwe": [
-            "CWE-1333"
-          ],
+          "cwe": ["CWE-1333"],
           "cvss": {
             "score": 0,
             "vectorString": null
@@ -186,13 +151,9 @@
           "range": "<=3.22.0"
         }
       ],
-      "effects": [
-        "@prisma/config"
-      ],
+      "effects": ["@prisma/config"],
       "range": "<=3.22.0",
-      "nodes": [
-        "node_modules/effect"
-      ],
+      "nodes": ["node_modules/effect"],
       "fixAvailable": {
         "name": "prisma",
         "version": "7.10.1",
@@ -211,9 +172,7 @@
           "title": "esbuild enables any website to send any requests to the development server and read the response",
           "url": "https://github.com/advisories/GHSA-67mh-4wv8-2f99",
           "severity": "moderate",
-          "cwe": [
-            "CWE-346"
-          ],
+          "cwe": ["CWE-346"],
           "cvss": {
             "score": 5.3,
             "vectorString": "CVSS:3.1/AV:N/AC:H/PR:N/UI:R/S:U/C:H/I:N/A:N"
@@ -221,9 +180,7 @@
           "range": "<=0.24.2"
         }
       ],
-      "effects": [
-        "vite"
-      ],
+      "effects": ["vite"],
       "range": "<=0.24.2",
       "nodes": [
         "node_modules/vite-node/node_modules/esbuild",
@@ -247,9 +204,7 @@
           "title": "minimatch has potential denial of service via globparts amplification",
           "url": "https://github.com/advisories/GHSA-g3hv-75wg-m249",
           "severity": "moderate",
-          "cwe": [
-            "CWE-405"
-          ],
+          "cwe": ["CWE-405"],
           "cvss": {
             "score": 0,
             "vectorString": null
@@ -257,13 +212,9 @@
           "range": ">=7.0.0 <11.0.1"
         }
       ],
-      "effects": [
-        "@vue/language-core"
-      ],
+      "effects": ["@vue/language-core"],
       "range": "7.0.0 - 11.0.0",
-      "nodes": [
-        "node_modules/minimatch"
-      ],
+      "nodes": ["node_modules/minimatch"],
       "fixAvailable": {
         "name": "vue-tsc",
         "version": "3.3.14",
@@ -274,14 +225,10 @@
       "name": "prisma",
       "severity": "high",
       "isDirect": true,
-      "via": [
-        "@prisma/config"
-      ],
+      "via": ["@prisma/config"],
       "effects": [],
       "range": "6.13.0-dev.1 - 7.10.0 || 8.0.0-rc.3 - 8.1.0-dev.4",
-      "nodes": [
-        "node_modules/prisma"
-      ],
+      "nodes": ["node_modules/prisma"],
       "fixAvailable": {
         "name": "prisma",
         "version": "7.10.1",
@@ -300,9 +247,7 @@
           "title": "Tinypool: Prototype Pollution gadget in worker options leads to Remote Code Execution",
           "url": "https://github.com/advisories/GHSA-5gmw-xhrv-c9v3",
           "severity": "critical",
-          "cwe": [
-            "CWE-1321"
-          ],
+          "cwe": ["CWE-1321"],
           "cvss": {
             "score": 0,
             "vectorString": null
@@ -316,10 +261,7 @@
           "title": "Tinypool: Prototype Pollution Gadget to RCE in run() options",
           "url": "https://github.com/advisories/GHSA-85c8-ppgw-ccpr",
           "severity": "critical",
-          "cwe": [
-            "CWE-94",
-            "CWE-1321"
-          ],
+          "cwe": ["CWE-94", "CWE-1321"],
           "cvss": {
             "score": 0,
             "vectorString": null
@@ -327,13 +269,9 @@
           "range": "<2.1.2"
         }
       ],
-      "effects": [
-        "vitest"
-      ],
+      "effects": ["vitest"],
       "range": "<=2.1.1",
-      "nodes": [
-        "node_modules/tinypool"
-      ],
+      "nodes": ["node_modules/tinypool"],
       "fixAvailable": {
         "name": "vitest",
         "version": "5.1.1",
@@ -352,10 +290,7 @@
           "title": "Vite Vulnerable to Path Traversal in Optimized Deps `.map` Handling",
           "url": "https://github.com/advisories/GHSA-4w7w-66w2-5vf9",
           "severity": "moderate",
-          "cwe": [
-            "CWE-22",
-            "CWE-200"
-          ],
+          "cwe": ["CWE-22", "CWE-200"],
           "cvss": {
             "score": 0,
             "vectorString": null
@@ -369,10 +304,7 @@
           "title": "launch-editor: NTLMv2 hash disclosure via UNC path handling on Windows",
           "url": "https://github.com/advisories/GHSA-v6wh-96g9-6wx3",
           "severity": "moderate",
-          "cwe": [
-            "CWE-73",
-            "CWE-522"
-          ],
+          "cwe": ["CWE-73", "CWE-522"],
           "cvss": {
             "score": 0,
             "vectorString": null
@@ -386,9 +318,7 @@
           "title": "launch-editor: escapeCmdArgs() omits % escaping on Windows",
           "url": "https://github.com/advisories/GHSA-698v-4r3x-3vcv",
           "severity": "moderate",
-          "cwe": [
-            "CWE-78"
-          ],
+          "cwe": ["CWE-78"],
           "cvss": {
             "score": 0,
             "vectorString": null
@@ -402,9 +332,7 @@
           "title": "launch-editor: Editor CLI flag misinterpretation causing arbitrary command execution for some editors",
           "url": "https://github.com/advisories/GHSA-r825-w8mm-5pxw",
           "severity": "moderate",
-          "cwe": [
-            "CWE-88"
-          ],
+          "cwe": ["CWE-88"],
           "cvss": {
             "score": 0,
             "vectorString": null
@@ -418,9 +346,7 @@
           "title": "launch-editor: `fs.existsSync()` existence check can be bypassed on Windows",
           "url": "https://github.com/advisories/GHSA-587h-7wmj-h5pm",
           "severity": "high",
-          "cwe": [
-            "CWE-77"
-          ],
+          "cwe": ["CWE-77"],
           "cvss": {
             "score": 0,
             "vectorString": null
@@ -434,9 +360,7 @@
           "title": "Vite: Cross origin script execution through Vite custom middleware",
           "url": "https://github.com/advisories/GHSA-9jrq-w75r-8gcw",
           "severity": "low",
-          "cwe": [
-            "CWE-80"
-          ],
+          "cwe": ["CWE-80"],
           "cvss": {
             "score": 0,
             "vectorString": null
@@ -450,10 +374,7 @@
           "title": "Vite: Files outside `server.fs.allow` could be served when project paths match system paths on non-Windows machine",
           "url": "https://github.com/advisories/GHSA-rq7h-c2jc-7f22",
           "severity": "moderate",
-          "cwe": [
-            "CWE-22",
-            "CWE-284"
-          ],
+          "cwe": ["CWE-22", "CWE-284"],
           "cvss": {
             "score": 0,
             "vectorString": null
@@ -467,10 +388,7 @@
           "title": "vite: `server.fs.deny` bypass on Windows alternate paths",
           "url": "https://github.com/advisories/GHSA-fx2h-pf6j-xcff",
           "severity": "moderate",
-          "cwe": [
-            "CWE-22",
-            "CWE-200"
-          ],
+          "cwe": ["CWE-22", "CWE-200"],
           "cvss": {
             "score": 0,
             "vectorString": null
@@ -479,11 +397,7 @@
         },
         "esbuild"
       ],
-      "effects": [
-        "@vitest/mocker",
-        "vite-node",
-        "vitest"
-      ],
+      "effects": ["@vitest/mocker", "vite-node", "vitest"],
       "range": "<=6.4.3",
       "nodes": [
         "node_modules/vite-node/node_modules/vite",
@@ -499,16 +413,10 @@
       "name": "vite-node",
       "severity": "moderate",
       "isDirect": false,
-      "via": [
-        "vite"
-      ],
-      "effects": [
-        "vitest"
-      ],
+      "via": ["vite"],
+      "effects": ["vitest"],
       "range": "<=2.2.0-beta.2",
-      "nodes": [
-        "node_modules/vite-node"
-      ],
+      "nodes": ["node_modules/vite-node"],
       "fixAvailable": {
         "name": "vitest",
         "version": "5.1.1",
@@ -528,10 +436,7 @@
           "title": "When Vitest UI server is listening, arbitrary file can be read and executed",
           "url": "https://github.com/advisories/GHSA-5xrq-8626-4rwp",
           "severity": "critical",
-          "cwe": [
-            "CWE-22",
-            "CWE-862"
-          ],
+          "cwe": ["CWE-22", "CWE-862"],
           "cvss": {
             "score": 9.8,
             "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H"
@@ -545,9 +450,7 @@
           "title": "Vitest: Path Traversal / Arbitrary File Read via @vitest/mocker Redirect Mock",
           "url": "https://github.com/advisories/GHSA-82fw-gwwq-j7x9",
           "severity": "moderate",
-          "cwe": [
-            "CWE-22"
-          ],
+          "cwe": ["CWE-22"],
           "cvss": {
             "score": 5.9,
             "vectorString": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:N/A:N"
@@ -560,9 +463,7 @@
       ],
       "effects": [],
       "range": "<=4.1.10",
-      "nodes": [
-        "node_modules/vitest"
-      ],
+      "nodes": ["node_modules/vitest"],
       "fixAvailable": {
         "name": "vitest",
         "version": "5.1.1",
@@ -573,14 +474,10 @@
       "name": "vue-tsc",
       "severity": "moderate",
       "isDirect": true,
-      "via": [
-        "@vue/language-core"
-      ],
+      "via": ["@vue/language-core"],
       "effects": [],
       "range": "1.7.0-alpha.0 - 3.0.1",
-      "nodes": [
-        "node_modules/vue-tsc"
-      ],
+      "nodes": ["node_modules/vue-tsc"],
       "fixAvailable": {
         "name": "vue-tsc",
         "version": "3.3.14",
@@ -599,9 +496,7 @@
           "title": "Zod can exhaust memory while validating oversized constrained collections",
           "url": "https://github.com/advisories/GHSA-mrhx-c7xc-m3w5",
           "severity": "high",
-          "cwe": [
-            "CWE-770"
-          ],
+          "cwe": ["CWE-770"],
           "cvss": {
             "score": 7.5,
             "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H"
@@ -611,9 +506,7 @@
       ],
       "effects": [],
       "range": "<4.6.6",
-      "nodes": [
-        "node_modules/zod"
-      ],
+      "nodes": ["node_modules/zod"],
       "fixAvailable": {
         "name": "zod",
         "version": "4.6.7",

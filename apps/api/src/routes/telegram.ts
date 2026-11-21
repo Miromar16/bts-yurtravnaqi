@@ -362,7 +362,6 @@ export function registerTelegramRoutes(context: RouteContext) {
         role: "student",
         authVersion: 3,
       });
-      // Do not attach old anonymous tests from shared devices to a Telegram identity.
       res.json({
         ok: true,
         user: { id: ticket.user.id, phone: ticket.user.phone, role: "student" },

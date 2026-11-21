@@ -4,7 +4,6 @@
 
 ---
 
-
 ## 2026 BST: 8 listed directions and updated career interests test
 
 See [BST-8-DIRECTIONS-UPDATE.md](BST-8-DIRECTIONS-UPDATE.md). To install this update on an existing local database, stop the dev server and run `npm run db:seed -w @bst/api` once, followed by `npm run dev`. Do not delete the SQLite database.
@@ -24,7 +23,6 @@ The homepage now contains the complete searchable program directory, a scrolling
 **Buxoro Soliq Texnikumi · Бухара, Узбекистан**
 
 Проект использует оригинальный логотип BST, контрастный редакционный 3D-дизайн и фирменные navy `#0B0B49` и золотой `#D4AF37`. Интерфейс поддерживает **UZ / EN / RU**. Узбекские тексты используют обновлённую латиницу с буквами Ö, Ğ, Ş, Ç. Новый закон вступает в силу 22 апреля 2027 года.
-
 
 > **Новый дизайн:** см. [`3D-DESIGN-NOTES.md`](3D-DESIGN-NOTES.md). Для визуального просмотра без Node.js откройте [`BST-Navigator-3D-PREVIEW.html`](BST-Navigator-3D-PREVIEW.html). Эта HTML-страница — только демо оформления, а рабочий сайт остаётся на Vue + API.
 
@@ -170,8 +168,8 @@ npm run test:e2e
 
 При локальном тестировании OTP включён по умолчанию, если `NODE_ENV` не `production` и запрос идёт с localhost. Для отключения поставьте `BST_DEV_OTP="false"` в `apps/api/.env`. Код из терминала доступен только при запуске с локального компьютера.
 
-
 ## Existing Telegram bot (Python aiogram)
 
 The actual uploaded Buxoro Soliq bot has been adapted in [`telegram-python-bot/`](telegram-python-bot/), with UZ / RU / EN, the eight up-to-date programs, owner-verified contact, one-time link to BST's 15-question test and the post-result application workflow. Read `telegram-python-bot/README.md` before installing. The uploaded `.env` / token are intentionally excluded from all downloads; rotate the old token before public deployment.
+
 # bts-navigator
