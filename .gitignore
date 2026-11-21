@@ -10,6 +10,7 @@ dist/
 *.db-wal
 *.db.*.bak
 .cache/
+.backups/
 apps/api/generated/
 cloudflare/generated/
 test-results/

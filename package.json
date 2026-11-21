@@ -43,7 +43,10 @@
     "cf:schema:sql": "prisma migrate diff --config cloudflare/prisma.config.ts --from-empty --to-schema cloudflare/prisma/schema.prisma --script",
     "typecheck:cloudflare": "tsc -p cloudflare/tsconfig.json",
     "test:security:worker": "node scripts/check-worker-security.mjs",
-    "test:security": "npm test && npm run test:security:worker"
+    "test:security": "npm test && npm run test:security:worker",
+    "db:backup": "node scripts/backup-local-db.mjs",
+    "ops:health": "node scripts/check-readiness.mjs",
+    "ops:db": "node scripts/check-local-db.mjs"
   },
   "devDependencies": {
     "concurrently": "^9.1.2",
