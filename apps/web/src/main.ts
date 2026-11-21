@@ -42,7 +42,8 @@ router.beforeEach(async to => {
  if(new URLSearchParams(to.hash.slice(1)).get('bst_login'))return true
  if(typeof to.query.bst_login==='string' && to.query.bst_login.length>0)return true
  const store=useApp(pinia)
- await store.checkAuth()
+ // Let the page show a retry state when the server is unavailable.
+ if(!await store.checkAuth())return true
  if(!store.user || store.user.role!=='student'){
   localStorage.removeItem('bst-active-session')
   return {path:'/login',query:{redirect:to.fullPath}}

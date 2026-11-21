@@ -115,3 +115,53 @@ test("language switch preserves the selected answer", async ({ page }) => {
     await expect(page.locator(".quiz-question h1")).not.toBeEmpty();
   }
 });
+
+for (const target of ['auth', 'session'] as const) {
+  for (const failure of ['offline', '503'] as const) {
+    test(`${target} ${failure} preserves the active test and resumes after retry`, async ({page}) => {
+      await login(page, 30 + (target === 'session' ? 2 : 0) + (failure === '503' ? 1 : 0));
+      await page.locator('.intro-main .btn-primary').click();
+      await page.locator('.option-card').first().click();
+      await expect(page.locator('.quiz-next .btn-primary')).toBeEnabled();
+      const id = await page.evaluate(() => localStorage.getItem('bst-active-session'));
+      expect(id).toBeTruthy();
+      const pattern = target === 'auth' ? '**/api/auth/me' : `**/api/tests/sessions/${id}`;
+      await page.route(pattern, route => failure === 'offline' ? route.abort('failed') : route.fulfill({status:503,contentType:'application/json',body:JSON.stringify({error:'Server unavailable'})}));
+      await page.reload();
+      await expect(page.locator('.test-page [role="alert"]')).toBeVisible();
+      await expect(page).toHaveURL(/\/test$/);
+      expect(await page.evaluate(() => localStorage.getItem('bst-active-session'))).toBe(id);
+      await expect(page.locator('.intro-main')).toHaveCount(0);
+      await page.unroute(pattern);
+      await page.locator('.test-page .btn-primary').click();
+      await expect(page.locator('.quiz-question')).toBeVisible();
+      expect(await page.evaluate(() => localStorage.getItem('bst-active-session'))).toBe(id);
+      await page.locator('.quiz-topline .back-link').click();
+      await expect(page.locator('.option-card.chosen')).toHaveCount(1);
+    });
+  }
+}
+
+test('confirmed expired authentication still redirects to login', async ({page}) => {
+  await login(page, 35);
+  await page.locator('.intro-main .btn-primary').click();
+  await expect(page.locator('.quiz-question')).toBeVisible();
+  await page.route('**/api/auth/me', route => route.fulfill({status:401,contentType:'application/json',body:JSON.stringify({error:'Please sign in'})}));
+  await page.reload();
+  await expect(page).toHaveURL(/\/login/);
+  expect(await page.evaluate(() => localStorage.getItem('bst-active-session'))).toBeNull();
+});
+
+test('temporary auth failure preserves the signed-in header during navigation', async ({page}) => {
+  await login(page, 36);
+  await expect(page.locator('.header-login')).toHaveAttribute('href', '/dashboard');
+  await page.locator('.brand').click();
+  await expect(page).toHaveURL(/\/$/);
+  await page.route('**/api/auth/me', route => route.fulfill({status:503,contentType:'application/json',body:'{}'}));
+  await page.locator('.header-cta').click();
+  await expect(page.locator('.test-page [role="alert"]')).toBeVisible();
+  await expect(page.locator('.header-login')).toHaveAttribute('href', '/dashboard');
+  await page.unroute('**/api/auth/me');
+  await page.locator('.test-page .btn-primary').click();
+  await expect(page.locator('.grade-option')).toHaveCount(7);
+});

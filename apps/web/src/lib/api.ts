@@ -1,21 +1,32 @@
 import { modernUz, normalizeCatalogText } from "./uz";
+export class ApiError extends Error {
+  fieldErrors?: Record<string, string[]>;
+  constructor(message: string, public status: number) { super(message); this.name = 'ApiError'; }
+}
+export function connectionMessage() {
+  const lang = localStorage.getItem('bst-lang');
+  return lang === 'ru' ? 'Не удалось связаться с сервером. Проверь соединение и повтори попытку.' : lang === 'en' ? 'Cannot reach the server. Check your connection and try again.' : 'Server bilan bog‘lanib bo‘lmadi. Ulanishni tekshiring va qayta urinib ko‘ring.';
+}
 export async function api<T = any>(
   path: string,
   options: RequestInit = {},
 ): Promise<T> {
-  const response = await fetch(`/api${path}`, {
+  let response: Response;
+  try { response = await fetch(`/api${path}`, {
     ...options,
     credentials: "include",
+    signal: options.signal ?? AbortSignal.timeout(10000),
     headers: {
       "X-BST-Request": "1",
       "Content-Type": "application/json",
       ...(options.headers || {}),
     },
-  });
+  }); } catch { throw new ApiError(connectionMessage(), 0); }
   let body: any;
   try {
     body = await response.json();
   } catch {
+    if (response.ok) throw new ApiError(connectionMessage(), 502);
     body = {};
   }
   if (!response.ok) {
@@ -32,14 +43,15 @@ export async function api<T = any>(
         "SMS is not configured. Use the local development mode.",
       "Server xatosi": "Server error",
     };
-    const failure = new Error(
+    const failure = new ApiError(
       en
         ? messages[body.error] ||
             `Request failed (${response.status}). ${body.error || ""}`
         : localStorage.getItem("bst-lang") === "ru"
           ? `Ошибка запроса (${response.status}). ${body.error || ""}`
           : body.error || `HTTP xatosi: ${response.status}`,
-    ) as Error & { fieldErrors?: Record<string, string[]> };
+      response.status,
+    );
     // Keep Zod's field information so forms can show actionable validation errors.
     if (
       body?.details?.fieldErrors &&
