@@ -1,11 +1,27 @@
 <script setup lang="ts">
-import {onMounted} from 'vue'
+import {onMounted,onUnmounted} from 'vue'
 import {useApp} from './stores/app'
 import {post} from './lib/api'
 import Header from './components/Header.vue'
 import Footer from './components/Footer.vue'
 import DigitalPortalIntro from './components/DigitalPortalIntro.vue'
 const store=useApp()
+function preventContextMenu(event:Event){event.preventDefault()}
+function preventTextCopy(event:ClipboardEvent){
+ const target=event.target
+ if(target instanceof HTMLElement&&(target.closest('input,textarea')||target.isContentEditable))return
+ event.preventDefault()
+}
+onMounted(()=>{
+ document.addEventListener('contextmenu',preventContextMenu)
+ document.addEventListener('copy',preventTextCopy)
+ document.addEventListener('cut',preventTextCopy)
+})
+onUnmounted(()=>{
+ document.removeEventListener('contextmenu',preventContextMenu)
+ document.removeEventListener('copy',preventTextCopy)
+ document.removeEventListener('cut',preventTextCopy)
+})
 onMounted(async()=>{
  // A verified Telegram contact opens the public homepage, not /test.
  // Remove the one-use token from URL immediately to prevent accidental reuse.
@@ -24,3 +40,7 @@ onMounted(async()=>{
 })
 </script>
 <template><div class="app-shell"><Header/><main><RouterView/></main><Footer/><DigitalPortalIntro/></div></template>
+<style>
+.app-shell{-webkit-user-select:none;user-select:none}
+.app-shell input,.app-shell textarea,.app-shell [contenteditable="true"],.app-shell [contenteditable=""]{-webkit-user-select:text;user-select:text}
+</style>
