@@ -9,8 +9,8 @@
  * 🟢 You can import this file directly.
  */
 import type * as runtime from "@prisma/client/runtime/wasm-compiler-edge"
-import type * as $Enums from "../enums.ts"
-import type * as Prisma from "../internal/prismaNamespace.ts"
+import type * as $Enums from "../enums"
+import type * as Prisma from "../internal/prismaNamespace"
 
 /**
  * Model TestVersion
@@ -185,7 +185,7 @@ export type TestVersionGroupByOutputType = {
   _max: TestVersionMaxAggregateOutputType | null
 }
 
-type GetTestVersionGroupByPayload<T extends TestVersionGroupByArgs> = Prisma.PrismaPromise<
+export type GetTestVersionGroupByPayload<T extends TestVersionGroupByArgs> = Prisma.PrismaPromise<
   Array<
     Prisma.PickEnumerable<TestVersionGroupByOutputType, T['by']> &
       {
@@ -1194,6 +1194,11 @@ export type TestVersionFindManyArgs<ExtArgs extends runtime.Types.Extensions.Int
    * Skip the first `n` TestVersions.
    */
   skip?: number
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+   * 
+   * Filter by unique combinations of TestVersions.
+   */
   distinct?: Prisma.TestVersionScalarFieldEnum | Prisma.TestVersionScalarFieldEnum[]
 }
 

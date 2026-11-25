@@ -9,8 +9,8 @@
  * 🟢 You can import this file directly.
  */
 import type * as runtime from "@prisma/client/runtime/wasm-compiler-edge"
-import type * as $Enums from "../enums.ts"
-import type * as Prisma from "../internal/prismaNamespace.ts"
+import type * as $Enums from "../enums"
+import type * as Prisma from "../internal/prismaNamespace"
 
 /**
  * Model StudentAnswer
@@ -158,7 +158,7 @@ export type StudentAnswerGroupByOutputType = {
   _max: StudentAnswerMaxAggregateOutputType | null
 }
 
-type GetStudentAnswerGroupByPayload<T extends StudentAnswerGroupByArgs> = Prisma.PrismaPromise<
+export type GetStudentAnswerGroupByPayload<T extends StudentAnswerGroupByArgs> = Prisma.PrismaPromise<
   Array<
     Prisma.PickEnumerable<StudentAnswerGroupByOutputType, T['by']> &
       {
@@ -1246,6 +1246,11 @@ export type StudentAnswerFindManyArgs<ExtArgs extends runtime.Types.Extensions.I
    * Skip the first `n` StudentAnswers.
    */
   skip?: number
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+   * 
+   * Filter by unique combinations of StudentAnswers.
+   */
   distinct?: Prisma.StudentAnswerScalarFieldEnum | Prisma.StudentAnswerScalarFieldEnum[]
 }
 

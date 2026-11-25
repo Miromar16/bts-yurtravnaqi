@@ -9,8 +9,8 @@
  * 🟢 You can import this file directly.
  */
 import type * as runtime from "@prisma/client/runtime/wasm-compiler-edge"
-import type * as $Enums from "../enums.ts"
-import type * as Prisma from "../internal/prismaNamespace.ts"
+import type * as $Enums from "../enums"
+import type * as Prisma from "../internal/prismaNamespace"
 
 /**
  * Model TelegramLoginTicket
@@ -151,7 +151,7 @@ export type TelegramLoginTicketGroupByOutputType = {
   _max: TelegramLoginTicketMaxAggregateOutputType | null
 }
 
-type GetTelegramLoginTicketGroupByPayload<T extends TelegramLoginTicketGroupByArgs> = Prisma.PrismaPromise<
+export type GetTelegramLoginTicketGroupByPayload<T extends TelegramLoginTicketGroupByArgs> = Prisma.PrismaPromise<
   Array<
     Prisma.PickEnumerable<TelegramLoginTicketGroupByOutputType, T['by']> &
       {
@@ -1086,6 +1086,11 @@ export type TelegramLoginTicketFindManyArgs<ExtArgs extends runtime.Types.Extens
    * Skip the first `n` TelegramLoginTickets.
    */
   skip?: number
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+   * 
+   * Filter by unique combinations of TelegramLoginTickets.
+   */
   distinct?: Prisma.TelegramLoginTicketScalarFieldEnum | Prisma.TelegramLoginTicketScalarFieldEnum[]
 }
 

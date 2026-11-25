@@ -9,8 +9,8 @@
  * 🟢 You can import this file directly.
  */
 import type * as runtime from "@prisma/client/runtime/wasm-compiler-edge"
-import type * as $Enums from "../enums.ts"
-import type * as Prisma from "../internal/prismaNamespace.ts"
+import type * as $Enums from "../enums"
+import type * as Prisma from "../internal/prismaNamespace"
 
 /**
  * Model ConsultationRequest
@@ -193,7 +193,7 @@ export type ConsultationRequestGroupByOutputType = {
   _max: ConsultationRequestMaxAggregateOutputType | null
 }
 
-type GetConsultationRequestGroupByPayload<T extends ConsultationRequestGroupByArgs> = Prisma.PrismaPromise<
+export type GetConsultationRequestGroupByPayload<T extends ConsultationRequestGroupByArgs> = Prisma.PrismaPromise<
   Array<
     Prisma.PickEnumerable<ConsultationRequestGroupByOutputType, T['by']> &
       {
@@ -1296,6 +1296,11 @@ export type ConsultationRequestFindManyArgs<ExtArgs extends runtime.Types.Extens
    * Skip the first `n` ConsultationRequests.
    */
   skip?: number
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+   * 
+   * Filter by unique combinations of ConsultationRequests.
+   */
   distinct?: Prisma.ConsultationRequestScalarFieldEnum | Prisma.ConsultationRequestScalarFieldEnum[]
 }
 

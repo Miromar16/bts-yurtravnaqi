@@ -9,8 +9,8 @@
  * 🟢 You can import this file directly.
  */
 import type * as runtime from "@prisma/client/runtime/wasm-compiler-edge"
-import type * as $Enums from "../enums.ts"
-import type * as Prisma from "../internal/prismaNamespace.ts"
+import type * as $Enums from "../enums"
+import type * as Prisma from "../internal/prismaNamespace"
 
 /**
  * Model LearningTask
@@ -165,7 +165,7 @@ export type LearningTaskGroupByOutputType = {
   _max: LearningTaskMaxAggregateOutputType | null
 }
 
-type GetLearningTaskGroupByPayload<T extends LearningTaskGroupByArgs> = Prisma.PrismaPromise<
+export type GetLearningTaskGroupByPayload<T extends LearningTaskGroupByArgs> = Prisma.PrismaPromise<
   Array<
     Prisma.PickEnumerable<LearningTaskGroupByOutputType, T['by']> &
       {
@@ -1156,6 +1156,11 @@ export type LearningTaskFindManyArgs<ExtArgs extends runtime.Types.Extensions.In
    * Skip the first `n` LearningTasks.
    */
   skip?: number
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+   * 
+   * Filter by unique combinations of LearningTasks.
+   */
   distinct?: Prisma.LearningTaskScalarFieldEnum | Prisma.LearningTaskScalarFieldEnum[]
 }
 

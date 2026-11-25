@@ -9,8 +9,8 @@
  * 🟢 You can import this file directly.
  */
 import type * as runtime from "@prisma/client/runtime/wasm-compiler-edge"
-import type * as $Enums from "../enums.ts"
-import type * as Prisma from "../internal/prismaNamespace.ts"
+import type * as $Enums from "../enums"
+import type * as Prisma from "../internal/prismaNamespace"
 
 /**
  * Model TelegramOtpChallenge
@@ -199,7 +199,7 @@ export type TelegramOtpChallengeGroupByOutputType = {
   _max: TelegramOtpChallengeMaxAggregateOutputType | null
 }
 
-type GetTelegramOtpChallengeGroupByPayload<T extends TelegramOtpChallengeGroupByArgs> = Prisma.PrismaPromise<
+export type GetTelegramOtpChallengeGroupByPayload<T extends TelegramOtpChallengeGroupByArgs> = Prisma.PrismaPromise<
   Array<
     Prisma.PickEnumerable<TelegramOtpChallengeGroupByOutputType, T['by']> &
       {
@@ -1026,6 +1026,11 @@ export type TelegramOtpChallengeFindManyArgs<ExtArgs extends runtime.Types.Exten
    * Skip the first `n` TelegramOtpChallenges.
    */
   skip?: number
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+   * 
+   * Filter by unique combinations of TelegramOtpChallenges.
+   */
   distinct?: Prisma.TelegramOtpChallengeScalarFieldEnum | Prisma.TelegramOtpChallengeScalarFieldEnum[]
 }
 

@@ -9,8 +9,8 @@
  * 🟢 You can import this file directly.
  */
 import type * as runtime from "@prisma/client/runtime/wasm-compiler-edge"
-import type * as $Enums from "../enums.ts"
-import type * as Prisma from "../internal/prismaNamespace.ts"
+import type * as $Enums from "../enums"
+import type * as Prisma from "../internal/prismaNamespace"
 
 /**
  * Model TelegramApplicationNotice
@@ -227,7 +227,7 @@ export type TelegramApplicationNoticeGroupByOutputType = {
   _max: TelegramApplicationNoticeMaxAggregateOutputType | null
 }
 
-type GetTelegramApplicationNoticeGroupByPayload<T extends TelegramApplicationNoticeGroupByArgs> = Prisma.PrismaPromise<
+export type GetTelegramApplicationNoticeGroupByPayload<T extends TelegramApplicationNoticeGroupByArgs> = Prisma.PrismaPromise<
   Array<
     Prisma.PickEnumerable<TelegramApplicationNoticeGroupByOutputType, T['by']> &
       {
@@ -1276,6 +1276,11 @@ export type TelegramApplicationNoticeFindManyArgs<ExtArgs extends runtime.Types.
    * Skip the first `n` TelegramApplicationNotices.
    */
   skip?: number
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+   * 
+   * Filter by unique combinations of TelegramApplicationNotices.
+   */
   distinct?: Prisma.TelegramApplicationNoticeScalarFieldEnum | Prisma.TelegramApplicationNoticeScalarFieldEnum[]
 }
 

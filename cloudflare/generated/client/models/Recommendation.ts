@@ -9,8 +9,8 @@
  * 🟢 You can import this file directly.
  */
 import type * as runtime from "@prisma/client/runtime/wasm-compiler-edge"
-import type * as $Enums from "../enums.ts"
-import type * as Prisma from "../internal/prismaNamespace.ts"
+import type * as $Enums from "../enums"
+import type * as Prisma from "../internal/prismaNamespace"
 
 /**
  * Model Recommendation
@@ -231,7 +231,7 @@ export type RecommendationGroupByOutputType = {
   _max: RecommendationMaxAggregateOutputType | null
 }
 
-type GetRecommendationGroupByPayload<T extends RecommendationGroupByArgs> = Prisma.PrismaPromise<
+export type GetRecommendationGroupByPayload<T extends RecommendationGroupByArgs> = Prisma.PrismaPromise<
   Array<
     Prisma.PickEnumerable<RecommendationGroupByOutputType, T['by']> &
       {
@@ -1495,6 +1495,11 @@ export type RecommendationFindManyArgs<ExtArgs extends runtime.Types.Extensions.
    * Skip the first `n` Recommendations.
    */
   skip?: number
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+   * 
+   * Filter by unique combinations of Recommendations.
+   */
   distinct?: Prisma.RecommendationScalarFieldEnum | Prisma.RecommendationScalarFieldEnum[]
 }
 

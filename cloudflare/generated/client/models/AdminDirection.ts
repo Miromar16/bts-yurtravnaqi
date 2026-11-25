@@ -9,8 +9,8 @@
  * 🟢 You can import this file directly.
  */
 import type * as runtime from "@prisma/client/runtime/wasm-compiler-edge"
-import type * as $Enums from "../enums.ts"
-import type * as Prisma from "../internal/prismaNamespace.ts"
+import type * as $Enums from "../enums"
+import type * as Prisma from "../internal/prismaNamespace"
 
 /**
  * Model AdminDirection
@@ -231,7 +231,7 @@ export type AdminDirectionGroupByOutputType = {
   _max: AdminDirectionMaxAggregateOutputType | null
 }
 
-type GetAdminDirectionGroupByPayload<T extends AdminDirectionGroupByArgs> = Prisma.PrismaPromise<
+export type GetAdminDirectionGroupByPayload<T extends AdminDirectionGroupByArgs> = Prisma.PrismaPromise<
   Array<
     Prisma.PickEnumerable<AdminDirectionGroupByOutputType, T['by']> &
       {
@@ -1141,6 +1141,11 @@ export type AdminDirectionFindManyArgs<ExtArgs extends runtime.Types.Extensions.
    * Skip the first `n` AdminDirections.
    */
   skip?: number
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+   * 
+   * Filter by unique combinations of AdminDirections.
+   */
   distinct?: Prisma.AdminDirectionScalarFieldEnum | Prisma.AdminDirectionScalarFieldEnum[]
 }
 

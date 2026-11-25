@@ -9,8 +9,8 @@
  * 🟢 You can import this file directly.
  */
 import type * as runtime from "@prisma/client/runtime/wasm-compiler-edge"
-import type * as $Enums from "../enums.ts"
-import type * as Prisma from "../internal/prismaNamespace.ts"
+import type * as $Enums from "../enums"
+import type * as Prisma from "../internal/prismaNamespace"
 
 /**
  * Model AdmissionRequirement
@@ -165,7 +165,7 @@ export type AdmissionRequirementGroupByOutputType = {
   _max: AdmissionRequirementMaxAggregateOutputType | null
 }
 
-type GetAdmissionRequirementGroupByPayload<T extends AdmissionRequirementGroupByArgs> = Prisma.PrismaPromise<
+export type GetAdmissionRequirementGroupByPayload<T extends AdmissionRequirementGroupByArgs> = Prisma.PrismaPromise<
   Array<
     Prisma.PickEnumerable<AdmissionRequirementGroupByOutputType, T['by']> &
       {
@@ -1156,6 +1156,11 @@ export type AdmissionRequirementFindManyArgs<ExtArgs extends runtime.Types.Exten
    * Skip the first `n` AdmissionRequirements.
    */
   skip?: number
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+   * 
+   * Filter by unique combinations of AdmissionRequirements.
+   */
   distinct?: Prisma.AdmissionRequirementScalarFieldEnum | Prisma.AdmissionRequirementScalarFieldEnum[]
 }
 

@@ -9,8 +9,8 @@
  * 🟢 You can import this file directly.
  */
 import type * as runtime from "@prisma/client/runtime/wasm-compiler-edge"
-import type * as $Enums from "../enums.ts"
-import type * as Prisma from "../internal/prismaNamespace.ts"
+import type * as $Enums from "../enums"
+import type * as Prisma from "../internal/prismaNamespace"
 
 /**
  * Model Institution
@@ -207,7 +207,7 @@ export type InstitutionGroupByOutputType = {
   _max: InstitutionMaxAggregateOutputType | null
 }
 
-type GetInstitutionGroupByPayload<T extends InstitutionGroupByArgs> = Prisma.PrismaPromise<
+export type GetInstitutionGroupByPayload<T extends InstitutionGroupByArgs> = Prisma.PrismaPromise<
   Array<
     Prisma.PickEnumerable<InstitutionGroupByOutputType, T['by']> &
       {
@@ -1430,6 +1430,11 @@ export type InstitutionFindManyArgs<ExtArgs extends runtime.Types.Extensions.Int
    * Skip the first `n` Institutions.
    */
   skip?: number
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+   * 
+   * Filter by unique combinations of Institutions.
+   */
   distinct?: Prisma.InstitutionScalarFieldEnum | Prisma.InstitutionScalarFieldEnum[]
 }
 

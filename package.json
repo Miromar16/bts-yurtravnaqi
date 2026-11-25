@@ -58,7 +58,8 @@
     "@playwright/test": "^1.50.1",
     "wrangler": "4.164.0",
     "@cloudflare/workers-types": "5.20261118.1",
-    "@prisma/adapter-d1": "7.10.1"
+    "@prisma/adapter-d1": "7.10.1",
+    "prisma": "7.10.1"
   },
   "allowScripts": {
     "esbuild@0.25.12": true,
@@ -73,5 +74,8 @@
     "@prisma/config@7.10.1": {
       "effect": "3.22.2"
     }
+  },
+  "dependencies": {
+    "@prisma/client": "7.10.1"
   }
 }

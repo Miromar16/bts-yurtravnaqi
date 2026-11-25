@@ -9,8 +9,8 @@
  * 🟢 You can import this file directly.
  */
 import type * as runtime from "@prisma/client/runtime/wasm-compiler-edge"
-import type * as $Enums from "../enums.ts"
-import type * as Prisma from "../internal/prismaNamespace.ts"
+import type * as $Enums from "../enums"
+import type * as Prisma from "../internal/prismaNamespace"
 
 /**
  * Model SavedProgram
@@ -151,7 +151,7 @@ export type SavedProgramGroupByOutputType = {
   _max: SavedProgramMaxAggregateOutputType | null
 }
 
-type GetSavedProgramGroupByPayload<T extends SavedProgramGroupByArgs> = Prisma.PrismaPromise<
+export type GetSavedProgramGroupByPayload<T extends SavedProgramGroupByArgs> = Prisma.PrismaPromise<
   Array<
     Prisma.PickEnumerable<SavedProgramGroupByOutputType, T['by']> &
       {
@@ -1205,6 +1205,11 @@ export type SavedProgramFindManyArgs<ExtArgs extends runtime.Types.Extensions.In
    * Skip the first `n` SavedPrograms.
    */
   skip?: number
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+   * 
+   * Filter by unique combinations of SavedPrograms.
+   */
   distinct?: Prisma.SavedProgramScalarFieldEnum | Prisma.SavedProgramScalarFieldEnum[]
 }
 

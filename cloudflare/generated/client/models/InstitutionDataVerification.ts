@@ -9,8 +9,8 @@
  * 🟢 You can import this file directly.
  */
 import type * as runtime from "@prisma/client/runtime/wasm-compiler-edge"
-import type * as $Enums from "../enums.ts"
-import type * as Prisma from "../internal/prismaNamespace.ts"
+import type * as $Enums from "../enums"
+import type * as Prisma from "../internal/prismaNamespace"
 
 /**
  * Model InstitutionDataVerification
@@ -165,7 +165,7 @@ export type InstitutionDataVerificationGroupByOutputType = {
   _max: InstitutionDataVerificationMaxAggregateOutputType | null
 }
 
-type GetInstitutionDataVerificationGroupByPayload<T extends InstitutionDataVerificationGroupByArgs> = Prisma.PrismaPromise<
+export type GetInstitutionDataVerificationGroupByPayload<T extends InstitutionDataVerificationGroupByArgs> = Prisma.PrismaPromise<
   Array<
     Prisma.PickEnumerable<InstitutionDataVerificationGroupByOutputType, T['by']> &
       {
@@ -1156,6 +1156,11 @@ export type InstitutionDataVerificationFindManyArgs<ExtArgs extends runtime.Type
    * Skip the first `n` InstitutionDataVerifications.
    */
   skip?: number
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+   * 
+   * Filter by unique combinations of InstitutionDataVerifications.
+   */
   distinct?: Prisma.InstitutionDataVerificationScalarFieldEnum | Prisma.InstitutionDataVerificationScalarFieldEnum[]
 }
 

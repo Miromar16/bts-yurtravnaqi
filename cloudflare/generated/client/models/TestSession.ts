@@ -9,8 +9,8 @@
  * 🟢 You can import this file directly.
  */
 import type * as runtime from "@prisma/client/runtime/wasm-compiler-edge"
-import type * as $Enums from "../enums.ts"
-import type * as Prisma from "../internal/prismaNamespace.ts"
+import type * as $Enums from "../enums"
+import type * as Prisma from "../internal/prismaNamespace"
 
 /**
  * Model TestSession
@@ -248,7 +248,7 @@ export type TestSessionGroupByOutputType = {
   _max: TestSessionMaxAggregateOutputType | null
 }
 
-type GetTestSessionGroupByPayload<T extends TestSessionGroupByArgs> = Prisma.PrismaPromise<
+export type GetTestSessionGroupByPayload<T extends TestSessionGroupByArgs> = Prisma.PrismaPromise<
   Array<
     Prisma.PickEnumerable<TestSessionGroupByOutputType, T['by']> &
       {
@@ -2020,6 +2020,11 @@ export type TestSessionFindManyArgs<ExtArgs extends runtime.Types.Extensions.Int
    * Skip the first `n` TestSessions.
    */
   skip?: number
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+   * 
+   * Filter by unique combinations of TestSessions.
+   */
   distinct?: Prisma.TestSessionScalarFieldEnum | Prisma.TestSessionScalarFieldEnum[]
 }
 

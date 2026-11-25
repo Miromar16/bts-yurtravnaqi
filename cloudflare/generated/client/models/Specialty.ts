@@ -9,8 +9,8 @@
  * 🟢 You can import this file directly.
  */
 import type * as runtime from "@prisma/client/runtime/wasm-compiler-edge"
-import type * as $Enums from "../enums.ts"
-import type * as Prisma from "../internal/prismaNamespace.ts"
+import type * as $Enums from "../enums"
+import type * as Prisma from "../internal/prismaNamespace"
 
 /**
  * Model Specialty
@@ -172,7 +172,7 @@ export type SpecialtyGroupByOutputType = {
   _max: SpecialtyMaxAggregateOutputType | null
 }
 
-type GetSpecialtyGroupByPayload<T extends SpecialtyGroupByArgs> = Prisma.PrismaPromise<
+export type GetSpecialtyGroupByPayload<T extends SpecialtyGroupByArgs> = Prisma.PrismaPromise<
   Array<
     Prisma.PickEnumerable<SpecialtyGroupByOutputType, T['by']> &
       {
@@ -1152,6 +1152,11 @@ export type SpecialtyFindManyArgs<ExtArgs extends runtime.Types.Extensions.Inter
    * Skip the first `n` Specialties.
    */
   skip?: number
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+   * 
+   * Filter by unique combinations of Specialties.
+   */
   distinct?: Prisma.SpecialtyScalarFieldEnum | Prisma.SpecialtyScalarFieldEnum[]
 }
 
