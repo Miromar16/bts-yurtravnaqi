@@ -1,0 +1,18 @@
+// Default seeded question copy; do not change custom admin-edited questions.
+export const politeQuestionPrompts:Record<string,{ru:[string,string];uz:[string,string]}> = {
+  "bst3-01": {ru:["Какую задачу выберешь для школьного проекта?", "Какую задачу Вы выберете для школьного проекта?"], uz:["Maktab loyihasida qaysi vazifani tanlaysan?", "Maktab loyihasi uchun qaysi vazifani tanlaysiz?"]},
+  "bst3-02": {ru:["Какая тема интереснее?", "Какая тема интереснее?"], uz:["Qaysi mavzu senga qiziqroq?", "Qaysi mavzu Siz uchun qiziqroq?"]},
+  "bst3-03": {ru:["Чем бы ты помог учебному центру?", "Чем бы Вы помогли учебному центру?"], uz:["Öquv markaziga yordam bersang, nimani tanlaysan?", "O‘quv markaziga yordam berish imkoniyatingiz bo‘lsa, nimani tanlaysiz?"]},
+  "bst3-04": {ru:["Что интереснее делать с таблицей или списком?", "Что интереснее делать с таблицей или списком?"], uz:["Jadval yoki röyxat bilan işlaganda nimani qilişni istaysan?", "Jadval yoki ro‘yxat bilan ishlaganda nimani qilishni istaysiz?"]},
+  "bst3-05": {ru:["Какое практическое занятие выберешь?", "Какое практическое занятие Вы выберете?"], uz:["Boş vaqtingda qaysi amaliyot maşğulotini tanlarding?", "Bo‘sh vaqtingizda qaysi amaliy mashg‘ulotni tanlagan bo‘lardingiz?"]},
+  "bst3-06": {ru:["Как ты хотел бы применить новое знание?", "Как бы Вы хотели применить новые знания?"], uz:["Yangi bilimlarni qaysi iş orqali sinab körişni xohlaysan?", "Yangi bilimlarni qaysi ish orqali sinab ko‘rishni xohlaysiz?"]},
+  "bst3-07": {ru:["Какую работу возьмёшь на школьном мероприятии?", "Какую работу Вы возьмёте на школьном мероприятии?"], uz:["Maktab tadbiri uçun qaysi işni bajararding?", "Maktab tadbiri uchun qaysi vazifani bajargan bo‘lardingiz?"]},
+  "bst3-08": {ru:["В школе проходит небольшая ярмарка. Чем поможешь?", "В школе проходит небольшая ярмарка. Чем Вы поможете?"], uz:["Maktab kiçik bir yarmarka ötkazmoqda. Nimaga yordam berasan?", "Maktabda kichik yarmarka o‘tkazilmoqda. Qanday yordam berasiz?"]},
+  "bst3-09": {ru:["Класс хочет улучшить компьютерный кабинет. Что выберешь?", "Класс хочет улучшить компьютерный кабинет. Что Вы выберете?"], uz:["Sinf kompyuter xonasi yaxşiroq işlaşini xohlaydi. Nima qilarding?", "Sinf kompyuter xonasini yaxshilamoqchi. Siz nima qilgan bo‘lardingiz?"]},
+  "bst3-10": {ru:["С какими данными тебе интереснее работать?", "С какими данными Вам интереснее работать?"], uz:["Qaysi turdagi ma’lumot bilan işlaş senga yoqadi?", "Qaysi turdagi ma’lumotlar bilan ishlash Sizga yoqadi?"]},
+  "bst3-11": {ru:["Какую самостоятельную работу тебе было бы интересно сделать?", "Какую самостоятельную работу Вам было бы интересно сделать?"], uz:["Özing mustaqil tayyorlaydigan iş qanday bölsin?", "Mustaqil tayyorlaydigan ishingiz qanday bo‘lishini istaysiz?"]},
+  "bst3-12": {ru:["За работой какого специалиста хотелось бы понаблюдать?", "За работой какого специалиста хотелось бы понаблюдать?"], uz:["Qaysi mutaxassis işini yaqindan körib çiqmoqçisan?", "Qaysi mutaxassisning ishini yaqindan kuzatishni xohlaysiz?"]},
+  "bst3-13": {ru:["Какой короткий курс попробуешь в следующем месяце?", "Какой короткий курс Вы попробуете в следующем месяце?"], uz:["Kelasi oy qaysi qisqa kursni sinab körarding?", "Kelasi oy qaysi qisqa kursni sinab ko‘rgan bo‘lardingiz?"]},
+  "bst3-14": {ru:["Над каким проектом хотелось бы работать в будущем?", "Над каким проектом хотелось бы работать в будущем?"], uz:["Kelajakda qaysi loyiha ustida işlaş qiziqroq?", "Kelajakda qaysi loyiha ustida ishlashni istaysiz?"]},
+  "bst3-15": {ru:["Какой готовый проект ты бы показал в портфолио?", "Какой готовый проект Вы бы показали в портфолио?"], uz:["Portfoliongda qaysi tayyor işni körsatişni xohlaysan?", "Portfoliongizda qaysi tayyor ishingizni ko‘rsatishni xohlaysiz?"]},
+}

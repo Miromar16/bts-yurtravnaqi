@@ -1,7 +1,7 @@
 import { isIP } from 'node:net'
 import {expressFetch,dispatchTelegramNotices} from './api'
 export interface Env {
- DB:D1Database; ASSETS:Fetcher; JWT_SECRET:string; BST_BOT_BRIDGE_SECRET?:string;
+ DB:D1Database; ASSETS:Fetcher; JWT_SECRET:string; ADMIN_SERVICE_SECRET?:string; BST_BOT_BRIDGE_SECRET?:string;
  TELEGRAM_BOT_TOKEN:string; TELEGRAM_WEBHOOK_SECRET:string; PUBLIC_SITE_ORIGIN:string;
  CF_ACCESS_TEAM_DOMAIN:string; CF_ACCESS_AUD:string; CF_ADMIN_EMAILS:string;
  NODE_ENV:string; WEB_ORIGIN?:string; ADMIN_ORIGIN?:string; BST_DEV_OTP?:string;

@@ -131,8 +131,8 @@ onBeforeUnmount(()=>{
       </div>
       <div class="bst-portal-caption">
         <span class="bst-portal-kicker">BST / DIGITAL PORTAL / 2026</span>
-        <h2>{{tr('НАЧНИ СВОЁ БУДУЩЕЕ ВМЕСТЕ С НАМИ.','KELAJAGINGNI BIZ BILAN BOŞLA','START YOUR FUTURE WITH US.')}}</h2>
-        <p>{{tr('Открой свой путь в образовании.','Ta’limdagi öz yölingni kashf et.','Discover your path in education.')}}</p>
+        <h2>{{tr('НАЧНИТЕ СВОЁ БУДУЩЕЕ ВМЕСТЕ С НАМИ.','KELAJAGINGIZNI BIZ BILAN BOŞLA','START YOUR FUTURE WITH US.')}}</h2>
+        <p>{{tr('Откройте свой путь в образовании.','Ta’limdagi öz yölingizni kashf et.','Discover your path in education.')}}</p>
         <span class="bst-portal-progress"><i></i></span>
       </div>
       <div class="bst-portal-footer"><span>BUXORO / UZBEKISTAN</span><span>EXPLORE · DISCOVER · CREATE</span></div>

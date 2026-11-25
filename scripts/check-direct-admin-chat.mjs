@@ -1,0 +1,14 @@
+import { readFileSync } from 'node:fs';
+import assert from 'node:assert/strict';
+const cf = readFileSync(new URL('../cloudflare/api.ts', import.meta.url), 'utf8');
+const msg = readFileSync(new URL('../cloudflare/telegram-menu.ts', import.meta.url), 'utf8');
+const py = readFileSync(new URL('../telegram-python-bot/bot.py', import.meta.url), 'utf8');
+const direct = 'tg://resolve?domain=SOKXIBOV';
+assert.match(cf, /\[\{text:keys\[6\],url:'tg:\/\/resolve\?domain=SOKXIBOV'/);
+assert.match(cf, /text:lang==='ru'\?'✉️ Открыть чат'/);
+assert.match(cf, /url:'tg:\/\/resolve\?domain=SOKXIBOV'/);
+assert.ok(!cf.includes('url:telegramId?telegramSupportLink('), 'Old support redirect should not be used by menu');
+assert.ok(!cf.includes('url:telegramSupportLink(id,lang)'), 'Old support redirect should not be used by fallback');
+assert.ok(!msg.includes('<b>@SOKXIBOV</b>'), 'No visible username in admin message');
+assert.ok(py.includes(direct), 'Legacy Python fallback also uses deep link');
+console.log('OK: main menu opens admin chat directly; no visible username or intermediate tracking link');

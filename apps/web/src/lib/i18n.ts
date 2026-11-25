@@ -1,3 +1,4 @@
+import {politeQuestionPrompts} from './polite-questions'
 import englishUi from './en-ui.json'
 import questionEnglish from './question-en.json'
 import {modernUz} from './uz'
@@ -18,9 +19,11 @@ export function translate(lang:AppLanguage, key:string, uz:string):string {
 
 export function questionPrompt(q:any,lang:AppLanguage):string {
   if(lang==='en')return questionTranslations[q?.code]?.prompt || q?.promptUz || ''
-  if(lang==='ru')return q?.promptRu||''
+  if(lang==='ru'){const raw=q?.promptRu||'';const entry=politeQuestionPrompts[q?.code];return entry&&raw===entry.ru[0]?entry.ru[1]:raw}
   const entry=questionTranslations[q?.code]
   const current=modernUz(q?.promptUz||'')
+  const polite=politeQuestionPrompts[q?.code]
+  if(polite && current===modernUz(polite.uz[0]))return modernUz(polite.uz[1])
   // Keep custom question edits from the admin panel. Rewrite only legacy seed text.
   if(entry?.uzUpdated && entry?.legacyUz && current===modernUz(entry.legacyUz))return modernUz(entry.uzUpdated)
   return current
@@ -83,11 +86,11 @@ export function durationLabel(value:string|undefined|null,lang:AppLanguage):stri
 }
 export function sectionLabel(section:string,lang:AppLanguage):string {
  const sections:Record<string,{uz:string,en:string,ru:string}>={
-  interests:{uz:'Qiziqişlaring',en:'Your interests',ru:'Твои интересы'},
+  interests:{uz:'Qiziqişlaring',en:'Your interests',ru:'Ваши интересы'},
   skills:{uz:'Muammolarni yeçiş',en:'Problem-solving',ru:'Решение задач'},
   scenarios:{uz:'Hayotiy vaziyatlar',en:'Real-life situations',ru:'Жизненные ситуации'},
-  preferences:{uz:'Afzalliklaring',en:'Your preferences',ru:'Твои предпочтения'},
-  plans:{uz:'Kelajak rejalaring',en:'Your plans',ru:'Планы на будущее'}
+  preferences:{uz:'Afzalliklaring',en:'Your preferences',ru:'Ваши предпочтения'},
+  plans:{uz:'Kelajak rejalaringiz',en:'Your plans',ru:'Планы на будущее'}
  }
  return sections[section]?.[lang]||section
 }
