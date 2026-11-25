@@ -20,12 +20,12 @@ function functionSource(name:string){
 const {privateKey,publicKey}=generateKeyPairSync('rsa',{modulusLength:2048})
 const jwk={...publicKey.export({format:'jwk'}),kid:'audit-key',kty:'RSA'}
 function verifier(){
- const context=vm.createContext({Buffer,createPublicKey,createVerify,AbortSignal,accessKeys:null,
+ const context=vm.createContext({Buffer,createPublicKey,createVerify,verify:jwt.verify,AbortSignal,accessKeys:null,
   workerEnv:{CF_ACCESS_TEAM_DOMAIN:'audit.cloudflareaccess.com',CF_ACCESS_AUD:'audit-app',CF_ADMIN_EMAILS:'admin@example.test'},
   bad:(status:number,message:string)=>Object.assign(new Error(message),{status}),
   fetch:async(url:string)=>{expect(url).toBe('https://audit.cloudflareaccess.com/cdn-cgi/access/certs');return {ok:true,json:async()=>({keys:[jwk]})}},
  })
- return vm.runInContext(functionSource('b64')+'\n'+functionSource('cfIdentity')+'\ncfIdentity',context) as (req:unknown)=>Promise<string>
+ return vm.runInContext(functionSource('b64')+'\n'+functionSource('adminServiceIdentity')+'\n'+functionSource('cfIdentity')+'\ncfIdentity',context) as (req:unknown)=>Promise<string>
 }
 const token=(claims:Record<string,unknown>={})=>jwt.sign({email:'admin@example.test',...claims},privateKey,{algorithm:'RS256',keyid:'audit-key',issuer:'https://audit.cloudflareaccess.com',audience:'audit-app',expiresIn:600})
 const request=(value:string)=>({header:(name:string)=>name==='Cf-Access-Jwt-Assertion'?value:undefined,cookies:{}})

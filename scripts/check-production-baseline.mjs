@@ -43,7 +43,8 @@ try{
   assert.equal((await staffRequest(serviceToken(role),'/api/directions')).status,200,role+' reads directions')
  }
  assert.equal((await staffRequest(serviceToken('director'),'/api/cf-admin/admissions/synthetic-missing','PATCH',{status:'closed'})).status,403,'director cannot mutate')
- for(const options of [{issuer:'forged-issuer'},{audience:'other-service'},{expiresIn:-1}]){
+ // Production permits five seconds of clock skew; expire outside that window.
+ for(const options of [{issuer:'forged-issuer'},{audience:'other-service'},{expiresIn:-10}]){
   assert.equal((await staffRequest(serviceToken('admin',options),'/api/cf-admin/overview')).status,401,'invalid service claims denied')
  }
  assert.equal((await staffRequest(serviceToken('student'),'/api/cf-admin/overview')).status,401,'unrecognized staff role denied')
