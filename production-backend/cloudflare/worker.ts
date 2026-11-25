@@ -1,3 +1,4 @@
+import {isIP} from 'node:net'
 import {expressFetch,dispatchTelegramNotices} from './api'
 export interface Env {
  DB:D1Database; ASSETS:Fetcher; JWT_SECRET:string; ADMIN_SERVICE_SECRET?:string; BST_BOT_BRIDGE_SECRET?:string;
@@ -10,7 +11,11 @@ export default {
  async fetch(request:Request,env:Env,ctx:ExecutionContext):Promise<Response>{
   const url=new URL(request.url)
   if(url.pathname.startsWith('/api/')){
-   const response=await expressFetch.fetch(request,env,ctx) as Response
+   const headers=new Headers(request.headers)
+   headers.delete('x-bst-client-ip');headers.delete('x-forwarded-for');headers.delete('x-real-ip')
+   const edgeIp=request.cf?request.headers.get('CF-Connecting-IP'):null
+   headers.set('x-bst-client-ip',edgeIp&&isIP(edgeIp)?edgeIp:'127.0.0.1')
+   const response=await expressFetch.fetch(new Request(request,{headers}),env,ctx) as Response
    if(url.pathname==='/api/admissions' && request.method==='POST' && (response.status===201||response.status===200))ctx.waitUntil(dispatchTelegramNotices())
    return response
   }

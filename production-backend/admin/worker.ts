@@ -179,6 +179,7 @@ export default {
    const headers=new Headers(request.headers)
    headers.delete('Cookie');headers.delete('Authorization');headers.delete('X-BST-Admin-Token');headers.delete('CF-Access-Jwt-Assertion')
    headers.set('X-BST-Admin-Token',await makeServiceJwt(principal,env.ADMIN_SERVICE_SECRET))
+   headers.set('X-BST-Request','1')
    const upstream=await env.API.fetch(new Request(target.toString(),{method:request.method,headers,body:['GET','HEAD'].includes(request.method)?undefined:await request.arrayBuffer(),redirect:'manual'}))
    const responseHeaders=new Headers(upstream.headers)
    responseHeaders.delete('Set-Cookie');responseHeaders.set('Cache-Control','no-store')

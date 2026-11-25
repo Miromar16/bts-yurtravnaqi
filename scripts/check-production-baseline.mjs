@@ -5,6 +5,8 @@ import {resolve,join} from 'node:path'
 import {setTimeout} from 'node:timers/promises'
 import assert from 'node:assert/strict'
 import {createRequire} from 'node:module'
+import {createHash} from 'node:crypto'
+import vm from 'node:vm'
 const jwt=createRequire(new URL('../apps/api/package.json',import.meta.url))('jsonwebtoken')
 const root=resolve(import.meta.dirname,'..'),cli=resolve(root,'node_modules/wrangler/bin/wrangler.js')
 await mkdir(join(root,'.cache'),{recursive:true})
@@ -18,9 +20,13 @@ const env={...process.env,WRANGLER_SEND_METRICS:'false',BROWSER:'none'}
 function run(args){const r=spawnSync(process.execPath,[cli,...args,'--config',config],{cwd:root,env,stdio:'pipe'});if(r.status!==0)throw new Error('Local temporary D1 preparation failed')}
 run(['d1','migrations','apply','bst-backend-local','--local','--persist-to',persist])
 run(['d1','execute','bst-backend-local','--local','--persist-to',persist,'--file',resolve(root,'cloudflare/seed.sql')])
-run(['d1','execute','bst-backend-local','--local','--persist-to',persist,'--command',"INSERT INTO User(id,role,phone,phoneVerifiedAt) VALUES ('baseline-student','student','+998900000001','2026-11-25T00:00:00.000Z')"])
-const child=spawn(process.execPath,[cli,'dev','--local','--ip','127.0.0.1','--port','3391','--persist-to',persist,'--config',config],{cwd:root,env,windowsHide:true,stdio:'pipe'})
-child.stdout.resume();child.stderr.resume()
+const sql=command=>run(['d1','execute','bst-backend-local','--local','--persist-to',persist,'--command',command])
+sql("INSERT INTO User(id,role,phone,telegramId,phoneVerifiedAt) VALUES ('baseline-student','student','+998900000001','990000001','2026-11-25T00:00:00.000Z')")
+const challenge='00000000-0000-4000-8000-000000000001',code='123456'
+const digest=createHash('sha256').update(`${challenge}:${code}:${source.vars.JWT_SECRET}`).digest('hex')
+sql(`INSERT INTO WebsitePhoneOtp(requestId,userId,codeHash,issuedAt,expiresAt,attempts) VALUES ('${challenge}','baseline-student','${digest}',${Date.now()},${Date.now()+300000},0)`)
+function launch(){const c=spawn(process.execPath,[cli,'dev','--local','--ip','127.0.0.1','--port','3391','--persist-to',persist,'--config',config],{cwd:root,env,windowsHide:true,stdio:'pipe'});c.stdout.resume();c.stderr.resume();return c}
+let child=launch()
 const get=path=>fetch('http://127.0.0.1:3391'+path,{signal:AbortSignal.timeout(2000)})
 try{
  let ready=false
@@ -28,16 +34,27 @@ try{
  assert.ok(ready,'Worker must start')
  assert.equal((await(await get('/api/programs')).json()).programs.length,8)
  assert.equal((await get('/api/tests/current')).status,401)
- const cookie='bst_auth='+jwt.sign({id:'baseline-student',role:'student',authVersion:3},source.vars.JWT_SECRET,{expiresIn:300})
+ const verifyLogin=await fetch('http://127.0.0.1:3391/api/auth/phone/verify',{method:'POST',headers:{'content-type':'application/json','x-bst-request':'1'},body:JSON.stringify({requestId:challenge,code})})
+ assert.equal(verifyLogin.status,200,'website OTP still signs in')
+ const cookie=verifyLogin.headers.getSetCookie().find(value=>value.startsWith('bst_auth=')).split(';')[0]
  const questions=await fetch('http://127.0.0.1:3391/api/tests/current',{headers:{cookie},signal:AbortSignal.timeout(2000)})
  assert.equal(questions.status,200)
- assert.ok((await questions.json()).questions.length>0)
+ const assessment=await questions.json()
+ assert.ok(assessment.questions.length>0)
  assert.equal((await get('/api/profile')).status,401)
  assert.equal((await get('/api/cf-admin/overview')).status,503)
  const invalid=await fetch('http://127.0.0.1:3391/api/cf-admin/overview',{headers:{'x-bst-admin-token':'invalid'},signal:AbortSignal.timeout(2000)})
  assert.equal(invalid.status,401)
  const serviceToken=(role,options={})=>jwt.sign({role},source.vars.ADMIN_SERVICE_SECRET,{algorithm:'HS256',subject:role,issuer:'bst-navigator-admin',audience:'bst-navigator',expiresIn:60,...options})
  const staffRequest=(token,path,method='GET',body)=>fetch('http://127.0.0.1:3391'+path,{method,headers:{'x-bst-admin-token':token,'content-type':'application/json'},body:body===undefined?undefined:JSON.stringify(body),signal:AbortSignal.timeout(5000)})
+ // Execute the actual admin Worker signer, not only a hand-built JWT fixture.
+ const ts=createRequire(import.meta.url)('typescript')
+ const adminSource=await readFile(resolve(root,'production-backend/admin/worker.ts'),'utf8')
+ const adminModule=ts.transpileModule(adminSource,{compilerOptions:{target:ts.ScriptTarget.ES2023,module:ts.ModuleKind.CommonJS}}).outputText
+ const adminContext=vm.createContext({exports:{},crypto,TextEncoder,TextDecoder,btoa,atob,Request,Response,Headers,fetch})
+ vm.runInContext(adminModule+'\nexports.signService=makeServiceJwt;',adminContext)
+ const actualAdminToken=await adminContext.exports.signService({username:'admin',role:'admin'},source.vars.ADMIN_SERVICE_SECRET)
+ assert.equal((await staffRequest(actualAdminToken,'/api/cf-admin/overview')).status,200,'actual admin Worker token is compatible')
  for(const role of ['admin','director']){
   assert.equal((await staffRequest(serviceToken(role),'/api/cf-admin/overview')).status,200,role+' reads overview')
   assert.equal((await staffRequest(serviceToken(role),'/api/directions')).status,200,role+' reads directions')
@@ -48,7 +65,53 @@ try{
   assert.equal((await staffRequest(serviceToken('admin',options),'/api/cf-admin/overview')).status,401,'invalid service claims denied')
  }
  assert.equal((await staffRequest(serviceToken('student'),'/api/cf-admin/overview')).status,401,'unrecognized staff role denied')
- const retired=await fetch('http://127.0.0.1:3391/api/telegram/consume',{method:'POST',headers:{'content-type':'application/json'},body:'{}',signal:AbortSignal.timeout(2000)})
+ const studentRequest=(path,method='GET',body,extra={})=>fetch('http://127.0.0.1:3391'+path,{method,headers:{cookie,'x-bst-request':'1','content-type':'application/json',...extra},body:body===undefined?undefined:JSON.stringify(body),signal:AbortSignal.timeout(5000)})
+ assert.equal((await get('/api/ready')).status,200,'new schema is ready')
+ const legacy='bst_auth='+jwt.sign({id:'baseline-student',role:'student',authVersion:3},source.vars.JWT_SECRET,{expiresIn:300})
+ assert.equal((await fetch('http://127.0.0.1:3391/api/profile',{headers:{cookie:legacy}})).status,401,'legacy stateless cookie denied')
+ assert.equal((await studentRequest('/api/auth/logout','POST',{}, {origin:'https://attacker.invalid'})).status,403,'untrusted browser origin denied')
+ assert.equal((await studentRequest('/api/auth/me')).status,200)
+ assert.equal((await(await studentRequest('/api/auth/me')).json()).user.id,'baseline-student','CSRF rejection did not log out student')
+ const started=await studentRequest('/api/tests/sessions','POST',{grade:9,nickname:'Aziz Karimov',city:'Buxoro',language:'uz',preferredMode:'any'})
+ assert.equal(started.status,201,'production student assessment starts')
+ const session=(await started.json()).session
+ for(const q of assessment.questions){
+  const answer=await studentRequest(`/api/tests/sessions/${session.id}/answers`,'PUT',{questionId:q.id,selectedIds:[q.options[0].id]})
+  assert.equal(answer.status,200,'answer persists')
+ }
+ const completions=await Promise.all([studentRequest(`/api/tests/sessions/${session.id}/complete`,'POST',{}),studentRequest(`/api/tests/sessions/${session.id}/complete`,'POST',{})])
+ assert.deepEqual(completions.map(r=>r.status).sort(),[200,409],'only one concurrent completion commits')
+ const results=await studentRequest(`/api/recommendations/${session.id}`)
+ assert.equal(results.status,200)
+ assert.equal((await results.json()).recommendations.length,4,'single recommendation batch')
+ assert.equal((await studentRequest(`/api/tests/sessions/${session.id}/answers`,'PUT',{questionId:assessment.questions[0].id,selectedIds:[assessment.questions[0].options[0].id]})).status,409,'completed answers cannot change')
+ const directions=await(await staffRequest(serviceToken('admin'),'/api/directions')).json()
+ assert.ok(directions.length>0)
+ const direction=directions[0],patch={name:direction.name+' audit',code:direction.code,description:direction.description,durationYears:direction.durationYears,educationForm:direction.educationForm,status:direction.status}
+ sql("CREATE TRIGGER forced_audit_failure BEFORE INSERT ON AdminAuditLog BEGIN SELECT RAISE(ABORT,'synthetic audit failure'); END")
+ const failure=await staffRequest(serviceToken('admin'),`/api/directions/${direction.id}`,'PATCH',patch)
+ assert.ok(failure.status>=500,'audit failure denies entire update')
+ const afterFailure=await(await staffRequest(serviceToken('admin'),'/api/directions')).json()
+ assert.equal(afterFailure.find(row=>row.id===direction.id).name,direction.name,'audit failure rolled back direction')
+ sql('DROP TRIGGER forced_audit_failure')
+ assert.equal((await staffRequest(serviceToken('admin'),`/api/directions/${direction.id}`,'PATCH',patch)).status,200,'signed admin mutation succeeds without browser headers')
+ const cooldown=await Promise.all([studentRequest('/api/auth/phone/request','POST',{phone:'+998900000001'}),studentRequest('/api/auth/phone/request','POST',{phone:'+998900000001'})])
+ assert.deepEqual(cooldown.map(r=>r.status).sort(),[429,502],'atomic cooldown; delivery intentionally unconfigured')
+ for(let i=0;i<6;i++){
+  const response=await fetch('http://127.0.0.1:3391/api/recommendations/missing/recalculate',{method:'POST',headers:{'x-bst-request':'1','content-type':'application/json','x-forwarded-for':`198.51.100.${i}`,'x-bst-client-ip':`203.0.113.${i}`},body:'{}'})
+  assert.equal(response.status,i===5?429:401,'forwarded IP spoofing cannot evade computation limit')
+ }
+ const stopped=new Promise(resolve=>child.once('exit',resolve));child.kill();await stopped
+ child=launch()
+ let restarted=false
+ for(let i=0;i<80;i++){try{if((await get('/api/ready')).ok){restarted=true;break}}catch{}await setTimeout(500)}
+ assert.ok(restarted,'Worker restarts with same temporary D1')
+ assert.equal((await studentRequest('/api/profile')).status,200,'persistent session survives Worker restart')
+ const limited=await fetch('http://127.0.0.1:3391/api/recommendations/missing/recalculate',{method:'POST',headers:{'x-bst-request':'1','content-type':'application/json','x-bst-client-ip':'203.0.113.200'},body:'{}'})
+ assert.equal(limited.status,429,'D1 rate counter survives Worker restart')
+ assert.equal((await studentRequest('/api/auth/logout','POST',{})).status,200)
+ assert.equal((await studentRequest('/api/profile')).status,401,'logout revokes replayed cookie')
+ const retired=await fetch('http://127.0.0.1:3391/api/telegram/consume',{method:'POST',headers:{'content-type':'application/json','x-bst-request':'1'},body:'{}',signal:AbortSignal.timeout(2000)})
  assert.equal(retired.status,410)
- console.log('PASS: recovered Worker boots; 8 programs; student-only assessment; admin/director read; director writes denied; forged/expired/wrong-audience service tokens denied; ticket login retired. Temporary D1 only.')
+ console.log('PASS: OTP issues persistent session; logout blocks replay; legacy cookies denied; CSRF enforced; admin/director permissions preserved; concurrent completion 200/409; closed answers protected; audit rollback; durable OTP/IP limits; 8 programs; ticket login retired. Temporary D1 only; no Telegram delivery.')
 }finally{const stopped=new Promise(resolve=>child.once('exit',resolve));child.kill();await Promise.race([stopped,setTimeout(3000)])}
