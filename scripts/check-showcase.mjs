@@ -21,18 +21,19 @@ assert.match(carousel,/const visualAlumni = alumni\.map/, 'Every individual must
 assert.match(carousel,/:aria-hidden="copy>1\?true:undefined"/, 'Unique portraits must remain accessible')
 const required=[
   'Soxibov Ulugbek','Asadov Husniddin','Xusunov Bekzod','Safarov Sobir',
-  'Norpulotov Dilmurodjon','Fayziyev Farrux'
+  'Norpulotov Dilmurodjon','Fayziyev Farrux','Ismoilov Shuhrat Akramovich','Mirzayev Shahzod Shukurullo oʻgʻli'
 ]
 for(const name of required)assert.ok(carousel.includes(`"name": "${name}"`),`Missing graduate: ${name}`)
 assert.ok(!carousel.includes('Namozov Sobirjon') && !carousel.includes('Tuymayev Sunatilla'), 'Unverified profiles must be removed')
 assert.ok(carousel.includes('2008 / 2013') && carousel.includes('Налоговую академию') && carousel.includes('Банковско-финансовую академию'), 'Fayziyev education facts missing')
 assert.ok(!carousel.includes('Sharipov Jaxongir'), 'Sharipov must be removed')
 const actualNames=[...carousel.matchAll(/"name": "([^"]+)"/g)].map(x=>x[1])
-assert.equal(actualNames.length,required.length,'Each unique graduate must have one record')
-assert.equal(new Set(actualNames).size,required.length,'No duplicate alumni profiles')
+assert.equal(actualNames.length,178,'Each unique graduate must have one record')
+assert.equal(new Set(actualNames).size,178,'No duplicate alumni profiles')
 const photos=[...carousel.matchAll(/"photo": "(\/alumni\/[^\"]+)"/g)].map(x=>x[1])
-assert.equal(photos.length,required.length,'Every person must have a portrait')
-for(const photo of photos)assert.ok(existsSync(`${root}public${photo}`),`Missing local portrait ${photo}`)
+assert.equal(photos.length,178,'Every person must have a portrait')
+for(const photo of photos)assert.ok(existsSync(`${root}public${photo.split("?")[0]}`),`Missing local portrait ${photo}`)
 assert.ok(existsSync(`${root}public/alumni/alumni-2.svg`), 'Missing portrait fallback')
+assert.ok(carousel.includes('matchingProfiles') && carousel.includes('chooseProfile'), 'Large carousel needs a searchable selector')
 assert.ok(!/JSHSHIR|паспорт|passport|tug.ilgan sana|manzil/i.test(carousel),'No sensitive personal document fields in public alumni data')
-console.log(`Showcase checks passed: ${required.length} distinct profiles, local portraits, 3 languages, sticky header, seamless scroll.`)
+console.log(`Showcase checks passed: ${actualNames.length} distinct profiles, local portraits, 3 languages, sticky header, seamless scroll.`)
