@@ -6,7 +6,8 @@ import cors from 'cors'
 import helmet from 'helmet'
 import cookieParser from 'cookie-parser'
 import {rateLimit} from 'express-rate-limit'
-import { PrismaClient, Prisma } from '@prisma/client'
+import { Prisma } from '../generated/client/index.js'
+import { createPrismaClient } from './database'
 import { z,ZodError } from 'zod'
 import {randomUUID,randomInt,createHash,randomBytes,timingSafeEqual} from 'node:crypto'
 import jwt from 'jsonwebtoken'
@@ -14,7 +15,7 @@ const { sign, verify } = jwt
 import {DIMENSIONS,calculateCompetencies,calculateTrackAffinities,eligibleForGrade,matchTrackProgram,topStrengths,type Scores} from './common/engine'
 import {diagnoseNoRecommendations,studyModeMatches} from '../../../shared/recommendation-availability'
 
-const prisma=new PrismaClient()
+const prisma=createPrismaClient()
 const app=express()
 const origin=process.env.WEB_ORIGIN||'http://localhost:5173'
 const jwtSecret=process.env.JWT_SECRET

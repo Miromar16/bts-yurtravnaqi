@@ -36,7 +36,18 @@ try{
  assert.equal((await get('/api/cf-admin/overview')).status,503)
  const invalid=await fetch('http://127.0.0.1:3391/api/cf-admin/overview',{headers:{'x-bst-admin-token':'invalid'},signal:AbortSignal.timeout(2000)})
  assert.equal(invalid.status,401)
+ const serviceToken=(role,options={})=>jwt.sign({role},source.vars.ADMIN_SERVICE_SECRET,{algorithm:'HS256',subject:role,issuer:'bst-navigator-admin',audience:'bst-navigator',expiresIn:60,...options})
+ const staffRequest=(token,path,method='GET',body)=>fetch('http://127.0.0.1:3391'+path,{method,headers:{'x-bst-admin-token':token,'content-type':'application/json'},body:body===undefined?undefined:JSON.stringify(body),signal:AbortSignal.timeout(5000)})
+ for(const role of ['admin','director']){
+  assert.equal((await staffRequest(serviceToken(role),'/api/cf-admin/overview')).status,200,role+' reads overview')
+  assert.equal((await staffRequest(serviceToken(role),'/api/directions')).status,200,role+' reads directions')
+ }
+ assert.equal((await staffRequest(serviceToken('director'),'/api/cf-admin/admissions/synthetic-missing','PATCH',{status:'closed'})).status,403,'director cannot mutate')
+ for(const options of [{issuer:'forged-issuer'},{audience:'other-service'},{expiresIn:-1}]){
+  assert.equal((await staffRequest(serviceToken('admin',options),'/api/cf-admin/overview')).status,401,'invalid service claims denied')
+ }
+ assert.equal((await staffRequest(serviceToken('student'),'/api/cf-admin/overview')).status,401,'unrecognized staff role denied')
  const retired=await fetch('http://127.0.0.1:3391/api/telegram/consume',{method:'POST',headers:{'content-type':'application/json'},body:'{}',signal:AbortSignal.timeout(2000)})
  assert.equal(retired.status,410)
- console.log('PASS: recovered Worker boots; 8 programs; assessment available; guest denied; unconfigured Access fails closed; invalid service JWT denied; ticket login remains retired. Temporary D1 only.')
+ console.log('PASS: recovered Worker boots; 8 programs; student-only assessment; admin/director read; director writes denied; forged/expired/wrong-audience service tokens denied; ticket login retired. Temporary D1 only.')
 }finally{const stopped=new Promise(resolve=>child.once('exit',resolve));child.kill();await Promise.race([stopped,setTimeout(3000)])}
