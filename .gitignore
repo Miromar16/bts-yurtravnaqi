@@ -36,3 +36,6 @@ apps/admin/dist/
 
 # Sensitive D1 production exports / backups
 bst-backup-*.sql
+
+# Isolated recovered production backend build output
+production-backend/cloudflare/generated/

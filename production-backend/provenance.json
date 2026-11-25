@@ -1,0 +1,13 @@
+{
+  "recoveredOn": "2026-11-25",
+  "siteWorker": "bst-navigator",
+  "siteVersion": "e41bc5fe-af61-427c-99c3-9e9c6303356c",
+  "siteRepo": "https://github.com/Miromar16/bts-navigator",
+  "adminRepo": "https://github.com/Miromar16/bst-navigator-admin",
+  "source": "Authenticated Cloudflare deployed module source maps",
+  "adaptations": [
+    "Prisma import adjusted to edge.js for installed prisma-client-js generator",
+    "Prisma schema includes additive migrations already applied to D1"
+  ],
+  "secretsIncluded": false
+}

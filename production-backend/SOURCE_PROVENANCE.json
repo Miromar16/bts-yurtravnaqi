@@ -1,0 +1,25 @@
+{
+  "site": "https://soliqtexnikum.uz",
+  "recoveredAt": "2026-11-25",
+  "siteWorker": "bst-navigator",
+  "siteVersion": "e41bc5fe-af61-427c-99c3-9e9c6303356c",
+  "source": "Cloudflare deployed Worker source maps",
+  "adminSource": "deployed bst-navigator-admin Worker source map",
+  "adaptations": [
+    "Prisma generated client edge entrypoint",
+    "Type-only runtime Env and Request/Response adapters",
+    "ScheduledController type",
+    "Typed runtimeEnv cast for standalone strict typecheck",
+    "Synthetic smoke tests preserve authenticated-only assessment access"
+  ],
+  "files": {
+    "admin/worker.ts": "546ee616c868ac86865274c9adc16e872397b735a1cc5985ed509206de8c8555",
+    "cloudflare/api.ts": "d572d98edbed5ee68f9c7c70f11f15d65b3e8708bd5ca8a0a3c720e3828ae15f",
+    "cloudflare/prisma.config.ts": "8ce2c0b04b068d8c25c9dab67a7659b5c1f42f695cbec468ce8cc355e5d9c369",
+    "cloudflare/telegram-menu.ts": "4177d7a8395473909409d463fda00e82e5491344bd08348a5d2e2a0b5956e565",
+    "cloudflare/worker.ts": "a71468be50c143441ec39b42fd6454f9c297df7f77421a048a465d8792d808d6",
+    "shared/bukhara-schools.ts": "857a8ddb7d326aebd2da4bdfe1391269163e9a549a031c37402cf8c8fce826f1",
+    "shared/person-name.ts": "bce9d1bc159942a13d12e53755443b18de67f370ac270821438636d0ac272ea4",
+    "apps/api/src/common/engine.ts": "46d7305bfb352b08de095047b18db88297692e1302c2520a9287920568344d5e"
+  }
+}

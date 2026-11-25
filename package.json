@@ -47,7 +47,11 @@
     "db:backup": "node scripts/backup-local-db.mjs",
     "ops:health": "node scripts/check-readiness.mjs",
     "ops:db": "node scripts/check-local-db.mjs",
-    "test:load": "node scripts/check-classroom-load.mjs"
+    "test:load": "node scripts/check-classroom-load.mjs",
+    "prod:backend:generate": "prisma generate --config production-backend/cloudflare/prisma.config.ts",
+    "prod:backend:check": "tsc -p production-backend/cloudflare/tsconfig.json && tsc -p production-backend/admin/tsconfig.json",
+    "prod:backend:bundle": "wrangler deploy --dry-run --config production-backend/cloudflare/wrangler.local.json --outdir .cache/production-backend-bundle",
+    "prod:backend:test": "node scripts/check-production-baseline.mjs"
   },
   "devDependencies": {
     "concurrently": "^9.1.2",
