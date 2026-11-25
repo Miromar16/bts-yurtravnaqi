@@ -4,13 +4,13 @@ import {createRouter,createWebHistory} from 'vue-router'
 import App from './App.vue'
 import {useApp} from './stores/app'
 import Home from './views/Home.vue'
-const Test=()=>import('./views/Test.vue')
-const Results=()=>import('./views/Results.vue')
-const Opportunities=()=>import('./views/Opportunities.vue')
-const Institution=()=>import('./views/Institution.vue')
-const Dashboard=()=>import('./views/Dashboard.vue')
-const Compare=()=>import('./views/Compare.vue')
-const Login=()=>import('./views/Login.vue')
+import Test from './views/Test.vue'
+import Results from './views/Results.vue'
+import Opportunities from './views/Opportunities.vue'
+import Institution from './views/Institution.vue'
+import Dashboard from './views/Dashboard.vue'
+import Compare from './views/Compare.vue'
+import Login from './views/Login.vue'
 import './style.css'
 import './style-3d.css'
 import './readability.css'
@@ -31,23 +31,20 @@ const routes=[
 const pinia=createPinia()
 const router=createRouter({history:createWebHistory(),routes,scrollBehavior(to,_from,saved){
  if(saved)return saved
- if(new URLSearchParams(to.hash.slice(1)).has('bst_login'))return {top:0}
  if(to.hash)return new Promise(resolve=>setTimeout(()=>resolve({el:to.hash,top:92,behavior:'smooth'}),100))
  return {top:0}
 }})
 // Protect the assessment and result pages even when the URL is entered directly.
 router.beforeEach(async to => {
  if(to.path!=='/test' && !to.path.startsWith('/results/'))return true
- // Only a valid single-use Telegram ticket can be consumed before an auth cookie exists.
- if(new URLSearchParams(to.hash.slice(1)).get('bst_login'))return true
- if(typeof to.query.bst_login==='string' && to.query.bst_login.length>0)return true
  const store=useApp(pinia)
- // Let the page show a retry state when the server is unavailable.
- if(!await store.checkAuth())return true
+ await store.checkAuth()
  if(!store.user || store.user.role!=='student'){
   localStorage.removeItem('bst-active-session')
-  return {path:'/login',query:{redirect:to.fullPath}}
+  return {path:'/login',query:{redirect:to.path==='/test'?'/test':to.fullPath}}
  }
  return true
 })
 createApp(App).use(pinia).use(router).mount('#app')
+
+import './mobile-polish.css'

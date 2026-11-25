@@ -1,0 +1,17 @@
+import {readFileSync,existsSync} from 'node:fs'
+import assert from 'node:assert/strict'
+const read=(path)=>readFileSync(path,'utf8')
+const menu=read('cloudflare/telegram-menu.ts')
+const worker=read('cloudflare/api.ts')
+const oldBot=read('telegram-python-bot/bot.py')
+const alumni=read('apps/web/src/components/AlumniCarousel.vue')
+const mobile=read('apps/web/src/mobile-polish.css')
+const main=read('apps/web/src/main.ts')
+assert.ok(worker.includes("{text:keys[6],url:'https://t.me/SOKXIBOV'}"),'Production Telegram menu must open administrator chat directly')
+assert.ok(menu.includes('@SOKXIBOV') && oldBot.includes('https://t.me/SOKXIBOV'),'Both bot implementations must include administrator')
+assert.ok(!/sodiqov|jahongir|jaxongir/i.test(alumni),'Removed graduate must not appear on the site')
+assert.ok(!existsSync('apps/web/public/alumni/jahon_nogiron.jpg'),'Removed graduate photo must not be published')
+assert.ok(mobile.includes('flex-direction: column'),'Mobile menu must be vertical')
+assert.ok(mobile.includes('min-height: 44px'),'Mobile controls must be tap friendly')
+assert.ok(main.includes("import './mobile-polish.css'"),'Responsive overrides must be loaded last')
+console.log('BST support link, removed graduate and responsive rules: OK')

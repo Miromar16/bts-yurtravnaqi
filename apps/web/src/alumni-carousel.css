@@ -103,6 +103,15 @@
   font: 800 clamp(37px, 3.7vw, 54px)/.93 'Space Grotesk', 'Manrope', sans-serif;
   letter-spacing: -.065em;
 }
+/* Two separate academy graduation years: smaller type avoids overflow. */
+.bst-showcase-year--combined {
+  font-size: clamp(25px, 2.5vw, 34px);
+  letter-spacing: -.055em;
+}
+.bst-showcase-poster-number--combined {
+  font-size: clamp(36px, 3.6vw, 53px) !important;
+  letter-spacing: -.06em;
+}
 .bst-showcase-stat-bottom {
   position: relative; display:flex; align-items:flex-end; justify-content:space-between; gap:8px;
 }

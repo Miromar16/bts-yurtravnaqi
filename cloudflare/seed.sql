@@ -17,7 +17,7 @@ INSERT INTO "TestVersion" ("id","version","isPublished") SELECT 'seed-bst-test-v
 -- Fifteen questions / sixty options. Existing question IDs are preserved.
 
 INSERT INTO "Question" ("id","code","testVersionId","section","promptRu","promptUz","kind","position","isRequired")
-SELECT 'seed-question-bst3-01', 'bst3-01', "id", 'interests', 'Какую задачу выберешь для школьного проекта?', 'Maktab loyihasida qaysi vazifani tanlaysan?', 'single', 1, 1
+SELECT 'seed-question-bst3-01', 'bst3-01', "id", 'interests', 'Какую задачу Вы выберете для школьного проекта?', 'Maktab loyihasi uchun qaysi vazifani tanlaysiz?', 'single', 1, 1
 FROM "TestVersion" WHERE "version"=3 AND NOT EXISTS (SELECT 1 FROM "Question" WHERE "code"='bst3-01');
 
 INSERT INTO "AnswerOption" ("id","questionId","textRu","textUz","impactJson","position")
@@ -37,7 +37,7 @@ SELECT 'seed-option-bst3-01-3', "id", 'Создать афишу для прое
 FROM "Question" WHERE "code"='bst3-01' AND NOT EXISTS (SELECT 1 FROM "AnswerOption" WHERE "questionId"="Question"."id" AND "position"=3);
 
 INSERT INTO "Question" ("id","code","testVersionId","section","promptRu","promptUz","kind","position","isRequired")
-SELECT 'seed-question-bst3-02', 'bst3-02', "id", 'interests', 'Какая тема интереснее?', 'Qaysi mavzu senga qiziqroq?', 'single', 2, 1
+SELECT 'seed-question-bst3-02', 'bst3-02', "id", 'interests', 'Какая тема интереснее?', 'Qaysi mavzu Siz uchun qiziqroq?', 'single', 2, 1
 FROM "TestVersion" WHERE "version"=3 AND NOT EXISTS (SELECT 1 FROM "Question" WHERE "code"='bst3-02');
 
 INSERT INTO "AnswerOption" ("id","questionId","textRu","textUz","impactJson","position")
@@ -57,7 +57,7 @@ SELECT 'seed-option-bst3-02-3', "id", 'Как передаётся мобиль�
 FROM "Question" WHERE "code"='bst3-02' AND NOT EXISTS (SELECT 1 FROM "AnswerOption" WHERE "questionId"="Question"."id" AND "position"=3);
 
 INSERT INTO "Question" ("id","code","testVersionId","section","promptRu","promptUz","kind","position","isRequired")
-SELECT 'seed-question-bst3-03', 'bst3-03', "id", 'interests', 'Чем бы ты помог учебному центру?', 'Öquv markaziga yordam bersang, nimani tanlaysan?', 'single', 3, 1
+SELECT 'seed-question-bst3-03', 'bst3-03', "id", 'interests', 'Чем бы Вы помогли учебному центру?', 'O‘quv markaziga yordam berish imkoniyatingiz bo‘lsa, nimani tanlaysiz?', 'single', 3, 1
 FROM "TestVersion" WHERE "version"=3 AND NOT EXISTS (SELECT 1 FROM "Question" WHERE "code"='bst3-03');
 
 INSERT INTO "AnswerOption" ("id","questionId","textRu","textUz","impactJson","position")
@@ -77,7 +77,7 @@ SELECT 'seed-option-bst3-03-3', "id", 'Подготовить объявлени
 FROM "Question" WHERE "code"='bst3-03' AND NOT EXISTS (SELECT 1 FROM "AnswerOption" WHERE "questionId"="Question"."id" AND "position"=3);
 
 INSERT INTO "Question" ("id","code","testVersionId","section","promptRu","promptUz","kind","position","isRequired")
-SELECT 'seed-question-bst3-04', 'bst3-04', "id", 'skills', 'Что интереснее делать с таблицей или списком?', 'Jadval yoki röyxat bilan işlaganda nimani qilişni istaysan?', 'single', 4, 1
+SELECT 'seed-question-bst3-04', 'bst3-04', "id", 'skills', 'Что интереснее делать с таблицей или списком?', 'Jadval yoki ro‘yxat bilan ishlaganda nimani qilishni istaysiz?', 'single', 4, 1
 FROM "TestVersion" WHERE "version"=3 AND NOT EXISTS (SELECT 1 FROM "Question" WHERE "code"='bst3-04');
 
 INSERT INTO "AnswerOption" ("id","questionId","textRu","textUz","impactJson","position")
@@ -97,7 +97,7 @@ SELECT 'seed-option-bst3-04-3', "id", 'Проверить состояние о�
 FROM "Question" WHERE "code"='bst3-04' AND NOT EXISTS (SELECT 1 FROM "AnswerOption" WHERE "questionId"="Question"."id" AND "position"=3);
 
 INSERT INTO "Question" ("id","code","testVersionId","section","promptRu","promptUz","kind","position","isRequired")
-SELECT 'seed-question-bst3-05', 'bst3-05', "id", 'skills', 'Какое практическое занятие выберешь?', 'Boş vaqtingda qaysi amaliyot maşğulotini tanlarding?', 'single', 5, 1
+SELECT 'seed-question-bst3-05', 'bst3-05', "id", 'skills', 'Какое практическое занятие Вы выберете?', 'Bo‘sh vaqtingizda qaysi amaliy mashg‘ulotni tanlagan bo‘lardingiz?', 'single', 5, 1
 FROM "TestVersion" WHERE "version"=3 AND NOT EXISTS (SELECT 1 FROM "Question" WHERE "code"='bst3-05');
 
 INSERT INTO "AnswerOption" ("id","questionId","textRu","textUz","impactJson","position")
@@ -117,7 +117,7 @@ SELECT 'seed-option-bst3-05-3', "id", 'Создать изображение в 
 FROM "Question" WHERE "code"='bst3-05' AND NOT EXISTS (SELECT 1 FROM "AnswerOption" WHERE "questionId"="Question"."id" AND "position"=3);
 
 INSERT INTO "Question" ("id","code","testVersionId","section","promptRu","promptUz","kind","position","isRequired")
-SELECT 'seed-question-bst3-06', 'bst3-06', "id", 'skills', 'Как ты хотел бы применить новое знание?', 'Yangi bilimlarni qaysi iş orqali sinab körişni xohlaysan?', 'single', 6, 1
+SELECT 'seed-question-bst3-06', 'bst3-06', "id", 'skills', 'Как бы Вы хотели применить новые знания?', 'Yangi bilimlarni qaysi ish orqali sinab ko‘rishni xohlaysiz?', 'single', 6, 1
 FROM "TestVersion" WHERE "version"=3 AND NOT EXISTS (SELECT 1 FROM "Question" WHERE "code"='bst3-06');
 
 INSERT INTO "AnswerOption" ("id","questionId","textRu","textUz","impactJson","position")
@@ -137,7 +137,7 @@ SELECT 'seed-option-bst3-06-3', "id", 'Измерить качество моб�
 FROM "Question" WHERE "code"='bst3-06' AND NOT EXISTS (SELECT 1 FROM "AnswerOption" WHERE "questionId"="Question"."id" AND "position"=3);
 
 INSERT INTO "Question" ("id","code","testVersionId","section","promptRu","promptUz","kind","position","isRequired")
-SELECT 'seed-question-bst3-07', 'bst3-07', "id", 'scenarios', 'Какую работу возьмёшь на школьном мероприятии?', 'Maktab tadbiri uçun qaysi işni bajararding?', 'single', 7, 1
+SELECT 'seed-question-bst3-07', 'bst3-07', "id", 'scenarios', 'Какую работу Вы возьмёте на школьном мероприятии?', 'Maktab tadbiri uchun qaysi vazifani bajargan bo‘lardingiz?', 'single', 7, 1
 FROM "TestVersion" WHERE "version"=3 AND NOT EXISTS (SELECT 1 FROM "Question" WHERE "code"='bst3-07');
 
 INSERT INTO "AnswerOption" ("id","questionId","textRu","textUz","impactJson","position")
@@ -157,7 +157,7 @@ SELECT 'seed-option-bst3-07-3', "id", 'Создать визуальное оф�
 FROM "Question" WHERE "code"='bst3-07' AND NOT EXISTS (SELECT 1 FROM "AnswerOption" WHERE "questionId"="Question"."id" AND "position"=3);
 
 INSERT INTO "Question" ("id","code","testVersionId","section","promptRu","promptUz","kind","position","isRequired")
-SELECT 'seed-question-bst3-08', 'bst3-08', "id", 'scenarios', 'В школе проходит небольшая ярмарка. Чем поможешь?', 'Maktab kiçik bir yarmarka ötkazmoqda. Nimaga yordam berasan?', 'single', 8, 1
+SELECT 'seed-question-bst3-08', 'bst3-08', "id", 'scenarios', 'В школе проходит небольшая ярмарка. Чем Вы поможете?', 'Maktabda kichik yarmarka o‘tkazilmoqda. Qanday yordam berasiz?', 'single', 8, 1
 FROM "TestVersion" WHERE "version"=3 AND NOT EXISTS (SELECT 1 FROM "Question" WHERE "code"='bst3-08');
 
 INSERT INTO "AnswerOption" ("id","questionId","textRu","textUz","impactJson","position")
@@ -177,7 +177,7 @@ SELECT 'seed-option-bst3-08-3', "id", 'Проверить устройства �
 FROM "Question" WHERE "code"='bst3-08' AND NOT EXISTS (SELECT 1 FROM "AnswerOption" WHERE "questionId"="Question"."id" AND "position"=3);
 
 INSERT INTO "Question" ("id","code","testVersionId","section","promptRu","promptUz","kind","position","isRequired")
-SELECT 'seed-question-bst3-09', 'bst3-09', "id", 'scenarios', 'Класс хочет улучшить компьютерный кабинет. Что выберешь?', 'Sinf kompyuter xonasi yaxşiroq işlaşini xohlaydi. Nima qilarding?', 'single', 9, 1
+SELECT 'seed-question-bst3-09', 'bst3-09', "id", 'scenarios', 'Класс хочет улучшить компьютерный кабинет. Что Вы выберете?', 'Sinf kompyuter xonasini yaxshilamoqchi. Siz nima qilgan bo‘lardingiz?', 'single', 9, 1
 FROM "TestVersion" WHERE "version"=3 AND NOT EXISTS (SELECT 1 FROM "Question" WHERE "code"='bst3-09');
 
 INSERT INTO "AnswerOption" ("id","questionId","textRu","textUz","impactJson","position")
@@ -197,7 +197,7 @@ SELECT 'seed-option-bst3-09-3', "id", 'Нарисовать понятные и�
 FROM "Question" WHERE "code"='bst3-09' AND NOT EXISTS (SELECT 1 FROM "AnswerOption" WHERE "questionId"="Question"."id" AND "position"=3);
 
 INSERT INTO "Question" ("id","code","testVersionId","section","promptRu","promptUz","kind","position","isRequired")
-SELECT 'seed-question-bst3-10', 'bst3-10', "id", 'preferences', 'С какими данными тебе интереснее работать?', 'Qaysi turdagi ma’lumot bilan işlaş senga yoqadi?', 'single', 10, 1
+SELECT 'seed-question-bst3-10', 'bst3-10', "id", 'preferences', 'С какими данными Вам интереснее работать?', 'Qaysi turdagi ma’lumotlar bilan ishlash Sizga yoqadi?', 'single', 10, 1
 FROM "TestVersion" WHERE "version"=3 AND NOT EXISTS (SELECT 1 FROM "Question" WHERE "code"='bst3-10');
 
 INSERT INTO "AnswerOption" ("id","questionId","textRu","textUz","impactJson","position")
@@ -217,7 +217,7 @@ SELECT 'seed-option-bst3-10-3', "id", 'Параметры сигнала свя�
 FROM "Question" WHERE "code"='bst3-10' AND NOT EXISTS (SELECT 1 FROM "AnswerOption" WHERE "questionId"="Question"."id" AND "position"=3);
 
 INSERT INTO "Question" ("id","code","testVersionId","section","promptRu","promptUz","kind","position","isRequired")
-SELECT 'seed-question-bst3-11', 'bst3-11', "id", 'preferences', 'Какую самостоятельную работу тебе было бы интересно сделать?', 'Özing mustaqil tayyorlaydigan iş qanday bölsin?', 'single', 11, 1
+SELECT 'seed-question-bst3-11', 'bst3-11', "id", 'preferences', 'Какую самостоятельную работу Вам было бы интересно сделать?', 'Mustaqil tayyorlaydigan ishingiz qanday bo‘lishini istaysiz?', 'single', 11, 1
 FROM "TestVersion" WHERE "version"=3 AND NOT EXISTS (SELECT 1 FROM "Question" WHERE "code"='bst3-11');
 
 INSERT INTO "AnswerOption" ("id","questionId","textRu","textUz","impactJson","position")
@@ -237,7 +237,7 @@ SELECT 'seed-option-bst3-11-3', "id", 'Набор графики и цветов
 FROM "Question" WHERE "code"='bst3-11' AND NOT EXISTS (SELECT 1 FROM "AnswerOption" WHERE "questionId"="Question"."id" AND "position"=3);
 
 INSERT INTO "Question" ("id","code","testVersionId","section","promptRu","promptUz","kind","position","isRequired")
-SELECT 'seed-question-bst3-12', 'bst3-12', "id", 'preferences', 'За работой какого специалиста хотелось бы понаблюдать?', 'Qaysi mutaxassis işini yaqindan körib çiqmoqçisan?', 'single', 12, 1
+SELECT 'seed-question-bst3-12', 'bst3-12', "id", 'preferences', 'За работой какого специалиста хотелось бы понаблюдать?', 'Qaysi mutaxassisning ishini yaqindan kuzatishni xohlaysiz?', 'single', 12, 1
 FROM "TestVersion" WHERE "version"=3 AND NOT EXISTS (SELECT 1 FROM "Question" WHERE "code"='bst3-12');
 
 INSERT INTO "AnswerOption" ("id","questionId","textRu","textUz","impactJson","position")
@@ -257,7 +257,7 @@ SELECT 'seed-option-bst3-12-3', "id", 'Инженер телекоммуника
 FROM "Question" WHERE "code"='bst3-12' AND NOT EXISTS (SELECT 1 FROM "AnswerOption" WHERE "questionId"="Question"."id" AND "position"=3);
 
 INSERT INTO "Question" ("id","code","testVersionId","section","promptRu","promptUz","kind","position","isRequired")
-SELECT 'seed-question-bst3-13', 'bst3-13', "id", 'plans', 'Какой короткий курс попробуешь в следующем месяце?', 'Kelasi oy qaysi qisqa kursni sinab körarding?', 'single', 13, 1
+SELECT 'seed-question-bst3-13', 'bst3-13', "id", 'plans', 'Какой короткий курс Вы попробуете в следующем месяце?', 'Kelasi oy qaysi qisqa kursni sinab ko‘rgan bo‘lardingiz?', 'single', 13, 1
 FROM "TestVersion" WHERE "version"=3 AND NOT EXISTS (SELECT 1 FROM "Question" WHERE "code"='bst3-13');
 
 INSERT INTO "AnswerOption" ("id","questionId","textRu","textUz","impactJson","position")
@@ -277,7 +277,7 @@ SELECT 'seed-option-bst3-13-3', "id", 'Графические редакторы
 FROM "Question" WHERE "code"='bst3-13' AND NOT EXISTS (SELECT 1 FROM "AnswerOption" WHERE "questionId"="Question"."id" AND "position"=3);
 
 INSERT INTO "Question" ("id","code","testVersionId","section","promptRu","promptUz","kind","position","isRequired")
-SELECT 'seed-question-bst3-14', 'bst3-14', "id", 'plans', 'Над каким проектом хотелось бы работать в будущем?', 'Kelajakda qaysi loyiha ustida işlaş qiziqroq?', 'single', 14, 1
+SELECT 'seed-question-bst3-14', 'bst3-14', "id", 'plans', 'Над каким проектом хотелось бы работать в будущем?', 'Kelajakda qaysi loyiha ustida ishlashni istaysiz?', 'single', 14, 1
 FROM "TestVersion" WHERE "version"=3 AND NOT EXISTS (SELECT 1 FROM "Question" WHERE "code"='bst3-14');
 
 INSERT INTO "AnswerOption" ("id","questionId","textRu","textUz","impactJson","position")
@@ -297,7 +297,7 @@ SELECT 'seed-option-bst3-14-3', "id", 'Улучшить качество свя�
 FROM "Question" WHERE "code"='bst3-14' AND NOT EXISTS (SELECT 1 FROM "AnswerOption" WHERE "questionId"="Question"."id" AND "position"=3);
 
 INSERT INTO "Question" ("id","code","testVersionId","section","promptRu","promptUz","kind","position","isRequired")
-SELECT 'seed-question-bst3-15', 'bst3-15', "id", 'plans', 'Какой готовый проект ты бы показал в портфолио?', 'Portfoliongda qaysi tayyor işni körsatişni xohlaysan?', 'single', 15, 1
+SELECT 'seed-question-bst3-15', 'bst3-15', "id", 'plans', 'Какой готовый проект Вы бы показали в портфолио?', 'Portfoliongizda qaysi tayyor ishingizni ko‘rsatishni xohlaysiz?', 'single', 15, 1
 FROM "TestVersion" WHERE "version"=3 AND NOT EXISTS (SELECT 1 FROM "Question" WHERE "code"='bst3-15');
 
 INSERT INTO "AnswerOption" ("id","questionId","textRu","textUz","impactJson","position")

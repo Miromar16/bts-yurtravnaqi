@@ -104,8 +104,7 @@ UI = {
                      "Ariza yuborilishi qabul kafolati emas.",
         "news": "📢 E’lonlar tez orada joylashtiriladi.",
         "resources": "📚 O‘quv resurslari keyinchalik qo‘shiladi.",
-        "admin": "👨‍💼 Texnikum ma’muriyati bilan bog‘lanish uchun rasmiy aloqa kanallaridan foydalaning.\n"
-                 "Arizalar BST Navigator boshqaruv panelida ko‘rib chiqiladi.",
+        "admin": "👨‍💼 Administrator bilan suhbatni ochish uchun tugmani bosing.",
     },
     "ru": {
         "welcome": "👋 <b>Добро пожаловать в бот Бухарского налогового техникума!</b>\n\n"
@@ -136,8 +135,7 @@ UI = {
                      "Заявка не гарантирует зачисление.",
         "news": "📢 Объявления появятся здесь позже.",
         "resources": "📚 Учебные материалы будут опубликованы позже.",
-        "admin": "👨‍💼 Для связи с администрацией используйте официальные каналы техникума.\n"
-                 "Заявки рассматриваются в панели BST Navigator.",
+        "admin": "👨‍💼 Нажмите кнопку, чтобы открыть чат администратора.",
     },
     "en": {
         "welcome": "👋 <b>Welcome to Bukhara Tax Technical College!</b>\n\n"
@@ -168,8 +166,7 @@ UI = {
                      "Submitting an application does not guarantee admission.",
         "news": "📢 Announcements will be posted here.",
         "resources": "📚 Learning materials will be available soon.",
-        "admin": "👨‍💼 Use the college's official channels to contact staff. "
-                 "Applications are reviewed in BST Navigator's administration panel.",
+        "admin": "👨‍💼 Press the button to open the administrator chat.",
     },
 }
 
@@ -480,7 +477,9 @@ async def resources_handler(message: Message) -> None:
 @dp.message(F.text.in_([m[6] for m in MENU.values()]))
 async def admin_handler(message: Message) -> None:
     lang = get_language(message.from_user.id)
-    await message.answer(UI[lang]["admin"], reply_markup=get_main_menu(lang))
+    await message.answer(UI[lang]["admin"], reply_markup=InlineKeyboardMarkup(inline_keyboard=[[
+        InlineKeyboardButton(text={"uz":"✉️ Chatni ochish","ru":"✉️ Открыть чат","en":"✉️ Open chat"}[lang], url="tg://resolve?domain=SOKXIBOV")
+    ]]))
 
 
 @dp.message(ContactState.waiting_for_otp)

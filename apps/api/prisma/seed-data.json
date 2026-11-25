@@ -11,8 +11,8 @@
     {
       "code": "bst3-01",
       "section": "interests",
-      "uz": "Maktab loyihasida qaysi vazifani tanlaysan?",
-      "ru": "Какую задачу выберешь для школьного проекта?",
+      "uz": "Maktab loyihasi uchun qaysi vazifani tanlaysiz?",
+      "ru": "Какую задачу Вы выберете для школьного проекта?",
       "options": [
         {
           "uz": "Bank tölovlari röyxatini tekşiriş",
@@ -65,7 +65,7 @@
     {
       "code": "bst3-02",
       "section": "interests",
-      "uz": "Qaysi mavzu senga qiziqroq?",
+      "uz": "Qaysi mavzu Siz uchun qiziqroq?",
       "ru": "Какая тема интереснее?",
       "options": [
         {
@@ -120,8 +120,8 @@
     {
       "code": "bst3-03",
       "section": "interests",
-      "uz": "Öquv markaziga yordam bersang, nimani tanlaysan?",
-      "ru": "Чем бы ты помог учебному центру?",
+      "uz": "O‘quv markaziga yordam berish imkoniyatingiz bo‘lsa, nimani tanlaysiz?",
+      "ru": "Чем бы Вы помогли учебному центру?",
       "options": [
         {
           "uz": "Tölov qaydlarini tartibga soliş",
@@ -174,7 +174,7 @@
     {
       "code": "bst3-04",
       "section": "skills",
-      "uz": "Jadval yoki röyxat bilan işlaganda nimani qilişni istaysan?",
+      "uz": "Jadval yoki ro‘yxat bilan ishlaganda nimani qilishni istaysiz?",
       "ru": "Что интереснее делать с таблицей или списком?",
       "options": [
         {
@@ -229,8 +229,8 @@
     {
       "code": "bst3-05",
       "section": "skills",
-      "uz": "Boş vaqtingda qaysi amaliyot maşğulotini tanlarding?",
-      "ru": "Какое практическое занятие выберешь?",
+      "uz": "Bo‘sh vaqtingizda qaysi amaliy mashg‘ulotni tanlagan bo‘lardingiz?",
+      "ru": "Какое практическое занятие Вы выберете?",
       "options": [
         {
           "uz": "Bank hujjatlarini soliştiriş",
@@ -283,8 +283,8 @@
     {
       "code": "bst3-06",
       "section": "skills",
-      "uz": "Yangi bilimlarni qaysi iş orqali sinab körişni xohlaysan?",
-      "ru": "Как ты хотел бы применить новое знание?",
+      "uz": "Yangi bilimlarni qaysi ish orqali sinab ko‘rishni xohlaysiz?",
+      "ru": "Как бы Вы хотели применить новые знания?",
       "options": [
         {
           "uz": "Namunaviy soliq deklaratsiyasini töldiriş",
@@ -338,8 +338,8 @@
     {
       "code": "bst3-07",
       "section": "scenarios",
-      "uz": "Maktab tadbiri uçun qaysi işni bajararding?",
-      "ru": "Какую работу возьмёшь на школьном мероприятии?",
+      "uz": "Maktab tadbiri uchun qaysi vazifani bajargan bo‘lardingiz?",
+      "ru": "Какую работу Вы возьмёте на школьном мероприятии?",
       "options": [
         {
           "uz": "Kirim-çiqim jadvalini tekşiriş",
@@ -392,8 +392,8 @@
     {
       "code": "bst3-08",
       "section": "scenarios",
-      "uz": "Maktab kiçik bir yarmarka ötkazmoqda. Nimaga yordam berasan?",
-      "ru": "В школе проходит небольшая ярмарка. Чем поможешь?",
+      "uz": "Maktabda kichik yarmarka o‘tkazilmoqda. Qanday yordam berasiz?",
+      "ru": "В школе проходит небольшая ярмарка. Чем Вы поможете?",
       "options": [
         {
           "uz": "Sotuvdan olinadigan soliqlarni misolda körsatiş",
@@ -447,8 +447,8 @@
     {
       "code": "bst3-09",
       "section": "scenarios",
-      "uz": "Sinf kompyuter xonasi yaxşiroq işlaşini xohlaydi. Nima qilarding?",
-      "ru": "Класс хочет улучшить компьютерный кабинет. Что выберешь?",
+      "uz": "Sinf kompyuter xonasini yaxshilamoqchi. Siz nima qilgan bo‘lardingiz?",
+      "ru": "Класс хочет улучшить компьютерный кабинет. Что Вы выберете?",
       "options": [
         {
           "uz": "Jihoz xarajatlarini soliştiriş",
@@ -501,8 +501,8 @@
     {
       "code": "bst3-10",
       "section": "preferences",
-      "uz": "Qaysi turdagi ma’lumot bilan işlaş senga yoqadi?",
-      "ru": "С какими данными тебе интереснее работать?",
+      "uz": "Qaysi turdagi ma’lumotlar bilan ishlash Sizga yoqadi?",
+      "ru": "С какими данными Вам интереснее работать?",
       "options": [
         {
           "uz": "Soliq tölovlariga oid hujjatlar",
@@ -556,8 +556,8 @@
     {
       "code": "bst3-11",
       "section": "preferences",
-      "uz": "Özing mustaqil tayyorlaydigan iş qanday bölsin?",
-      "ru": "Какую самостоятельную работу тебе было бы интересно сделать?",
+      "uz": "Mustaqil tayyorlaydigan ishingiz qanday bo‘lishini istaysiz?",
+      "ru": "Какую самостоятельную работу Вам было бы интересно сделать?",
       "options": [
         {
           "uz": "Bank hisob-kitoblari bilan namunaviy hisobot",
@@ -610,7 +610,7 @@
     {
       "code": "bst3-12",
       "section": "preferences",
-      "uz": "Qaysi mutaxassis işini yaqindan körib çiqmoqçisan?",
+      "uz": "Qaysi mutaxassisning ishini yaqindan kuzatishni xohlaysiz?",
       "ru": "За работой какого специалиста хотелось бы понаблюдать?",
       "options": [
         {
@@ -665,8 +665,8 @@
     {
       "code": "bst3-13",
       "section": "plans",
-      "uz": "Kelasi oy qaysi qisqa kursni sinab körarding?",
-      "ru": "Какой короткий курс попробуешь в следующем месяце?",
+      "uz": "Kelasi oy qaysi qisqa kursni sinab ko‘rgan bo‘lardingiz?",
+      "ru": "Какой короткий курс Вы попробуете в следующем месяце?",
       "options": [
         {
           "uz": "Bank işi asoslari",
@@ -719,7 +719,7 @@
     {
       "code": "bst3-14",
       "section": "plans",
-      "uz": "Kelajakda qaysi loyiha ustida işlaş qiziqroq?",
+      "uz": "Kelajakda qaysi loyiha ustida ishlashni istaysiz?",
       "ru": "Над каким проектом хотелось бы работать в будущем?",
       "options": [
         {
@@ -774,8 +774,8 @@
     {
       "code": "bst3-15",
       "section": "plans",
-      "uz": "Portfoliongda qaysi tayyor işni körsatişni xohlaysan?",
-      "ru": "Какой готовый проект ты бы показал в портфолио?",
+      "uz": "Portfoliongizda qaysi tayyor ishingizni ko‘rsatishni xohlaysiz?",
+      "ru": "Какой готовый проект Вы бы показали в портфолио?",
       "options": [
         {
           "uz": "Bank operatsiyalari böyiça hisobot",

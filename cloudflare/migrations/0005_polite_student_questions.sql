@@ -1,0 +1,27 @@
+-- Update only exact original seeded wording, preserving custom edits and all user data.
+UPDATE "Question" SET "promptRu"='Какую задачу Вы выберете для школьного проекта?' WHERE "code"='bst3-01' AND "promptRu"='Какую задачу выберешь для школьного проекта?';
+UPDATE "Question" SET "promptUz"='Maktab loyihasi uchun qaysi vazifani tanlaysiz?' WHERE "code"='bst3-01' AND "promptUz"='Maktab loyihasida qaysi vazifani tanlaysan?';
+UPDATE "Question" SET "promptUz"='Qaysi mavzu Siz uchun qiziqroq?' WHERE "code"='bst3-02' AND "promptUz"='Qaysi mavzu senga qiziqroq?';
+UPDATE "Question" SET "promptRu"='Чем бы Вы помогли учебному центру?' WHERE "code"='bst3-03' AND "promptRu"='Чем бы ты помог учебному центру?';
+UPDATE "Question" SET "promptUz"='O‘quv markaziga yordam berish imkoniyatingiz bo‘lsa, nimani tanlaysiz?' WHERE "code"='bst3-03' AND "promptUz"='Öquv markaziga yordam bersang, nimani tanlaysan?';
+UPDATE "Question" SET "promptUz"='Jadval yoki ro‘yxat bilan ishlaganda nimani qilishni istaysiz?' WHERE "code"='bst3-04' AND "promptUz"='Jadval yoki röyxat bilan işlaganda nimani qilişni istaysan?';
+UPDATE "Question" SET "promptRu"='Какое практическое занятие Вы выберете?' WHERE "code"='bst3-05' AND "promptRu"='Какое практическое занятие выберешь?';
+UPDATE "Question" SET "promptUz"='Bo‘sh vaqtingizda qaysi amaliy mashg‘ulotni tanlagan bo‘lardingiz?' WHERE "code"='bst3-05' AND "promptUz"='Boş vaqtingda qaysi amaliyot maşğulotini tanlarding?';
+UPDATE "Question" SET "promptRu"='Как бы Вы хотели применить новые знания?' WHERE "code"='bst3-06' AND "promptRu"='Как ты хотел бы применить новое знание?';
+UPDATE "Question" SET "promptUz"='Yangi bilimlarni qaysi ish orqali sinab ko‘rishni xohlaysiz?' WHERE "code"='bst3-06' AND "promptUz"='Yangi bilimlarni qaysi iş orqali sinab körişni xohlaysan?';
+UPDATE "Question" SET "promptRu"='Какую работу Вы возьмёте на школьном мероприятии?' WHERE "code"='bst3-07' AND "promptRu"='Какую работу возьмёшь на школьном мероприятии?';
+UPDATE "Question" SET "promptUz"='Maktab tadbiri uchun qaysi vazifani bajargan bo‘lardingiz?' WHERE "code"='bst3-07' AND "promptUz"='Maktab tadbiri uçun qaysi işni bajararding?';
+UPDATE "Question" SET "promptRu"='В школе проходит небольшая ярмарка. Чем Вы поможете?' WHERE "code"='bst3-08' AND "promptRu"='В школе проходит небольшая ярмарка. Чем поможешь?';
+UPDATE "Question" SET "promptUz"='Maktabda kichik yarmarka o‘tkazilmoqda. Qanday yordam berasiz?' WHERE "code"='bst3-08' AND "promptUz"='Maktab kiçik bir yarmarka ötkazmoqda. Nimaga yordam berasan?';
+UPDATE "Question" SET "promptRu"='Класс хочет улучшить компьютерный кабинет. Что Вы выберете?' WHERE "code"='bst3-09' AND "promptRu"='Класс хочет улучшить компьютерный кабинет. Что выберешь?';
+UPDATE "Question" SET "promptUz"='Sinf kompyuter xonasini yaxshilamoqchi. Siz nima qilgan bo‘lardingiz?' WHERE "code"='bst3-09' AND "promptUz"='Sinf kompyuter xonasi yaxşiroq işlaşini xohlaydi. Nima qilarding?';
+UPDATE "Question" SET "promptRu"='С какими данными Вам интереснее работать?' WHERE "code"='bst3-10' AND "promptRu"='С какими данными тебе интереснее работать?';
+UPDATE "Question" SET "promptUz"='Qaysi turdagi ma’lumotlar bilan ishlash Sizga yoqadi?' WHERE "code"='bst3-10' AND "promptUz"='Qaysi turdagi ma’lumot bilan işlaş senga yoqadi?';
+UPDATE "Question" SET "promptRu"='Какую самостоятельную работу Вам было бы интересно сделать?' WHERE "code"='bst3-11' AND "promptRu"='Какую самостоятельную работу тебе было бы интересно сделать?';
+UPDATE "Question" SET "promptUz"='Mustaqil tayyorlaydigan ishingiz qanday bo‘lishini istaysiz?' WHERE "code"='bst3-11' AND "promptUz"='Özing mustaqil tayyorlaydigan iş qanday bölsin?';
+UPDATE "Question" SET "promptUz"='Qaysi mutaxassisning ishini yaqindan kuzatishni xohlaysiz?' WHERE "code"='bst3-12' AND "promptUz"='Qaysi mutaxassis işini yaqindan körib çiqmoqçisan?';
+UPDATE "Question" SET "promptRu"='Какой короткий курс Вы попробуете в следующем месяце?' WHERE "code"='bst3-13' AND "promptRu"='Какой короткий курс попробуешь в следующем месяце?';
+UPDATE "Question" SET "promptUz"='Kelasi oy qaysi qisqa kursni sinab ko‘rgan bo‘lardingiz?' WHERE "code"='bst3-13' AND "promptUz"='Kelasi oy qaysi qisqa kursni sinab körarding?';
+UPDATE "Question" SET "promptUz"='Kelajakda qaysi loyiha ustida ishlashni istaysiz?' WHERE "code"='bst3-14' AND "promptUz"='Kelajakda qaysi loyiha ustida işlaş qiziqroq?';
+UPDATE "Question" SET "promptRu"='Какой готовый проект Вы бы показали в портфолио?' WHERE "code"='bst3-15' AND "promptRu"='Какой готовый проект ты бы показал в портфолио?';
+UPDATE "Question" SET "promptUz"='Portfoliongizda qaysi tayyor ishingizni ko‘rsatishni xohlaysiz?' WHERE "code"='bst3-15' AND "promptUz"='Portfoliongda qaysi tayyor işni körsatişni xohlaysan?';

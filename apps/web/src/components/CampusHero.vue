@@ -13,12 +13,12 @@ type Slide={image:string;label:Copy;title:Copy;summary:Copy;position?:string}
 const homeSlides:Slide[]=[
   {image:'/campus/campus-entrance.webp',position:'center 52%',
    label:{ru:'BUXORO SOLIQ TEXNIKUMI / ЗНАКОМСТВО',uz:'BUXORO SOLIQ TEXNIKUMI / TANIŞUV',en:'BUXORO SOLIQ TEXNIKUMI / INTRODUCTION'},
-   title:{ru:'НАЧНИ СВОЁ БУДУЩЕЕ ВМЕСТЕ С НАМИ.',uz:'KELAJAGINGNI BIZ BILAN BOŞLA',en:'START YOUR FUTURE WITH US.'},
-   summary:{ru:'Узнай больше о техникуме, изучи направления и открой свой путь в образовании.',uz:'Texnikum bilan taniş, yönalişlarni örgan va ta’limdagi öz yölingni top.',en:'Discover the college, explore study paths and take your next step in education.'}},
+   title:{ru:'НАЧНИТЕ СВОЁ БУДУЩЕЕ ВМЕСТЕ С НАМИ.',uz:'KELAJAGINGIZNI BIZ BILAN BOŞLA.',en:'START YOUR FUTURE WITH US.'},
+   summary:{ru:'Узнайте больше о техникуме, изучите направления и откройте свой путь в образовании.',uz:'Texnikum bilan tanishing, yo‘nalishlarni o‘rganing va ta’limdagi o‘z yo‘lingizni toping.',en:'Discover the college, explore study paths and take your next step in education.'}},
   {image:'/campus/campus-community.webp',position:'center 53%',
    label:{ru:'НАШЕ СООБЩЕСТВО',uz:'BIZNING JAMOA',en:'OUR COMMUNITY'},
    title:{ru:'ВМЕСТЕ К НОВЫМ ВОЗМОЖНОСТЯМ.',uz:'YANGI IMKONIYATLAR SARI BIRGA.',en:'GROW TOGETHER. GO FURTHER.'},
-   summary:{ru:'Знакомься с людьми, участвуйте в общих проектах и развивай свои навыки.',uz:'Yangi insonlar bilan taniş, loyihalarda qatnaş va öz mahoratingni rivojlantir.',en:'Meet people, collaborate on projects and develop skills for the next stage.'}},
+   summary:{ru:'Знакомьтесь с людьми, участвуйте в общих проектах и развивайте свои навыки.',uz:'Yangi insonlar bilan taniş, loyihalarda qatnaş va öz mahoratingizni rivojlantir.',en:'Meet people, collaborate on projects and develop skills for the next stage.'}},
   {image:'/campus/campus-classroom.webp',position:'center 45%',
    label:{ru:'УЧЁБА И ПРАКТИКА',uz:'TA’LIM VA AMALIYOT',en:'LEARNING & PRACTICE'},
    title:{ru:'ЗНАНИЯ, КОТОРЫЕ ПРИМЕНЯЮТСЯ.',uz:'AMALDA KERAK BÖLADIGAN BILIM.',en:'LEARN IT. PUT IT TO WORK.'},
@@ -26,13 +26,13 @@ const homeSlides:Slide[]=[
   {image:'/campus/campus-study.webp',position:'center 48%',
    label:{ru:'СРЕДА ДЛЯ РОСТА',uz:'RIVOJLANIŞ MUHITI',en:'ROOM TO GROW'},
    title:{ru:'ОТ ПЕРВОГО ШАГА К УВЕРЕННОМУ ВЫБОРУ.',uz:'BIRINÇI QADAMDAN ONGLI TANLOVGA.',en:'FROM CURIOSITY TO DIRECTION.'},
-   summary:{ru:'Исследуй свои интересы, пробуй новые задачи и выбирай подходящие возможности.',uz:'Qiziqişlaringni örgan, yangi vazifalarni sinab kör va imkoniyatlarni tanla.',en:'Explore your interests, try new challenges and choose a path that fits you.'}}
+   summary:{ru:'Исследуйте свои интересы, пробуйте новые задачи и выбирайте подходящие возможности.',uz:'Qiziqishlaringizni o‘rganing, yangi vazifalarni sinab ko‘ring va imkoniyatlarni tanlang.',en:'Explore your interests, try new challenges and choose a path that fits you.'}}
 ]
 const opportunitySlides:Slide[]=[
   {image:'/campus/campus-entrance.webp',position:'center 48%',
    label:{ru:'ПОСЛЕ ТЕХНИКУМА / ВЫСШЕЕ ОБРАЗОВАНИЕ',uz:'TEXNIKUMDAN KEYIN / OLIY TA’LIM',en:'AFTER COLLEGE / HIGHER EDUCATION'},
    title:{ru:'ОТ ТЕХНИКУМА — К УНИВЕРСИТЕТУ.',uz:'TEXNIKUMDAN — UNIVERSITET SARI.',en:'YOUR NEXT STEP: UNIVERSITY.'},
-   summary:{ru:'Узнай, какие университеты Узбекистана стоит рассмотреть после BST, и как подготовиться к поступлению.',uz:'BSTdan keyin qaysi universitetlarda öqishni davom ettiriş mumkinligini va qabulga qanday tayyorlanişni örgan.',en:'Explore universities in Uzbekistan and plan the next step after your time at BST.'}},
+   summary:{ru:'Узнайте, какие университеты Узбекистана стоит рассмотреть после BST, и как подготовиться к поступлению.',uz:'BSTdan keyin qaysi universitetlarda o‘qishni davom ettirish mumkinligini va qabulga qanday tayyorlanishni o‘rganing.',en:'Explore universities in Uzbekistan and plan the next step after your time at BST.'}},
   {image:'/campus/campus-study-wide.webp',position:'center 48%',
    label:{ru:'ЭКОНОМИКА / БАНКИ / УЧЁТ',uz:'IQTISODIYOT / BANK / HISOB',en:'ECONOMICS / BANKING / ACCOUNTING'},
    title:{ru:'ЗНАНИЯ ОТКРЫВАЮТ НОВЫЕ ДВЕРИ.',uz:'BILIM YANGI EŞIKLARNI OÇADI.',en:'KNOWLEDGE OPENS DOORS.'},
@@ -40,11 +40,11 @@ const opportunitySlides:Slide[]=[
   {image:'/campus/campus-classroom.webp',position:'center 48%',
    label:{ru:'ТЕХНОЛОГИИ / ПРОЕКТЫ / РОСТ',uz:'TEXNOLOGIYALAR / LOYIHALAR / ÖSIŞ',en:'TECHNOLOGY / PROJECTS / GROWTH'},
    title:{ru:'НАВЫКИ ПРЕВРАЩАЮТСЯ В ВОЗМОЖНОСТИ.',uz:'KÖNIKMALAR — YANGI IMKONIYATLAR.',en:'SKILLS BECOME OPPORTUNITIES.'},
-   summary:{ru:'Изучай цифровые инструменты и выбирай направления, которые действительно интересны тебе.',uz:'Raqamli vositalarni örgan va öz qiziqişlaringga mos yönalişlarni tanla.',en:'Build digital skills and discover programs that match your interests.'}},
+   summary:{ru:'Изучайте цифровые инструменты и выбирайте направления, которые действительно интересны Вам.',uz:'Raqamli vositalarni o‘rganing va qiziqishlaringizga mos yo‘nalishlarni tanlang.',en:'Build digital skills and discover programs that match your interests.'}},
   {image:'/campus/campus-community.webp',position:'center 52%',
-   label:{ru:'ТВОЯ ОБРАЗОВАТЕЛЬНАЯ ТРАЕКТОРИЯ',uz:'SENING TA’LIM YÖLING',en:'YOUR EDUCATION PATH'},
-   title:{ru:'ВЫБИРАЙ ПУТЬ ОСОЗНАННО.',uz:'ÖZ YÖLINGNI ONGLI TANLA.',en:'CHOOSE YOUR PATH WITH CONFIDENCE.'},
-   summary:{ru:'Сравни университеты и проверь требования приёма на официальных сайтах.',uz:'Universitetlarni soliştir va qabul şartlarini rasmiy saytlarda tekşir.',en:'Compare universities and check current admissions rules on their official websites.'}}
+   label:{ru:'ВАША ОБРАЗОВАТЕЛЬНАЯ ТРАЕКТОРИЯ',uz:'SIZNING TA’LIM YÖLINGIZ',en:'YOUR EDUCATION PATH'},
+   title:{ru:'ВЫБИРАЙТЕ ПУТЬ ОСОЗНАННО.',uz:'O‘Z YO‘LINGIZNI ONGLI TANLANG.',en:'CHOOSE YOUR PATH WITH CONFIDENCE.'},
+   summary:{ru:'Сравните университеты и проверьте требования приёма на официальных сайтах.',uz:'Universitetlarni solishtiring va qabul shartlarini rasmiy saytlarda tekshiring.',en:'Compare universities and check current admissions rules on their official websites.'}}
 ]
 const slides=computed(()=>props.mode==='opportunities'?opportunitySlides:homeSlides)
 const active=ref(0),paused=ref(false)

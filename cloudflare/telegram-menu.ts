@@ -3,7 +3,7 @@
 // This file has no runtime I/O and does not change OTP or authentication.
 export const BST_BOT_MENU = {
   "uz": [
-    "🚀 Testni boshlash",
+    "🌐 Saytga o‘tish",
     "🎓 Yo‘nalishlar",
     "🏫 Texnikum haqida",
     "📝 Qabul shartlari",
@@ -13,7 +13,7 @@ export const BST_BOT_MENU = {
     "🌐 Tilni o‘zgartirish"
   ],
   "ru": [
-    "🚀 Начать тест",
+    "🌐 Перейти на сайт",
     "🎓 Направления",
     "🏫 О техникуме",
     "📝 Условия поступления",
@@ -23,7 +23,7 @@ export const BST_BOT_MENU = {
     "🌐 Изменить язык"
   ],
   "en": [
-    "🚀 Start assessment",
+    "🌐 Visit website",
     "🎓 Programs",
     "🏫 About the college",
     "📝 Admission requirements",
@@ -42,8 +42,8 @@ export const BST_BOT_UI = {
     "linked": "✅ Telefon raqamingiz tasdiqlandi. Endi testni boshlashingiz mumkin!",
     "menu": "🏠 Asosiy menyu. Kerakli bo‘limni tanlang.",
     "choose_language": "🌐 Tilni tanlang / Выберите язык / Choose language:",
-    "test_hint": "📝 Sinfingizni saytda tanlaysiz, 15 ta savolga javob berasiz va mos yo‘nalish bo‘yicha ariza yuborishingiz mumkin.\n\n🔐 Test havolasi 5 daqiqa amal qiladi va bir marta ishlatiladi.",
-    "test_button": "🚀 Testni boshlash",
+    "test_hint": "🌐 Saytning bosh sahifasi ochiladi. «Testni boshlash» tugmasini bosib, raqamingizni tasdiqlang. Kod shu Telegram botiga keladi.",
+    "test_button": "🌐 Saytga o‘tish",
     "renew_button": "🔄 Yangi test havolasi",
     "contact_first": "📱 Testni ochish uchun avval o‘zingizning telefon raqamingizni ulashing.",
     "bridge_error": "⚠️ Hozircha tizimga ulanib bo‘lmadi. Birozdan so‘ng qayta urinib ko‘ring.",
@@ -56,7 +56,7 @@ export const BST_BOT_UI = {
     "admission": "📝 <b>Qabul haqida</b>\n\nDastlab testdan o‘ting. Keyin tavsiya etilgan yo‘nalishni tanlab, saytda F.I.Sh., tug‘ilgan sana, maktab va maktabni bitirgan/bitirmagan holatini ko‘rsatasiz. Ariza yuborilishi qabul kafolati emas.",
     "news": "📢 E’lonlar tez orada joylashtiriladi.",
     "resources": "📚 O‘quv resurslari keyinchalik qo‘shiladi.",
-    "admin": "👨‍💼 Texnikum ma’muriyati bilan bog‘lanish uchun rasmiy aloqa kanallaridan foydalaning.\nArizalar BST Navigator boshqaruv panelida ko‘rib chiqiladi."
+    "admin": "👨‍💼 Administratorga yozish uchun quyidagi tugmani bosing."
   },
   "ru": {
     "welcome": "👋 <b>Добро пожаловать в бот Бухарского налогового техникума!</b>\n\nBST Navigator поможет выбрать направление обучения.\n\n📱 Сначала поделитесь <b>своим номером Telegram</b> с помощью кнопки. Номер используется для входа на сайт и связи по заявке.",
@@ -65,8 +65,8 @@ export const BST_BOT_UI = {
     "linked": "✅ Номер подтверждён. Теперь можно пройти тест!",
     "menu": "🏠 Главное меню. Выберите раздел.",
     "choose_language": "🌐 Выберите язык / Tilni tanlang / Choose language:",
-    "test_hint": "📝 На сайте выберите класс, ответьте на 15 вопросов и подайте заявку на рекомендованное направление.\n\n🔐 Ссылка действует 5 минут и используется один раз.",
-    "test_button": "🚀 Начать тест",
+    "test_hint": "🌐 Откроется главная страница сайта. Нажмите «Начать тест», введите номер и подтвердите его кодом из этого Telegram-бота.",
+    "test_button": "🌐 Перейти на сайт",
     "renew_button": "🔄 Новая ссылка для теста",
     "contact_first": "📱 Сначала подтвердите свой номер Telegram, чтобы открыть тест.",
     "bridge_error": "⚠️ Не удалось связаться с системой. Попробуйте немного позже.",
@@ -79,7 +79,7 @@ export const BST_BOT_UI = {
     "admission": "📝 <b>Поступление</b>\n\nПосле теста выберите рекомендованную программу. В заявке на сайте укажите ФИО, дату рождения, школу и статус обучения. Заявка не гарантирует зачисление.",
     "news": "📢 Объявления появятся здесь позже.",
     "resources": "📚 Учебные материалы будут опубликованы позже.",
-    "admin": "👨‍💼 Для связи с администрацией используйте официальные каналы техникума.\nЗаявки рассматриваются в панели BST Navigator."
+    "admin": "👨‍💼 Нажмите кнопку ниже, чтобы открыть личный чат администратора."
   },
   "en": {
     "welcome": "👋 <b>Welcome to Bukhara Tax Technical College!</b>\n\nBST Navigator helps you explore educational programs.\n\n📱 First share <b>your own Telegram contact</b> using the button. Your number is used for website login and application contact.",
@@ -88,8 +88,8 @@ export const BST_BOT_UI = {
     "linked": "✅ Phone verified! You can now take the assessment.",
     "menu": "🏠 Main menu. Choose an option.",
     "choose_language": "🌐 Choose a language / Tilni tanlang / Выберите язык:",
-    "test_hint": "📝 Choose your grade on the website, answer 15 questions and apply for a recommended program.\n\n🔐 The link expires in 5 minutes and works once.",
-    "test_button": "🚀 Start assessment",
+    "test_hint": "🌐 The website homepage will open. Press Start assessment, enter your phone number and verify it using the code sent by this Telegram bot.",
+    "test_button": "🌐 Visit website",
     "renew_button": "🔄 New assessment link",
     "contact_first": "📱 Verify your own Telegram contact before starting the assessment.",
     "bridge_error": "⚠️ Could not connect to the service. Please try again shortly.",
@@ -102,7 +102,7 @@ export const BST_BOT_UI = {
     "admission": "📝 <b>Admissions</b>\n\nTake the assessment first. Then choose a recommended program and provide your full name, birth date, school and school status on the website. Submitting an application does not guarantee admission.",
     "news": "📢 Announcements will be posted here.",
     "resources": "📚 Learning materials will be available soon.",
-    "admin": "👨‍💼 Use the college's official channels to contact staff. Applications are reviewed in BST Navigator's administration panel."
+    "admin": "👨‍💼 Press the button below to open a private chat with the administrator."
   }
 } as const;
 
