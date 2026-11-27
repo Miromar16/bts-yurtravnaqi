@@ -114,7 +114,7 @@ function hideBrokenLogo(event:Event){const img=event.target as HTMLImageElement;
          <a :href="uni.website" target="_blank" rel="noopener noreferrer" class="bst-op-university-action">{{t('Узнать о поступлении','Qabul haqida bilish','Admissions information')}} <ArrowUpRight :size="17"/></a>
        </article>
      </div>
-     <div v-else class="bst-op-empty"><h3>{{t('Ничего не найдено','Hech narsa topilmadi','Nothing found')}}</h3><p>{{t('Попробуйте убрать фильтры или изменить поисковый запрос.','Filtrlarni olib tashlab yoki qidiruv so‘zini o‘zgartirib ko‘r.','Try clearing filters or changing your search.')}}</p></div>
+     <div v-else class="bst-op-empty"><h3>{{t('Ничего не найдено','Hech narsa topilmadi','Nothing found')}}</h3><p>{{t('Попробуйте убрать фильтры или изменить поисковый запрос.','Filtrlarni olib tashlab yoki qidiruv so‘zini o‘zgartirib ko‘ring.','Try clearing filters or changing your search.')}}</p></div>
      <p class="bst-op-catalog-note"><CheckCircle2 :size="17"/> {{t('Это подборка популярных вузов, а не полный реестр. Условия поступления, гранты и контракт лучше проверять на официальных сайтах.','Bu mashhur OTMlar tanlovi, to‘liq reyestr emas. Qabul, grant va kontrakt şartlarini rasmiy manbada tekşir.','Curated popular institutions, not the complete national register. Check admissions, fees, scholarships and any eligibility rules with the university.')}} <a href="https://studyin-uzbekistan.uz/universities" target="_blank" rel="noopener noreferrer">{{t('Расширенный список вузов','Kengroq OTM ro‘yxati','Browse more universities')}} <ArrowUpRight :size="14"/></a></p>
    </div>
   </section>

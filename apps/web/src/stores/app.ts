@@ -13,7 +13,7 @@ export const useApp=defineStore('app',()=>{
  watch(lang,next=>{
   localStorage.setItem('bst-lang',next)
   document.documentElement.lang=next==='uz'?'uz-Latn':next
-  document.title=next==='uz'?'BST Navigator — Kelajagingni bugun başla':next==='ru'?'BST Navigator — Ваше будущее начинается здесь':'BST Navigator — Find your future'
+  document.title=next==='uz'?'BST YURT RAVNAQI — Kelajagingni bugun başla':next==='ru'?'BST YURT RAVNAQI — Ваше будущее начинается здесь':'BST YURT RAVNAQI — Find your future'
  },{immediate:true})
  // False means identity could not be checked, not that the session was rejected.
  async function checkAuth(){authError.value='';try{user.value=(await api('/auth/me')).user;return true}catch(error){if(error instanceof ApiError&&error.status===401){user.value=null;return true}authError.value=connectionMessage();return false}}

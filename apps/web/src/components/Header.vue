@@ -18,7 +18,7 @@ watch(()=>route.fullPath,()=>{open.value=false})
 </script>
 <template>
 <header class="site-header"><div class="container header-inner">
-  <RouterLink to="/" class="brand" @click="open=false"><span class="brand-mark"><img src="/bst-logo.jpg" alt="Buxoro Soliq Texnikumi"/></span><span><strong>BST <em>Navigator</em></strong><small>BUXORO SOLIQ TEXNIKUMI</small></span></RouterLink>
+  <RouterLink to="/" class="brand" @click="open=false"><span class="brand-mark"><img src="/bst-logo.jpg" alt="Buxoro Soliq Texnikumi"/></span><span><strong>BST <em>YURT RAVNAQI</em></strong><small>BUXORO SOLIQ TEXNIKUMI</small></span></RouterLink>
   <nav class="nav-desktop" :aria-label="t('Основная навигация','Asosiy navigatsiya','Main navigation')"><RouterLink v-for="item in sections" :key="item.ru" :to="item.to" :class="{'bst-nav-active':current(item)}">{{t(item.ru,item.uz,item.en)}}</RouterLink></nav>
   <div class="header-actions">
     <div class="lang-switch" role="group" aria-label="Interface language"><button type="button" :class="{active:store.lang==='uz'}" :aria-pressed="store.lang==='uz'" @click="store.setLang('uz')">UZ</button><button type="button" :class="{active:store.lang==='en'}" :aria-pressed="store.lang==='en'" @click="store.setLang('en')">EN</button><button type="button" :class="{active:store.lang==='ru'}" :aria-pressed="store.lang==='ru'" @click="store.setLang('ru')">RU</button></div>

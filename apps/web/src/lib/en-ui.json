@@ -59,7 +59,6 @@
   "Давайте найдём Ваш": "Let's find",
   "путь.": "your path.",
   "Для начала расскажите немного о себе. Тест можно пройти без регистрации.": "Tell us a little about yourself. You can take the assessment without an account.",
-  "После какого класса выбираешь образование?": "After which grade are you planning to continue your education?",
   "класс": "grade",
   "Профессиональное образование и практические навыки": "Vocational education and practical skills",
   "Университеты и профессиональные программы": "Universities and vocational programs",
@@ -101,7 +100,6 @@
   "Сохранить профиль": "Save profile",
   "Сохранённые программы": "Saved programs",
   "Открыть каталог": "Browse programs",
-  "Сохрани интересные направления из результатов теста.": "Save programs you like from your recommendations.",
   "Удалить из сохранённого": "Remove from saved",
   "Мои консультации": "My consultations",
   "Заявок пока нет.": "No requests yet.",
@@ -114,7 +112,6 @@
   "Ваши результаты, программы и дальнейшие шаги в одном месте.": "Your results, programs and next steps in one place.",
   "Выйти": "Sign out",
   "Загружаем кабинет...": "Loading dashboard...",
-  "Войди, чтобы сохранять результаты": "Sign in to save results",
   "Сам тест доступен и без регистрации.": "You can take the assessment without an account.",
   "Войти или создать аккаунт": "Sign in or create an account",
   "ОБРАЗОВАТЕЛЬНЫЙ КАТАЛОГ": "PROGRAM DIRECTORY",
@@ -218,7 +215,6 @@
   "Вопрос обновлён": "Question updated",
   "Программа обновлена": "Program updated",
   "Учреждение обновлено": "Institution updated",
-  "Осознанный выбор образовательного пути. Сделано для будущего, которое выбираешь Вы.": "Make an informed choice about your education and your future.",
   "Платформа": "Platform",
   "Пройти тест": "Take the assessment",
   "Каталог программ": "Program directory",
@@ -263,5 +259,9 @@
   "Вы можете изучать свои интересы уже сейчас. Поступление в техникум или вуз — следующий этап после школы.": "Explore your interests now; admissions come after the relevant school grade.",
   "Посмотрите варианты обучения после 9-го класса.": "Explore options after grade 9.",
   "Посмотрите варианты для продолжения обучения после 11-го класса.": "Explore options after grade 11.",
-  "Тест доступен без номера. Для отправки заявки понадобится подтверждённый телефон.": "You can take the test without a phone. A verified phone is required to apply."
+  "Тест доступен без номера. Для отправки заявки понадобится подтверждённый телефон.": "You can take the test without a phone. A verified phone is required to apply.",
+  "Войдите, чтобы сохранять результаты": "Sign in to save results",
+  "Сохраните интересные направления из результатов теста.": "Save programs you like from your recommendations.",
+  "После какого класса Вы выбираете образование?": "After which grade are you planning to continue your education?",
+  "Осознанный выбор образовательного пути. Сделано для будущего, которое Вы выбираете.": "Make an informed choice about your education and your future."
 }

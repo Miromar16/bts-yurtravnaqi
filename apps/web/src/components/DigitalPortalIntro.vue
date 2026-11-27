@@ -101,13 +101,13 @@ onBeforeUnmount(()=>{
 
 <template>
   <Teleport to="body">
-    <div v-if="shown" class="bst-portal-intro" :class="`bst-portal-intro--${phase}`" role="dialog" aria-modal="true" :aria-label="tr('Вступительная анимация BST Navigator','BST Navigator kirish animatsiyasi','BST Navigator opening animation')">
+    <div v-if="shown" class="bst-portal-intro" :class="`bst-portal-intro--${phase}`" role="dialog" aria-modal="true" :aria-label="tr('Вступительная анимация BST YURT RAVNAQI','BST YURT RAVNAQI kirish animatsiyasi','BST YURT RAVNAQI opening animation')">
       <div class="bst-portal-grain" aria-hidden="true"></div>
       <div class="bst-portal-starfield" aria-hidden="true">
         <span v-for="i in 16" :key="i" class="bst-portal-star" :style="{left:`${(i*43)%93+3}%`,top:`${(i*37)%88+5}%`,animationDelay:`-${i*.21}s`}"></span>
       </div>
       <div class="bst-portal-topbar">
-        <div class="bst-portal-identity"><img src="/bst-logo.jpg" alt=""/><span><strong>BST <b>Navigator</b></strong><small>BUXORO SOLIQ TEXNIKUMI</small></span></div>
+        <div class="bst-portal-identity"><img src="/bst-logo.jpg" alt=""/><span><strong>BST <b>YURT RAVNAQI</b></strong><small>BUXORO SOLIQ TEXNIKUMI</small></span></div>
         <button ref="skipButton" type="button" class="bst-portal-skip" @click="skip">{{tr('Пропустить','Ötkazib yuborish','Skip intro')}} <ArrowUpRight :size="16"/></button>
       </div>
       <div class="bst-portal-stage" aria-hidden="true">

@@ -35,13 +35,13 @@ async function submit(){
     await router.replace(wanted.startsWith('/')&&!wanted.startsWith('//')?wanted:'/dashboard')
    }
   }
- }catch(e:any){error.value=String(e?.message||'').includes('Telegram botida /start')?t('Сначала откройте BST Navigator в Telegram, нажмите /start и отправьте свой контакт.','Avval BST Navigator botiga kiring, /start ni bosing va o‘z kontaktingizni yuboring.','First open BST Navigator in Telegram, press /start, and share your own contact.'):e.message}finally{working.value=false}
+ }catch(e:any){error.value=String(e?.message||'').includes('Telegram botida /start')?t('Сначала откройте BST YURT RAVNAQI в Telegram, нажмите /start и отправьте свой контакт.','Avval BST YURT RAVNAQI botiga kiring, /start ni bosing va o‘z kontaktingizni yuboring.','First open BST YURT RAVNAQI in Telegram, press /start, and share your own contact.'):e.message}finally{working.value=false}
 }
 function restart(){requestId.value='';code.value='';error.value=''}
 </script>
 <template>
 <section class="auth-page"><div class="container auth-grid">
- <div class="auth-story"><RouteScene3D/><div class="eyebrow light">BST NAVIGATOR</div>
+ <div class="auth-story"><RouteScene3D/><div class="eyebrow light">BST YURT RAVNAQI</div>
   <h1>{{t('Ваши результаты','Natijalaring','Your results')}} <span>{{t('всегда под рукой.','Siz bilan qoladi.','stay with you.')}}</span></h1>
   <p>{{t('Сохраняйте направления, возвращайтесь к результатам и планируйте обучение.','Yo‘nalishlarni saqlang, natijalaringizni ko‘ring va ta’lim yo‘lingizni rejalashtiring.','Save programs, revisit your results and plan your education.')}}</p>
   <div class="auth-story-brand"><img src="/bst-logo.jpg" alt="BST"/> Buxoro Soliq Texnikumi</div>
@@ -50,7 +50,7 @@ function restart(){requestId.value='';code.value='';error.value=''}
   <RouterLink to="/" class="back-link"><ArrowLeft :size="16"/>{{t('На главную','Boş sahifaga qaytiş','Back to home')}}</RouterLink>
   <span class="eyebrow"><span class="gold-dot"></span>{{t('ВХОД ПО ТЕЛЕФОНУ','TELEFON ORQALI KIRIŞ','PHONE SIGN-IN')}}</span>
   <h2>{{codeSent?t('Подтверди номер','Raqamni tasdiqla','Verify your number'):t('Регистрация и вход','Ro‘yxatdan o‘tish va kirish','Register or sign in')}}</h2>
-  <p class="muted">{{codeSent?t('Код отправлен сообщением в Telegram-бот BST Navigator. Проверьте уведомления.','Kod BST Navigator Telegram botiga yuborildi. Bildirishnomalarni tekshiring.','A verification code was sent to your BST Navigator Telegram bot chat.'):t('Введите номер, который Вы подтвердили через Telegram-бот BST Navigator. Если Вы ещё не регистрировались, сначала отправьте свой контакт боту.','BST Navigator Telegram botiga yuborgan telefon raqamingizni kiriting. Yangi bo‘lsangiz, avval botga kontaktingizni yuboring.','Enter the phone number verified with the BST Navigator Telegram bot. New users must share their contact with the bot first.')}}</p>
+  <p class="muted">{{codeSent?t('Код отправлен сообщением в Telegram-бот BST YURT RAVNAQI. Проверьте уведомления.','Kod BST YURT RAVNAQI Telegram botiga yuborildi. Bildirishnomalarni tekshiring.','A verification code was sent to your BST YURT RAVNAQI Telegram bot chat.'):t('Введите номер, который Вы подтвердили через Telegram-бот BST YURT RAVNAQI. Если Вы ещё не регистрировались, сначала отправьте свой контакт боту.','BST YURT RAVNAQI Telegram botiga yuborgan telefon raqamingizni kiriting. Yangi bo‘lsangiz, avval botga kontaktingizni yuboring.','Enter the phone number verified with the BST YURT RAVNAQI Telegram bot. New users must share their contact with the bot first.')}}</p>
   <form @submit.prevent="submit" class="form-stack">
    <label>{{t('Номер телефона','Telefon raqami','Phone number')}}
     <span class="auth-phone-field"><span class="auth-phone-prefix"><Phone :size="17"/> +998</span>
@@ -61,7 +61,7 @@ function restart(){requestId.value='';code.value='';error.value=''}
    <label v-if="codeSent">{{t('Шестизначный код','6 xonali kod','6-digit verification code')}}
     <span class="field-icon"><KeyRound :size="19"/><input v-model="code" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" placeholder="000000" required class="auth-otp-input"/></span>
    </label>
-   <p v-if="codeSent" class="auth-demo-hint"><ShieldCheck :size="18"/>{{t('Код придёт от бота BST Navigator в Telegram. Если Вы ещё не пользовались ботом, откройте его, нажмите /start и отправьте свой контакт.','Kod BST Navigator Telegram botidan keladi. Avval botda /start tugmasini bosing va o‘z kontaktingizni yuboring.','The BST Navigator bot will message your code in Telegram. First start the bot and share your own contact.')}}</p>
+   <p v-if="codeSent" class="auth-demo-hint"><ShieldCheck :size="18"/>{{t('Код придёт от бота BST YURT RAVNAQI в Telegram. Если Вы ещё не пользовались ботом, откройте его, нажмите /start и отправьте свой контакт.','Kod BST YURT RAVNAQI Telegram botidan keladi. Avval botda /start tugmasini bosing va o‘z kontaktingizni yuboring.','The BST YURT RAVNAQI bot will message your code in Telegram. First start the bot and share your own contact.')}}</p>
    <p v-if="error" class="error-text" role="alert">{{error}}</p>
    <button class="btn btn-primary btn-xl full" :disabled="working||normalizedDigits.length!==9">{{working?t('Проверяем…','Tekşirilmoqda…','Checking…'):codeSent?t('Подтвердить и войти','Tasdiqlaş va kiriş','Verify and sign in'):t('Получить код','Kod oliş','Get code')}} <ArrowRight :size="18"/></button>
   </form>

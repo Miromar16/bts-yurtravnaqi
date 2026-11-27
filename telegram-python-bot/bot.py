@@ -1,4 +1,4 @@
-"""Buxoro Soliq Texnikumi — the existing aiogram bot adapted for BST Navigator.
+"""Buxoro Soliq Texnikumi — the existing aiogram bot adapted for BST YURT RAVNAQI.
 
 User journey: /start → own Telegram contact → 6-digit OTP in Telegram → test link →
 choose grade → 15-question assessment → results → application on the WEBSITE.
@@ -77,7 +77,7 @@ MENU = {
 UI = {
     "uz": {
         "welcome": "👋 <b>Buxoro Soliq Texnikumiga xush kelibsiz!</b>\n\n"
-                   "BST Navigator orqali qiziqishlaringizga mos yo‘nalishni toping.\n\n"
+                   "BST YURT RAVNAQI orqali qiziqishlaringizga mos yo‘nalishni toping.\n\n"
                    "📱 Avval <b>o‘zingizning Telegram raqamingizni</b> quyidagi tugma orqali ulashing. "
                    "Telefon raqamingiz saytga kirish va arizangiz bilan bog‘lanish uchun saqlanadi.",
         "phone_button": "📱 Telefon raqamimni ulashish",
@@ -98,7 +98,7 @@ UI = {
         "dual": " · Dual ta’lim",
         "about": "🏫 <b>Buxoro Soliq Texnikumi</b> — Buxoro shahridagi professional ta’lim muassasasi.\n\n"
                  "📍 Buxoro shahri, Piri Dastgir ko‘chasi, 20-uy.\n\n"
-                 "Yo‘nalishlar, test va ariza uchun BST Navigator saytiga o‘ting.",
+                 "Yo‘nalishlar, test va ariza uchun BST YURT RAVNAQI saytiga o‘ting.",
         "admission": "📝 <b>Qabul haqida</b>\n\nDastlab testdan o‘ting. Keyin tavsiya etilgan yo‘nalishni tanlab, "
                      "saytda F.I.Sh., tug‘ilgan sana, maktab va maktabni bitirgan/bitirmagan holatini ko‘rsatasiz. "
                      "Ariza yuborilishi qabul kafolati emas.",
@@ -108,7 +108,7 @@ UI = {
     },
     "ru": {
         "welcome": "👋 <b>Добро пожаловать в бот Бухарского налогового техникума!</b>\n\n"
-                   "BST Navigator поможет выбрать направление обучения.\n\n"
+                   "BST YURT RAVNAQI поможет выбрать направление обучения.\n\n"
                    "📱 Сначала поделитесь <b>своим номером Telegram</b> с помощью кнопки. "
                    "Номер используется для входа на сайт и связи по заявке.",
         "phone_button": "📱 Поделиться номером",
@@ -129,7 +129,7 @@ UI = {
         "dual": " · Дуальное",
         "about": "🏫 <b>Бухарский налоговый техникум</b> — учреждение профессионального образования в Бухаре.\n\n"
                  "📍 Бухара, улица Пири Дастгир, 20.\n\n"
-                 "Каталог и тест доступны на сайте BST Navigator.",
+                 "Каталог и тест доступны на сайте BST YURT RAVNAQI.",
         "admission": "📝 <b>Поступление</b>\n\nПосле теста выберите рекомендованную программу. В заявке на сайте "
                      "укажите ФИО, дату рождения, школу и статус обучения. "
                      "Заявка не гарантирует зачисление.",
@@ -139,7 +139,7 @@ UI = {
     },
     "en": {
         "welcome": "👋 <b>Welcome to Bukhara Tax Technical College!</b>\n\n"
-                   "BST Navigator helps you explore educational programs.\n\n"
+                   "BST YURT RAVNAQI helps you explore educational programs.\n\n"
                    "📱 First share <b>your own Telegram contact</b> using the button. "
                    "Your number is used for website login and application contact.",
         "phone_button": "📱 Share my phone number",
@@ -160,7 +160,7 @@ UI = {
         "dual": " · Dual study",
         "about": "🏫 <b>Bukhara Tax Technical College</b> is a vocational college in Bukhara, Uzbekistan.\n\n"
                  "📍 20 Piri Dastgir Street, Bukhara.\n\n"
-                 "Explore programs and take the BST Navigator assessment on the website.",
+                 "Explore programs and take the BST YURT RAVNAQI assessment on the website.",
         "admission": "📝 <b>Admissions</b>\n\nTake the assessment first. Then choose a recommended program and "
                      "provide your full name, birth date, school and school status on the website. "
                      "Submitting an application does not guarantee admission.",
@@ -506,7 +506,7 @@ async def main() -> None:
     validate_configuration()
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     telegram_bot = Bot(token=BOT_TOKEN, default=DefaultBotProperties(parse_mode=ParseMode.HTML))
-    logging.info("BST Navigator aiogram bot starting (only one polling instance per token)")
+    logging.info("BST YURT RAVNAQI aiogram bot starting (only one polling instance per token)")
     if LOCAL_TEST:
         logging.warning("LOCAL TEST MODE: handoff link opens only on this PC or the same private Wi-Fi. Disable BST_LOCAL_TEST_MODE for production.")
     try:

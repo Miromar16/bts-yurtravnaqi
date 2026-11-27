@@ -1,4 +1,4 @@
-/* BST Navigator: consolidated phone/tablet layout fixes.
+/* BST YURT RAVNAQI: consolidated phone/tablet layout fixes.
    Loaded last to resolve competing header/media rules across page stylesheets. */
 @media (max-width: 980px) {
   .site-header { position: sticky; top: 0; z-index: 500; }

@@ -1,16 +1,24 @@
-BST Navigator — Prisma 7.10.1 hybrid branch fix v2
-Распаковать в корень bst-navigator с заменой upgrade-prisma7.mjs.
-node .\upgrade-prisma7.mjs
-node .\upgrade-prisma7.mjs --apply
-npm install
-npm ls prisma @prisma/client @prisma/adapter-d1 @prisma/adapter-better-sqlite3
-npm run cf:build
-npm run build -w @bst/api
-npx wrangler deploy --dry-run --config cloudflare/wrangler.jsonc
+BST YURT RAVNAQI — обновление публичного названия
 
-Не запускает миграции, seed, reset или deploy. Сохраняет существующий локальный
-SQLite factory, seed, verify, generator index.js, конфигурации, Worker API и модели.
-При несовпадении ожидаемой структуры останавливается до записи файлов. Проверен
-на тестовом наборе, воспроизводящем присланные фрагменты, не на текущем checkout.
-Если остановится, пришлите ошибку и первые строки файла, на который она указывает.
-Перед git push проверьте git diff и убедитесь, что секреты/дампы не добавлены.
+Распакуйте в текущую папку bst-navigator (не старую копию).
+PowerShell:
+  node .\rename-bst-brand.mjs
+  node .\rename-bst-brand.mjs --apply
+  npm run cf:build
+
+Скрипт меняет текст в текущих исходниках сайта, Cloudflare-бота,
+локального Python-бота, и в соседней папке bst-navigator-admin,
+если она присутствует. Не заменяет старые версии файлов целиком.
+Проверьте git diff и git status в обоих проектах. Коммитьте только
+нужные изменения; не добавляйте .env, токены и резервные копии БД.
+Для основного Worker: npm run cf:deploy либо push при автодеплое.
+Для админки (отдельный Worker): npm run cf:deploy из её папки
+либо push в её репозиторий при автодеплое.
+
+Название профиля Telegram меняется отдельно через @BotFather:
+/setname -> выбрать существующего бота -> BST YURT RAVNAQI.
+Если старое название есть в описаниях: /setdescription и /setabouttext.
+Не создавайте нового бота, не меняйте токен, webhook или username.
+Старые отправленные сообщения в Telegram не переименуются.
+Идентификаторы bst-navigator и домен soliqtexnikum.uz сохраняются.
+Официальное название учебного заведения и его логотип сохраняются.

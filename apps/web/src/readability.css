@@ -1,4 +1,4 @@
-/* Readability pass across all major BST Navigator screens.
+/* Readability pass across all major BST YURT RAVNAQI screens.
    Foreground/background pairs chosen for >=4.5:1 normal text (except decorative art). */
 :root { --readable-text:#19213d; --readable-secondary:#4a536b; --readable-dark:#f8f9ff; }
 html,body{color:var(--readable-text)}

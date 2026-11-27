@@ -1,7 +1,7 @@
 import re
 def compact(source):
     return re.sub(r",([)\]}])", r"\1", re.sub(r"\s+", "", source).replace(chr(34), chr(39)))
-"""Verify this Python bot matches the existing BST Navigator frontend/API contract."""
+"""Verify this Python bot matches the existing BST YURT RAVNAQI frontend/API contract."""
 from pathlib import Path
 import unittest
 

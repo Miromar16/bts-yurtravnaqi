@@ -14,7 +14,7 @@ See [BST-8-DIRECTIONS-UPDATE.md](BST-8-DIRECTIONS-UPDATE.md). To install this up
 
 Схему Prisma менять не надо: поле `grade` уже числовое. Для обновления существующего проекта выполните `npm run dev`; `db:setup` и удаление `dev.db` **не нужны**. Для быстрой проверки логики без npm-зависимостей: `npm run test:grade-recommendations` (Node.js 22). Новые картинки расположены в `apps/web/public/directions/`.
 
-# BST Navigator — 3D Edition (Vue + Prisma MVP)
+# BST YURT RAVNAQI — 3D Edition (Vue + Prisma MVP)
 
 ## UI redesign: campus-first homepage (November 2026)
 

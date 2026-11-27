@@ -8,7 +8,7 @@ const file=resolve(root,'telegram-python-bot/.env')
 if(!existsSync(file)){
   mkdirSync(dirname(file),{recursive:true})
   writeFileSync(file, [
-    '# Local-only BST Navigator Telegram bot. Do not commit or share this file.',
+    '# Local-only BST YURT RAVNAQI Telegram bot. Do not commit or share this file.',
     '# Paste the newly issued token from BotFather between the quotes.',
     'BOT_TOKEN=""',
     '# Allow private HTTP address for testing only. Set false when deployed.',
