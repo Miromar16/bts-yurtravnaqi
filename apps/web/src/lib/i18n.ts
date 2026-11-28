@@ -86,10 +86,10 @@ export function durationLabel(value:string|undefined|null,lang:AppLanguage):stri
 }
 export function sectionLabel(section:string,lang:AppLanguage):string {
  const sections:Record<string,{uz:string,en:string,ru:string}>={
-  interests:{uz:'Qiziqişlaring',en:'Your interests',ru:'Ваши интересы'},
+  interests:{uz:'Qiziqişlaringiz',en:'Your interests',ru:'Ваши интересы'},
   skills:{uz:'Muammolarni yeçiş',en:'Problem-solving',ru:'Решение задач'},
   scenarios:{uz:'Hayotiy vaziyatlar',en:'Real-life situations',ru:'Жизненные ситуации'},
-  preferences:{uz:'Afzalliklaring',en:'Your preferences',ru:'Ваши предпочтения'},
+  preferences:{uz:'Afzalliklaringiz',en:'Your preferences',ru:'Ваши предпочтения'},
   plans:{uz:'Kelajak rejalaringiz',en:'Your plans',ru:'Планы на будущее'}
  }
  return sections[section]?.[lang]||section
