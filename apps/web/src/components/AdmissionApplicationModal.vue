@@ -84,7 +84,7 @@ async function submit(){
         <RouterLink class="btn btn-primary full" to="/login">{{t('Войти по телефону','Telefon orqali kirish','Phone sign-in')}}</RouterLink>
       </template>
       <template v-else>
-        <span class="eyebrow bst-admission-eyebrow"><GraduationCap :size="16"/> {{t('ЗАЯВКА ПОСЛЕ ТЕСТА','TESTDAN KEYINGI ARIZA','POST-TEST APPLICATION')}}</span>
+        
         <h2>{{t('Подать заявку','Ariza yuborish','Submit application')}}</h2>
         <p class="bst-admission-direction">{{direction}}</p>
         <p v-if="early" class="bst-admission-early">{{t('Для 5–8 и 10 классов это предварительный интерес к направлению, не заявление на поступление прямо сейчас.','5–8 va 10-sinflar uchun bu kelajakdagi yo‘nalishga qiziqish bildirishi, hozirgi qabul uchun ariza emas.','For grades 5–8 and 10, this expresses interest in future study, not an application for immediate enrollment.')}}</p>

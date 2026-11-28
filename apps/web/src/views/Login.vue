@@ -41,14 +41,14 @@ function restart(){requestId.value='';code.value='';error.value=''}
 </script>
 <template>
 <section class="auth-page"><div class="container auth-grid">
- <div class="auth-story"><RouteScene3D/><div class="eyebrow light">BST YURT RAVNAQI</div>
+ <div class="auth-story"><RouteScene3D/>
   <h1>{{t('Ваши результаты','Natijalaring','Your results')}} <span>{{t('всегда под рукой.','Siz bilan qoladi.','stay with you.')}}</span></h1>
   <p>{{t('Сохраняйте направления, возвращайтесь к результатам и планируйте обучение.','Yo‘nalishlarni saqlang, natijalaringizni ko‘ring va ta’lim yo‘lingizni rejalashtiring.','Save programs, revisit your results and plan your education.')}}</p>
   <div class="auth-story-brand"><img src="/bst-logo.jpg" alt="BST"/> Buxoro Soliq Texnikumi</div>
  </div>
  <div class="auth-form-panel">
   <RouterLink to="/" class="back-link"><ArrowLeft :size="16"/>{{t('На главную','Boş sahifaga qaytiş','Back to home')}}</RouterLink>
-  <span class="eyebrow"><span class="gold-dot"></span>{{t('ВХОД ПО ТЕЛЕФОНУ','TELEFON ORQALI KIRIŞ','PHONE SIGN-IN')}}</span>
+  
   <h2>{{codeSent?t('Подтверди номер','Raqamni tasdiqla','Verify your number'):t('Регистрация и вход','Ro‘yxatdan o‘tish va kirish','Register or sign in')}}</h2>
   <p class="muted">{{codeSent?t('Код отправлен сообщением в Telegram-бот BST YURT RAVNAQI. Проверьте уведомления.','Kod BST YURT RAVNAQI Telegram botiga yuborildi. Bildirishnomalarni tekshiring.','A verification code was sent to your BST YURT RAVNAQI Telegram bot chat.'):t('Введите номер, который Вы подтвердили через Telegram-бот BST YURT RAVNAQI. Если Вы ещё не регистрировались, сначала отправьте свой контакт боту.','BST YURT RAVNAQI Telegram botiga yuborgan telefon raqamingizni kiriting. Yangi bo‘lsangiz, avval botga kontaktingizni yuboring.','Enter the phone number verified with the BST YURT RAVNAQI Telegram bot. New users must share their contact with the bot first.')}}</p>
   <form @submit.prevent="submit" class="form-stack">

@@ -71,7 +71,7 @@ onUnmounted(stop)
   <img src="/campus/bst-watermark.png" alt="" class="campus-hero-watermark" aria-hidden="true"/>
   <div class="container campus-hero-layout">
    <div class="campus-hero-content" :key="active">
-    <span class="campus-hero-eyebrow"><span class="campus-hero-led"></span>{{localized(current.label)}}</span>
+    
     <h1>{{localized(current.title)}}</h1>
     <p>{{localized(current.summary)}}</p>
     <div class="campus-hero-buttons">

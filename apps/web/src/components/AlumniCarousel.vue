@@ -8,7 +8,7 @@ const tr = (ru:string,uz:string,en:string) => store.lang==='ru'?ru:store.lang===
 <template>
   <section id="graduates" class="bst-showcase bst-alumni-coming-soon" :aria-label="tr('Наши выпускники','Bitiruvchilarimiz','Our graduates')">
     <div class="container bst-showcase-heading">
-      <div class="bst-showcase-eyebrow"><span class="bst-showcase-dot"></span> BST YURT RAVNAQI / ALUMNI</div>
+      
       <h2>{{tr('Наши выпускники','Bitiruvchilarimiz','Our graduates')}}</h2>
       <p role="status">{{tr('Профили выпускников появятся в скором времени.','Bitiruvchilarning profillari tez orada e’lon qilinadi.','Alumni profiles will be available soon.')}}</p>
     </div>
