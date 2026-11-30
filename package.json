@@ -53,9 +53,15 @@
     "test:load": "node scripts/check-classroom-load.mjs",
     "prod:backend:generate": "prisma generate --config production-backend/cloudflare/prisma.config.ts",
     "prod:backend:check": "tsc -p production-backend/cloudflare/tsconfig.json && tsc -p production-backend/admin/tsconfig.json",
-    "prod:backend:bundle": "wrangler deploy --dry-run --config production-backend/cloudflare/wrangler.local.json --outdir .cache/production-backend-bundle",
+    "prod:backend:bundle": "node scripts/build-production-backend.mjs",
     "prod:backend:test": "node scripts/check-production-baseline.mjs",
-    "prod:backend:test:flood": "node scripts/check-production-baseline.mjs --flood"
+    "prod:backend:test:flood": "node scripts/check-production-baseline.mjs --flood",
+    "prod:backend:test:k6": "node scripts/check-production-baseline.mjs --k6",
+    "tools:k6:setup": "python scripts/setup-k6-local.py",
+    "prod:release:test": "python -m unittest discover -s scripts/tests -p test_release_production.py -v",
+    "prod:release:validate": "node scripts/check-production-deploy-source.mjs production-backend/cloudflare/api.ts && npm run prod:release:test && npm run prod:backend:generate && npm run prod:backend:check && npm run prod:backend:test && npm run prod:backend:bundle",
+    "prod:release:plan": "python scripts/release-production-backend.py --plan",
+    "prod:release": "python scripts/release-production-backend.py"
   },
   "devDependencies": {
     "concurrently": "^9.1.2",

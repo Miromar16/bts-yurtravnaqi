@@ -131,6 +131,19 @@ try{
  assert.equal((await studentRequest('/api/profile')).status,401,'logout revokes replayed cookie')
  const retired=await fetch('http://127.0.0.1:3391/api/telegram/consume',{method:'POST',headers:{'content-type':'application/json','x-bst-request':'1'},body:'{}',signal:AbortSignal.timeout(2000)})
  assert.equal(retired.status,410)
+ if(process.argv.includes('--k6')){
+  phase='k6 local workload'
+  const executable=(await readFile(resolve(root,'.cache/k6-executable.txt'),'utf8')).trim()
+  const result=await new Promise((resolveRun,reject)=>{
+   const load=spawn(executable,['run','--no-usage-report',resolve(root,'tests/k6/local-api.js')],{
+    cwd:root,windowsHide:true,stdio:'inherit',
+    env:{...process.env,NO_PROXY:'127.0.0.1,localhost',BST_K6_SUMMARY:resolve(root,'.cache/k6-summary-latest.json')},
+   })
+   load.once('error',reject);load.once('exit',resolveRun)
+  })
+  assert.equal(result,0,'k6 thresholds must pass')
+  assert.equal((await get('/api/ready')).status,200,'API healthy after k6')
+ }
  if(process.argv.includes('--flood')){
   // Local address is deliberately fixed: there is no configurable remote target.
   const groups={}
