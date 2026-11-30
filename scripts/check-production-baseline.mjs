@@ -9,6 +9,8 @@ import {createHash} from 'node:crypto'
 import vm from 'node:vm'
 const jwt=createRequire(new URL('../apps/api/package.json',import.meta.url))('jsonwebtoken')
 const root=resolve(import.meta.dirname,'..'),cli=resolve(root,'node_modules/wrangler/bin/wrangler.js')
+const prepared=spawnSync(process.execPath,[resolve(root,'cloudflare/scripts/prepare-worker-deps.mjs'),root],{cwd:root,stdio:'inherit',windowsHide:true})
+if(prepared.status!==0)throw new Error('Worker dependency preparation failed')
 await mkdir(join(root,'.cache'),{recursive:true})
 const dir=await mkdtemp(join(root,'.cache','production-baseline-')),config=join(dir,'wrangler.json'),persist=join(dir,'state')
 const source=JSON.parse(await readFile(join(root,'production-backend/cloudflare/wrangler.local.json'),'utf8'))
