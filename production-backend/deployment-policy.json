@@ -1,0 +1,25 @@
+{
+  "worker": "bst-navigator",
+  "productionHost": "soliqtexnikum.uz",
+  "source": "production-backend/cloudflare/worker.ts",
+  "activeSecurityVersion": "6a5cea0c-ccde-4947-ac38-b6e4e2110972",
+  "assets": {
+    "keepExistingAssets": true,
+    "run_worker_first": [
+      "/api/*",
+      "/admin",
+      "/admin/*"
+    ],
+    "not_found_handling": "single-page-application",
+    "requiredHeaders": [
+      "X-Content-Type-Options",
+      "X-Frame-Options",
+      "Referrer-Policy",
+      "Content-Security-Policy",
+      "Strict-Transport-Security"
+    ]
+  },
+  "automaticDeployments": "paused until protected source is integrated",
+  "protectedBackupLocation": ".backups/d1/",
+  "doNotUseLegacyRootApi": true
+}

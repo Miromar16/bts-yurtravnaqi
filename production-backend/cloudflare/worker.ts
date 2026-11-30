@@ -26,7 +26,14 @@ export default {
    if(/^https:\/\/[^/]+$/.test(target))return Response.redirect(`${target}/`,302)
    return new Response('The administration panel is a separate Cloudflare application.',{status:404})
   }
-  return env.ASSETS.fetch(request)
+  const asset=await env.ASSETS.fetch(request)
+  const headers=new Headers(asset.headers)
+  headers.set('X-Content-Type-Options','nosniff')
+  headers.set('X-Frame-Options','DENY')
+  headers.set('Referrer-Policy','no-referrer')
+  headers.set('Content-Security-Policy',"frame-ancestors 'none'; base-uri 'self'; object-src 'none'")
+  if(url.protocol==='https:')headers.set('Strict-Transport-Security','max-age=31536000')
+  return new Response(asset.body,{status:asset.status,statusText:asset.statusText,headers})
  },
  async scheduled(_event:ScheduledController,_env:Env,ctx:ExecutionContext):Promise<void>{
   ctx.waitUntil(dispatchTelegramNotices())

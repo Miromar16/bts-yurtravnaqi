@@ -27,11 +27,13 @@ const digest=createHash('sha256').update(`${challenge}:${code}:${source.vars.JWT
 sql(`INSERT INTO WebsitePhoneOtp(requestId,userId,codeHash,issuedAt,expiresAt,attempts) VALUES ('${challenge}','baseline-student','${digest}',${Date.now()},${Date.now()+300000},0)`)
 function launch(){const c=spawn(process.execPath,[cli,'dev','--local','--ip','127.0.0.1','--port','3391','--persist-to',persist,'--config',config],{cwd:root,env,windowsHide:true,stdio:'pipe'});c.stdout.resume();c.stderr.resume();return c}
 let child=launch()
-const get=path=>fetch('http://127.0.0.1:3391'+path,{signal:AbortSignal.timeout(2000)})
+const get=path=>fetch('http://127.0.0.1:3391'+path,{signal:AbortSignal.timeout(10000)})
+let phase='startup'
 try{
  let ready=false
  for(let i=0;i<80;i++){if(child.exitCode!==null)throw new Error('Local Worker exited');try{if((await get('/api/health')).ok){ready=true;break}}catch{}await setTimeout(500)}
  assert.ok(ready,'Worker must start')
+ phase='security regression checks'
  assert.equal((await(await get('/api/programs')).json()).programs.length,8)
  assert.equal((await get('/api/tests/current')).status,401)
  const verifyLogin=await fetch('http://127.0.0.1:3391/api/auth/phone/verify',{method:'POST',headers:{'content-type':'application/json','x-bst-request':'1'},body:JSON.stringify({requestId:challenge,code})})
@@ -85,6 +87,21 @@ try{
  assert.equal(results.status,200)
  assert.equal((await results.json()).recommendations.length,4,'single recommendation batch')
  assert.equal((await studentRequest(`/api/tests/sessions/${session.id}/answers`,'PUT',{questionId:assessment.questions[0].id,selectedIds:[assessment.questions[0].options[0].id]})).status,409,'completed answers cannot change')
+ if(process.argv.includes('--flood')){
+  phase='input validation probes'
+  const injection=await studentRequest('/api/tests/sessions/'+encodeURIComponent("' OR 1=1 --"))
+  assert.equal(injection.status,404,'injection-like identifier cannot select another session')
+  const invalidName=await studentRequest('/api/tests/sessions','POST',{grade:9,nickname:'<script>alert(1)</script>',language:'uz'})
+  // Production deliberately normalizes names before structural validation.
+  // Acceptance is safe here only if no markup survives in the stored value.
+  assert.ok([201,400].includes(invalidName.status),'name input is rejected or normalized')
+  if(invalidName.status===201){
+   const sanitized=(await invalidName.json()).session
+   const stored=await(await studentRequest(`/api/tests/sessions/${sanitized.id}`)).json()
+   assert.ok(!/[<>]/.test(stored.session.nickname),'HTML syntax must not survive name normalization')
+   assert.notEqual(stored.session.nickname,'<script>alert(1)</script>')
+  }
+ }
  const directions=await(await staffRequest(serviceToken('admin'),'/api/directions')).json()
  assert.ok(directions.length>0)
  const direction=directions[0],patch={name:direction.name+' audit',code:direction.code,description:direction.description,durationYears:direction.durationYears,educationForm:direction.educationForm,status:direction.status}
@@ -102,6 +119,7 @@ try{
   assert.equal(response.status,i===5?429:401,'forwarded IP spoofing cannot evade computation limit')
  }
  const stopped=new Promise(resolve=>child.once('exit',resolve));child.kill();await stopped
+ phase='persistent limits after restart'
  child=launch()
  let restarted=false
  for(let i=0;i<80;i++){try{if((await get('/api/ready')).ok){restarted=true;break}}catch{}await setTimeout(500)}
@@ -113,5 +131,29 @@ try{
  assert.equal((await studentRequest('/api/profile')).status,401,'logout revokes replayed cookie')
  const retired=await fetch('http://127.0.0.1:3391/api/telegram/consume',{method:'POST',headers:{'content-type':'application/json','x-bst-request':'1'},body:'{}',signal:AbortSignal.timeout(2000)})
  assert.equal(retired.status,410)
+ if(process.argv.includes('--flood')){
+  // Local address is deliberately fixed: there is no configurable remote target.
+  const groups={}
+  async function burst(name,total,operation){
+   phase=name+' burst';console.log('Starting local burst:',name,total,'requests, concurrency 12')
+   let next=0;const samples=[],statuses={};const started=performance.now()
+   await Promise.all(Array.from({length:12},async()=>{
+    while(next<total){const index=next++,begin=performance.now();const response=await operation(index);await response.arrayBuffer();samples.push(performance.now()-begin);statuses[response.status]=(statuses[response.status]||0)+1}
+   }))
+   samples.sort((a,b)=>a-b)
+   groups[name]={requests:total,concurrency:12,durationMs:Math.round(performance.now()-started),p95ms:Math.round(samples[Math.ceil(samples.length*.95)-1]),statuses}
+  }
+  await burst('catalog',200,()=>get('/api/programs'))
+  assert.equal(groups.catalog.statuses[200],200,'all public catalog requests succeed')
+  await burst('invalid-login',180,index=>fetch('http://127.0.0.1:3391/api/auth/phone/verify',{method:'POST',headers:{'x-bst-request':'1','content-type':'application/json','x-forwarded-for':`198.51.100.${index}`,'x-bst-client-ip':`203.0.113.${index}`},body:'{}',signal:AbortSignal.timeout(10000)}))
+  assert.ok(groups['invalid-login'].statuses[429]>0,'burst is limited despite forged IP headers')
+  assert.ok(Object.keys(groups['invalid-login'].statuses).every(status=>['400','429'].includes(status)),'invalid login never succeeds or crashes API')
+  assert.equal((await get('/api/ready')).status,200,'readiness survives burst')
+  assert.equal((await(await get('/api/programs')).json()).programs.length,8,'catalog still intact')
+  const floodReport={createdAt:new Date().toISOString(),target:'local workerd only; temporary D1',groups,readyAfter:true,noRemoteLoad:true}
+  await writeFile(resolve(root,'.cache/flood-simulation-latest.json'),JSON.stringify(floodReport,null,2)+'\n')
+  console.log('LOCAL FLOOD SIMULATION: '+JSON.stringify(floodReport))
+ }
  console.log('PASS: OTP issues persistent session; logout blocks replay; legacy cookies denied; CSRF enforced; admin/director permissions preserved; concurrent completion 200/409; closed answers protected; audit rollback; durable OTP/IP limits; 8 programs; ticket login retired. Temporary D1 only; no Telegram delivery.')
-}finally{const stopped=new Promise(resolve=>child.once('exit',resolve));child.kill();await Promise.race([stopped,setTimeout(3000)])}
+}catch(error){console.error('Test failed in phase:',phase,'error:',error.name);throw error}
+finally{const stopped=new Promise(resolve=>child.once('exit',resolve));child.kill();await Promise.race([stopped,setTimeout(3000)])}

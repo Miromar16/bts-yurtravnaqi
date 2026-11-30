@@ -300,7 +300,7 @@ app.post('/api/auth/phone/request',limiter,asyncRoute(async(req,res)=>{
  const {phone}=z.object({phone:phoneSchema}).parse(req.body)
  const user=await prisma.user.findUnique({where:{phone}})
  if(!user||!user.telegramId||!user.phoneVerifiedAt||user.role!=='student')
-  throw bad(409,'Avval BST Navigator Telegram botida /start tugmasini bosing va o‘z kontaktingizni yuboring.')
+  throw bad(409,'Avval BST YURT RAVNAQI Telegram botida /start tugmasini bosing va o‘z kontaktingizni yuboring.')
  const now=Date.now()
  // Atomic per-phone cooldown survives parallel requests and isolate restarts.
  const subjectKey=createHash('sha256').update(`${phone}:${jwtSecret}`).digest('hex')
@@ -316,10 +316,10 @@ app.post('/api/auth/phone/request',limiter,asyncRoute(async(req,res)=>{
  try{
   const language=await telegramLanguage(user.telegramId)
   const notice=language==='ru'
-   ?`🔐 BST Navigator — код для входа на сайт: <code>${code}</code>\n⏱ Действует 5 минут. Никому не сообщайте.`
+   ?`🔐 BST YURT RAVNAQI — код для входа на сайт: <code>${code}</code>\n⏱ Действует 5 минут. Никому не сообщайте.`
    :language==='en'
-    ?`🔐 BST Navigator — website sign-in code: <code>${code}</code>\n⏱ Valid for 5 minutes. Do not share it.`
-    :`🔐 BST Navigator — saytga kirish kodi: <code>${code}</code>\n⏱ Kod 5 daqiqa amal qiladi. Hech kimga bermang.`
+    ?`🔐 BST YURT RAVNAQI — website sign-in code: <code>${code}</code>\n⏱ Valid for 5 minutes. Do not share it.`
+    :`🔐 BST YURT RAVNAQI — saytga kirish kodi: <code>${code}</code>\n⏱ Kod 5 daqiqa amal qiladi. Hech kimga bermang.`
   await telegramSend(user.telegramId,notice,undefined,true)
  }catch(e){
   await workerEnv.DB.prepare('DELETE FROM WebsitePhoneOtp WHERE requestId = ?').bind(requestId).run()
