@@ -57,11 +57,21 @@ const faqs=[
     <div class="bst-number-band bst-reveal"><div><strong>15<span>.</span></strong><span>{{store.label('ВОПРОСОВ О ВАС','SIZ HAQINGIZDA SAVOLLAR')}}</span></div><div><strong>02<span>.</span></strong><span>{{store.label('МАРШРУТА ОБРАЗОВАНИЯ','TA’LIM YO‘NALISHI')}}</span></div><div><strong>∞</strong><span>{{store.label('СПОСОБОВ ПОПРОБОВАТЬ СВОИ СИЛЫ','IMKONIYATLAR')}}</span></div></div>
   </div></section>
 
-  <section class="bst-steps-section bst-paper" id="how"><div class="container"><div class="bst-heading-row bst-reveal"><div><h2 class="bst-section-heading">{{store.label('ПРОСТО.','OSON.')}}<br/><em>{{store.label('НО ТОЧНО','LEKIN')}}</em> <span>✳</span></h2></div><p></p></div>
-    <div class="bst-steps-grid"><div v-for="(f,i) in features" :key="f.n" class="bst-step-tile bst-reveal"><div class="step-card-top"><span></span><MoveUpRight :size="19"/></div><div class="step-3d-icon"><component :is="f.icon" :size="48" :stroke-width="1.2"/></div><div class="step-tile-bottom"><span>{{f.n}}</span><h3>{{tr(f.ru,f.uz,f.en)}}</h3><p>{{tr(f.ruSub,f.uzSub,f.enSub)}}</p></div></div></div>
-  </div></section>
+  <section class="bst-steps-section bst-paper" id="how">
+    <div class="container">
+      <h2 class="bst-section-heading bst-steps-heading bst-reveal">{{tr('ПРОСТО.','OSON.','SIMPLE.')}}</h2>
+      <div class="bst-steps-grid bst-steps-with-arrows">
+        <div v-for="f in features" :key="f.n" class="bst-step-tile bst-reveal">
+          <span class="bst-step-down" aria-hidden="true"><ArrowDown :size="32" :stroke-width="1.6"/></span>
+          <div class="step-card-top"><MoveUpRight :size="19" aria-hidden="true"/></div>
+          <div class="step-3d-icon"><component :is="f.icon" :size="48" :stroke-width="1.2"/></div>
+          <div class="step-tile-bottom"><span>{{f.n}}</span><h3>{{tr(f.ru,f.uz,f.en)}}</h3><p>{{tr(f.ruSub,f.uzSub,f.enSub)}}</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
 
-  <section class="bst-dark-manifest"><div class="manifest-perspective"></div><div class="container"><div class="bst-manifest-top bst-reveal"><h2>{{store.label('НЕ УГАДЫВАЙТЕ','TAXMIN QILMANG')}}<span class="manifest-gold">.</span><br/><span class="manifest-outline">{{store.label('ИССЛЕДУЙТЕ.','KASHF ETING.')}}</span></h2><div class="manifest-badge"><span>✳</span><small>CAREER<br/>DNA</small></div></div><div class="bst-manifest-columns"><div class="bst-manifest-copy bst-reveal"><p>{{store.label('Алгоритм анализирует интересы, способности и предпочтения — и объясняет каждый вывод понятными словами.','Algoritm qiziqish, qobiliyat va afzalliklaringizni tahlil qilib, har bir tavsiyani tushuntiradi.')}}</p><RouterLink to="/test" class="bst-big-cta gold-cta">{{store.label('ПОПРОБОВАТЬ ТЕСТ','TESTNI BOSHLASH')}}<span><ArrowUpRight :size="22"/></span></RouterLink></div><div class="bst-career-visual bst-reveal"><div class="dna-3d-disc"><div class="dna-ring outer"></div><div class="dna-ring middle"></div><div class="dna-ring inner"></div><div class="dna-center"><BrainCircuit :size="55" :stroke-width="1.3"/></div></div><div class="dna-names"><span>ANALYTICS 89</span><span>TECH 75</span><span>COMMUNICATION 64</span><span>CREATIVITY 51</span></div><div class="dna-sample">{{store.label('КАК ВЫГЛЯДЯТ РЕЗУЛЬТАТЫ','NATIJA KO‘RINISHI')}}</div></div></div>
+  <section class="bst-dark-manifest"><div class="manifest-perspective"></div><div class="container"><div class="bst-manifest-top bst-reveal"><h2>{{store.label('НЕ УГАДЫВАЙТЕ','TAXMIN QILMANG')}}<span class="manifest-gold">.</span><br/><span class="manifest-outline">{{store.label('ИССЛЕДУЙТЕ.','KASHF ETING.')}}</span></h2></div><div class="bst-manifest-columns"><div class="bst-manifest-copy bst-reveal"><p>{{store.label('Алгоритм анализирует интересы, способности и предпочтения — и объясняет каждый вывод понятными словами.','Algoritm — qiziqish, qobiliyat va afzalliklaringizni tahlil qilib, har bir tavsiyani tushuntiradi.')}}</p><RouterLink to="/test" class="bst-big-cta gold-cta">{{tr('ПРОЙДИТЕ ТЕСТ','TESTNI BOSHLANG','TAKE THE TEST')}}<span><ArrowUpRight :size="22"/></span></RouterLink></div><div class="bst-career-visual bst-reveal"><div class="dna-3d-disc"><div class="dna-ring outer"></div><div class="dna-ring middle"></div><div class="dna-ring inner"></div><div class="dna-center"><BrainCircuit :size="55" :stroke-width="1.3"/></div></div></div></div>
   </div></section>
 
   <section id="directions" class="bst-program-section bst-paper bst-home-directions"><div class="container">
@@ -77,7 +87,7 @@ const faqs=[
     <div v-else-if="programsError" class="bst-directions-status" role="alert"><span>{{tr('Не удалось загрузить каталог. Проверьте запуск backend.','Katalogni yuklab bölmadi. Backendni tekşiring.','Could not load programs. Check the local backend.')}}</span><button type="button" @click="loadPrograms">{{tr('Повторить','Qayta uriniş','Retry')}}</button></div>
     <p v-else-if="!filteredPrograms.length" class="bst-directions-status">{{tr('По запросу ничего не найдено.','Sörov böyiça heç narsa topilmadi.','No matching programs found.')}}</p>
     <div v-else class="bst-program-grid all-directions-grid"><article v-for="(p,i) in filteredPrograms" :key="p.id" class="bst-program-card bst-direction-card" :class="'program-theme-'+(i%3)">
-      <div class="bst-card-head"><span>EDU / {{String(i+1).padStart(2,'0')}}</span><span class="bst-direction-demo">{{tr("Данные для проверки","Ma’lumot tekşiriladi","Verify data")}}</span></div>
+      <div class="bst-card-head bst-card-head-status"><span class="bst-direction-demo">{{tr("Данные для проверки","Ma’lumot tekşiriladi","Verify data")}}</span></div>
       <div class="bst-direction-photo">
         <img :src="directionVisual(p).src" :alt="directionCaption(p)" :style="{objectPosition:directionVisual(p).position}" loading="lazy"/>
         <span class="bst-direction-photo-badge">{{ directionCaption(p) }}</span>
@@ -89,7 +99,29 @@ const faqs=[
     <p class="bst-directions-caveat">* {{tr('Перечень направлений и условия поступления уточняйте у техникума перед подачей заявки.','Ariza berishdan oldin yo‘nalishlar va qabul shartlarini texnikumdan aniqlang.','Confirm available programs, dates and admission requirements with the college before applying.')}}</p>
   </div></section>
 
-  <section class="bst-faq-section bst-paper"><div class="container bst-faq-grid"><div class="bst-reveal"><h2>{{store.label('ВОПРОСЫ','SAVOLLAR')}}<span>✳</span></h2><p>{{store.label('Всё, что стоит знать до старта.','Boshlashdan oldin bilish kerak bo‘lganlar.')}}</p><img src="/bst-logo.jpg" alt="Buxoro Soliq Texnikumi" class="bst-faq-logo"/></div><div class="bst-faq-list bst-reveal"><div v-for="(f,i) in faqs" :key="i" class="bst-faq-item" :class="{active:opened===i}"><button :aria-expanded="opened===i" @click="opened=opened===i?null:i"><small>0{{i+1}}</small><strong>{{tr(f.ru,f.uz,f.en)}}</strong><ChevronDown :size="23"/></button><div v-if="opened===i" class="bst-faq-answer">{{tr(f.ar,f.au,f.ae)}}</div></div></div></div></section>
-  <section class="bst-last-cta"><div class="bst-last-lines"></div><div class="container"><h2>{{store.label('ХВАТИТ','ENDI')}}<br/>{{store.label('ГАДАТЬ','BOSHLAYMIZ')}}<span>✳</span></h2><div class="bst-last-row"><p>{{store.label('Первый шаг к будущему — узнать себя.','Kelajakka birinchi qadam — o‘zingizni anglash.')}}</p><RouterLink to="/test" class="bst-big-cta gold-cta">{{store.label('НАЧАТЬ ТЕСТ','TESTNI BOSHLASH')}} <span><ArrowUpRight :size="28"/></span></RouterLink></div></div></section>
+  <section class="bst-faq-section bst-paper"><div class="container bst-faq-grid"><div class="bst-reveal"><h2 class="bst-faq-heading"><span class="bst-faq-before">{{tr('ПЕРЕД НАЧАЛОМ','BOSHLASHDAN OLDIN','BEFORE YOU START')}}</span><br/>{{tr('ВОПРОСЫ','SAVOLLAR','QUESTIONS')}}</h2><img src="/bst-logo.jpg" alt="Buxoro Soliq Texnikumi" class="bst-faq-logo"/></div><div class="bst-faq-list bst-reveal"><div v-for="(f,i) in faqs" :key="i" class="bst-faq-item" :class="{active:opened===i}"><button :aria-expanded="opened===i" @click="opened=opened===i?null:i"><small>0{{i+1}}</small><strong>{{tr(f.ru,f.uz,f.en)}}</strong><ChevronDown :size="23"/></button><div v-if="opened===i" class="bst-faq-answer">{{tr(f.ar,f.au,f.ae)}}</div></div></div></div></section>
+  <section class="bst-last-cta"><div class="bst-last-lines"></div><div class="container"><p class="bst-last-lead">{{tr('Первый шаг к будущему — узнать себя.','Kelajakka birinchi qadam — o‘zingizni anglash.','The first step toward your future is understanding yourself.')}}</p><h2>{{tr('ДАВАЙТЕ','ENDI','LET’S')}}<br/>{{tr('НАЧНЁМ','BOSHLAYMIZ.','BEGIN')}}</h2><div class="bst-last-row bst-last-action"><RouterLink to="/test" class="bst-big-cta gold-cta">{{tr('ПРОЙДИТЕ ТЕСТ','TESTNI BOSHLANG','TAKE THE TEST')}} <span><ArrowUpRight :size="28"/></span></RouterLink></div></div></section>
 </div>
 </template>
+
+<style scoped>
+/* Restore the original four tiles, retaining their existing responsive grid,
+   nth-child colours, shadows, icon depth and hover motion. */
+.bst-steps-heading { margin: 0 0 22px; }
+.bst-steps-with-arrows { padding-top: 48px; row-gap: 62px; }
+.bst-steps-with-arrows .bst-step-down { position: absolute; top: -43px; left: 50%; transform: translateX(-50%); display: grid; place-items: center; color: #b89231; pointer-events: none; }
+.bst-steps-with-arrows .step-card-top { justify-content: flex-end; }
+@media (max-width: 650px) {
+  .bst-steps-heading { margin-bottom: 14px; }
+  .bst-steps-with-arrows { padding-top: 40px; row-gap: 52px; }
+  .bst-steps-with-arrows .bst-step-down { top: -36px; }
+  .bst-steps-with-arrows .bst-step-down svg { width: 26px; height: 26px; }
+}
+.bst-card-head-status { justify-content: flex-end; }
+.bst-faq-grid h2.bst-faq-heading { margin-top: 0; }
+.bst-faq-heading .bst-faq-before { display: block; font-size: clamp(24px,3.3vw,50px); line-height: 1.12; letter-spacing: -.04em; margin: 0 0 12px; color: inherit; overflow-wrap: normal; }
+.bst-faq-heading br { display: none; }
+.bst-last-cta .bst-last-lead { position: relative; color: #f1f0e9; font-size: clamp(19px,2vw,30px); line-height: 1.5; margin: 0 0 24px; max-width: 760px; }
+.bst-last-cta h2 { margin-top: 0; }
+.bst-last-action { justify-content: flex-end; }
+</style>

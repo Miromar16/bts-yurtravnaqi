@@ -83,3 +83,8 @@
 @media(max-width:900px){.bst-op-heading{grid-template-columns:1fr;gap:12px}.bst-op-steps{grid-template-columns:repeat(2,minmax(0,1fr))}.bst-op-university-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.bst-op-finale-layout{gap:4%}.bst-op-finale-photo{height:100%}}
 @media(max-width:680px){.bst-op-next,.bst-op-partners,.bst-op-universities{padding:68px 0 77px}.bst-op-heading{margin-bottom:26px}.bst-op-heading h2,.bst-op-finale h2{font-size:clamp(32px,8vw,48px)}.bst-op-heading>p{font-size:12px}.bst-op-steps,.bst-op-university-grid,.bst-op-directory-tools{grid-template-columns:1fr}.bst-op-steps article{min-height:0}.bst-op-partner-card{min-height:0}.bst-op-filter-row{gap:6px}.bst-op-filter-row button{padding:10px 11px;font-size:10px}.bst-op-university-card{min-height:275px}.bst-op-finale-layout{grid-template-columns:1fr;gap:0}.bst-op-finale-photo{height:280px}.bst-op-finale-copy{padding:50px 0 60px}.bst-op-partner-card-marquee{width:min(320px,86vw);flex-basis:min(320px,86vw)}}
 @media(prefers-reduced-motion:reduce){.bst-op-university-card,.bst-op-filter-row button{transition:none}.bst-op-partner-track{animation:none}}
+
+/* Preserve original logo proportions; opaque background keeps initials from showing through. */
+.bst-op-logo{width:132px;height:94px}.bst-op-university-logo{width:106px;height:88px;flex-shrink:0}.bst-op-logo img,.bst-op-university-logo img{background:#fff;object-fit:contain}
+
+.bst-op-university-logo.bst-op-logo-dark img{background:#553a79}

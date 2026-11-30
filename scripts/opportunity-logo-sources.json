@@ -1,0 +1,82 @@
+[
+  {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/7/74/Logo_IT_Park_Uzbekistan.svg",
+    "local": "/partners/original/it-park.svg",
+    "source": "apps/web/src/views/Opportunities.vue"
+  },
+  {
+    "url": "https://api.logobank.uz/media/logos_preview/Nalog%D0%BEvaya-01.png",
+    "local": "/partners/original/soliq-qomitasi.png",
+    "source": "apps/web/src/views/Opportunities.vue"
+  },
+  {
+    "url": "https://www.bilgi.uz/upload/resize_cache/iblock/179/r4txtsqwpnho73cpfgr2lufm119k9yb6/168_320_1/Group%201.jpg",
+    "local": "/partners/original/pro-unity.jpg",
+    "source": "apps/web/src/views/Opportunities.vue"
+  },
+  {
+    "url": "https://orzutech.uz/yulduz_orange.png",
+    "local": "/partners/original/orzu-tech.png",
+    "source": "apps/web/src/views/Opportunities.vue"
+  },
+  {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/5/55/NBU_new_logo_%28gold%29.png",
+    "local": "/partners/original/nbu-milliy-bank.png",
+    "source": "apps/web/src/views/Opportunities.vue"
+  },
+  {
+    "url": "https://oracle.akam.uz/frontend/web/upload/university/19.webp",
+    "local": "/universities/original/tsue.webp",
+    "source": "apps/web/src/data/opportunity-data.ts"
+  },
+  {
+    "url": "https://www.bstu.uz/public/assets/front/images/logos/bstu.png",
+    "local": "/universities/original/bstu.png",
+    "source": "apps/web/src/data/opportunity-data.ts"
+  },
+  {
+    "url": "https://hr.bukhsu.uz/static/buxdu_logo.png",
+    "local": "/universities/original/buxdu.png",
+    "source": "apps/web/src/data/opportunity-data.ts"
+  },
+  {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/5/5a/Buxoro_davlat_pedagogika_instituti_logotipi.jpg",
+    "local": "/universities/original/bdpi.jpg",
+    "source": "apps/web/src/data/opportunity-data.ts"
+  },
+  {
+    "url": "https://bsmi.uz/wp-content/uploads/2022/01/logo_250x250-120x120.png",
+    "local": "/universities/original/bsmi.png",
+    "source": "apps/web/src/data/opportunity-data.ts"
+  },
+  {
+    "url": "https://devqabul.oxu.uz/template1/img/logo.png",
+    "local": "/universities/original/aiu.png",
+    "source": "apps/web/src/data/opportunity-data.ts"
+  },
+  {
+    "url": "https://bui.uz/vite.jpg",
+    "local": "/universities/original/biu-innovations.jpg",
+    "source": "apps/web/src/data/opportunity-data.ts"
+  },
+  {
+    "url": "https://bimu.uz/assets/logoxz-5eb11a2c.png",
+    "local": "/universities/original/bittu.png",
+    "source": "apps/web/src/data/opportunity-data.ts"
+  },
+  {
+    "url": "https://qabul-new.buxpxti.uz/static/media/logoMain.de2d2907c29a14a35c4b.png",
+    "local": "/universities/original/bxu.png",
+    "source": "apps/web/src/data/opportunity-data.ts"
+  },
+  {
+    "url": "https://uz.h-index.com/web/uploads/images/ygidG6.jpg",
+    "local": "/universities/original/zarmed.jpg",
+    "source": "apps/web/src/data/opportunity-data.ts"
+  },
+  {
+    "url": "https://www.acharya.uz/uzb_reg/images/logo.png",
+    "local": "/universities/original/acharya.png",
+    "source": "apps/web/src/data/opportunity-data.ts"
+  }
+]

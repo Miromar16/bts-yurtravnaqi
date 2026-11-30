@@ -10,7 +10,7 @@ const t=(ru:string,uz:string,en:string)=>store.lang==='ru'?ru:store.lang==='en'?
 const sections=[
  {to:{path:'/',hash:''},ru:'Главная',uz:'Boş sahifa',en:'Home'},
  {to:{path:'/',hash:'#directions'},ru:'Направления',uz:'Yönalişlar',en:'Programs'},
- {to:{path:'/',hash:'#graduates'},ru:'Выпускники',uz:'Bitiruvçilar',en:'Graduates'},
+ {to:{path:'/',hash:'#graduates'},ru:'Выпускники',uz:'Bitiruvçilar.',en:'Graduates'},
  {to:{path:'/opportunities',hash:''},ru:'Возможности',uz:'Imkoniyatlar',en:'Opportunities'}
 ]
 const current=(entry:any)=>entry.to.path===route.path&&entry.to.hash===(route.hash||'')
@@ -23,13 +23,13 @@ watch(()=>route.fullPath,()=>{open.value=false})
   <div class="header-actions">
     <div class="lang-switch" role="group" aria-label="Interface language"><button type="button" :class="{active:store.lang==='uz'}" :aria-pressed="store.lang==='uz'" @click="store.setLang('uz')">UZ</button><button type="button" :class="{active:store.lang==='en'}" :aria-pressed="store.lang==='en'" @click="store.setLang('en')">EN</button><button type="button" :class="{active:store.lang==='ru'}" :aria-pressed="store.lang==='ru'" @click="store.setLang('ru')">RU</button></div>
     <RouterLink :to="store.user?'/dashboard':'/login'" class="header-login">{{store.user?t('Кабинет','Kabinet','Account'):t('Войти','Kiriş','Sign in')}}</RouterLink>
-    <RouterLink to="/test" class="btn btn-primary header-cta">{{t('Пройти тест','Testni boşlaş','Take the test')}} <ArrowUpRight :size="16"/></RouterLink>
+    <RouterLink to="/test" class="btn btn-primary header-cta">{{t('Пройти тест','Testni boşlang','Take the test')}} <ArrowUpRight :size="16"/></RouterLink>
   </div>
   <button type="button" class="menu-toggle" :aria-expanded="open" :aria-label="open?t('Закрыть меню','Menyuni yopiş','Close menu'):t('Открыть меню','Menyuni oçiş','Open menu')" @click="open=!open"><X v-if="open"/><Menu v-else/></button>
 </div>
 <div v-if="open" class="mobile-menu">
   <RouterLink v-for="item in sections" :key="item.ru" :to="item.to" @click="open=false">{{t(item.ru,item.uz,item.en)}}</RouterLink>
-  <RouterLink to="/test" @click="open=false">{{t('Пройти тест','Testni boşlaş','Take the test')}}</RouterLink>
+  <RouterLink to="/test" @click="open=false">{{t('Пройти тест','Testni boşlang','Take the test')}}</RouterLink>
   <RouterLink :to="store.user?'/dashboard':'/login'" @click="open=false">{{store.user?t('Личный кабинет','Şaxsiy kabinet','Dashboard'):t('Войти','Kiriş','Sign in')}}</RouterLink>
   <a v-if="(store.user?.role==='admin'||store.user?.role==='consultant') && adminUrl" :href="adminUrl" target="_blank" rel="noopener noreferrer" @click="open=false">{{t('Управление','Boşqaruv','Administration')}}</a>
   <div class="lang-switch" role="group" aria-label="Interface language"><button type="button" :class="{active:store.lang==='uz'}" @click="store.setLang('uz')">Özbekça</button><button type="button" :class="{active:store.lang==='en'}" @click="store.setLang('en')">English</button><button type="button" :class="{active:store.lang==='ru'}" @click="store.setLang('ru')">Русский</button></div>
