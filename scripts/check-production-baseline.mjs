@@ -25,7 +25,8 @@ sql("INSERT INTO User(id,role,phone,telegramId,phoneVerifiedAt) VALUES ('baselin
 const challenge='00000000-0000-4000-8000-000000000001',code='123456'
 const digest=createHash('sha256').update(`${challenge}:${code}:${source.vars.JWT_SECRET}`).digest('hex')
 sql(`INSERT INTO WebsitePhoneOtp(requestId,userId,codeHash,issuedAt,expiresAt,attempts) VALUES ('${challenge}','baseline-student','${digest}',${Date.now()},${Date.now()+300000},0)`)
-function launch(){const c=spawn(process.execPath,[cli,'dev','--local','--ip','127.0.0.1','--port','3391','--persist-to',persist,'--config',config],{cwd:root,env,windowsHide:true,stdio:'pipe'});c.stdout.resume();c.stderr.resume();return c}
+let workerDiagnostics=''
+function launch(){workerDiagnostics='';const c=spawn(process.execPath,[cli,'dev','--local','--ip','127.0.0.1','--port','3391','--persist-to',persist,'--config',config],{cwd:root,env,windowsHide:true,stdio:'pipe'});for(const stream of [c.stdout,c.stderr])stream.on('data',chunk=>{workerDiagnostics=(workerDiagnostics+chunk.toString()).slice(-16000)});return c}
 let child=launch()
 const get=path=>fetch('http://127.0.0.1:3391'+path,{signal:AbortSignal.timeout(10000)})
 let phase='startup'
@@ -168,5 +169,5 @@ try{
   console.log('LOCAL FLOOD SIMULATION: '+JSON.stringify(floodReport))
  }
  console.log('PASS: OTP issues persistent session; logout blocks replay; legacy cookies denied; CSRF enforced; admin/director permissions preserved; concurrent completion 200/409; closed answers protected; audit rollback; durable OTP/IP limits; 8 programs; ticket login retired. Temporary D1 only; no Telegram delivery.')
-}catch(error){console.error('Test failed in phase:',phase,'error:',error.name);throw error}
+}catch(error){console.error('Test failed in phase:',phase,'error:',error.name);if(phase==='startup')console.error('Local synthetic Worker startup diagnostics:',workerDiagnostics);throw error}
 finally{const stopped=new Promise(resolve=>child.once('exit',resolve));child.kill();await Promise.race([stopped,setTimeout(3000)])}
