@@ -1,0 +1,2 @@
+worker.js -text
+*.wasm -text

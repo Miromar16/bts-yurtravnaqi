@@ -1,0 +1,61 @@
+{
+  "$schema": "../node_modules/wrangler/config-schema.json",
+  "name": "bst-navigator",
+  "keep_vars": true,
+  "main": "./frozen-production/worker.js",
+  "compatibility_date": "2026-11-18",
+  "compatibility_flags": [
+    "nodejs_compat"
+  ],
+  "observability": {
+    "enabled": true
+  },
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "run_worker_first": [
+      "/*",
+      "!/assets/*.js",
+      "!/assets/*.css",
+      "!/directions/*.webp",
+      "!/campus/*.webp",
+      "!/campus/bst-watermark.png",
+      "!/partners/original/*",
+      "!/universities/original/*",
+      "!/bst-logo.jpg",
+      "!/bst-telegram-qr.png",
+      "!/favicon.ico"
+    ],
+    "not_found_handling": "single-page-application",
+    "html_handling": "auto-trailing-slash"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "bst-navigator-db",
+      "database_id": "843aba26-af43-40bd-a3c9-7584a8663dc7",
+      "migrations_dir": "./migrations"
+    }
+  ],
+  "triggers": {
+    "crons": [
+      "*/2 * * * *"
+    ]
+  },
+  "vars": {
+    "NODE_ENV": "production",
+    "BST_DEV_OTP": "false"
+  },
+  "no_bundle": true,
+  "find_additional_modules": true,
+  "preserve_file_names": true,
+  "rules": [
+    {
+      "type": "CompiledWasm",
+      "globs": [
+        "**/*.wasm"
+      ],
+      "fallthrough": false
+    }
+  ]
+}
