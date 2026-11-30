@@ -37,8 +37,6 @@ const instagramUrl = (() => {
         <h4>{{ t('Контактная информация', 'Bog‘lanish uchun', 'Contact information') }}</h4>
         <div class="bst-institution">
           <img src="/bst-logo.jpg" alt="" width="60" height="60" loading="lazy" />
-          <div><strong>{{ t('Бухарский налоговый техникум', 'Buxoro soliq texnikumi', 'Bukhara Tax Technical College') }}</strong>
-            <span>{{ t('Образовательное учреждение', 'Ta’lim muassasasi', 'Educational institution') }}</span></div>
         </div>
         <address class="bst-contact-list">
           <a class="bst-contact-row" href="tel:+998652202255"><span class="bst-contact-icon"><Phone :size="19" aria-hidden="true" /></span><span>+998 65 220 22 55</span></a>
@@ -85,8 +83,6 @@ const instagramUrl = (() => {
 .bst-footer-grid .bst-footer-contact h4, .bst-footer-grid .bst-footer-location h4, .bst-footer-grid .bst-footer-social h4 { color: #f1cf70 !important; }
 .bst-institution { display: flex; align-items: center; gap: 13px; margin-bottom: 20px; }
 .bst-institution img { flex: 0 0 60px; width: 60px; height: 60px; object-fit: contain; border-radius: 12px; background: #fff; }
-.bst-institution strong { display: block; font-size: 17px; line-height: 1.35; color: #fff; }
-.bst-institution span { display: block; margin-top: 4px; color: #b7b8d1; font-size: 12px; }
 .bst-contact-list { display: grid; gap: 9px; font-style: normal; }
 .footer-grid .bst-contact-list .bst-contact-row { display: flex; align-items: center; gap: 11px; font-size: 14px; line-height: 1.4; color: #e6e7f3 !important; text-decoration: none; margin: 0; min-height: 44px; overflow-wrap: anywhere; }
 .bst-contact-icon { display: grid; place-items: center; flex: 0 0 40px; width: 40px; height: 40px; color: #e8c65e; background: #e8c65e12; border: 1px solid #e8c65e24; border-radius: 12px; }
