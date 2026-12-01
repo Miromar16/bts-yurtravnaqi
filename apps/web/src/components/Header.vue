@@ -11,7 +11,8 @@ const sections=[
  {to:{path:'/',hash:''},ru:'Главная',uz:'Boş sahifa',en:'Home'},
  {to:{path:'/',hash:'#directions'},ru:'Направления',uz:'Yönalişlar',en:'Programs'},
  {to:{path:'/',hash:'#graduates'},ru:'Выпускники',uz:'Bitiruvçilar.',en:'Graduates'},
- {to:{path:'/opportunities',hash:''},ru:'Возможности',uz:'Imkoniyatlar',en:'Opportunities'}
+ {to:{path:'/opportunities',hash:''},ru:'Возможности',uz:'Imkoniyatlar',en:'Opportunities'},
+ {to:{path:'/history',hash:''},ru:'История',uz:'Tarix',en:'History'}
 ]
 const current=(entry:any)=>entry.to.path===route.path&&entry.to.hash===(route.hash||'')
 watch(()=>route.fullPath,()=>{open.value=false})

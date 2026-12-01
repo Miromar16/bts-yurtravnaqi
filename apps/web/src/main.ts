@@ -7,6 +7,7 @@ import Home from './views/Home.vue'
 import Test from './views/Test.vue'
 import Results from './views/Results.vue'
 import Opportunities from './views/Opportunities.vue'
+import History from './views/History.vue'
 import Institution from './views/Institution.vue'
 import Dashboard from './views/Dashboard.vue'
 import Compare from './views/Compare.vue'
@@ -26,6 +27,7 @@ const routes=[
  {path:'/catalog',redirect:{path:'/',hash:'#directions'}},{path:'/opportunities',component:Opportunities},{path:'/institutions/:id',component:Institution},
  {path:'/dashboard',component:Dashboard},{path:'/compare',component:Compare},
  {path:'/login',component:Login},
+ {path:'/history',component:History},
  {path:'/:catchAll(.*)',redirect:'/'}
 ]
 const pinia=createPinia()
