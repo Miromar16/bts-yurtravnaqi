@@ -7,7 +7,8 @@ const store = useApp()
 const t = (ru: string, uz: string, en: string) => store.lang === 'ru' ? ru : store.lang === 'en' ? en : modernUz(uz)
 const telegramUrl = 'https://t.me/bux_soliqtexnikum'
 const mapUrl = 'https://yandex.uz/maps/org/120973612275/'
-const mapWidget = 'https://yandex.ru/map-widget/v1/?z=16&ol=biz&oid=120973612275'
+// Coordinates from the national education quality agency's college listing.
+const mapWidget = 'https://www.openstreetmap.org/export/embed.html?bbox=64.431329%2C39.748604%2C64.440329%2C39.752604&layer=mapnik&marker=39.750604%2C64.435829'
 const instagramUrl = (() => {
   try {
     const url = new URL(import.meta.env.VITE_INSTAGRAM_URL || '')
@@ -52,7 +53,7 @@ const instagramUrl = (() => {
           <a class="bst-map-link" :href="mapUrl" target="_blank" rel="noopener noreferrer">{{ t('Открыть в Яндекс Картах', 'Yandex Xaritalarda ochish', 'Open in Yandex Maps') }}<ArrowUpRight :size="17" aria-hidden="true" /></a>
         </div>
         <div class="bst-map-frame">
-          <iframe :src="mapWidget" :title="t('Бухарский налоговый техникум на Яндекс Картах', 'Buxoro soliq texnikumi Yandex Xaritalarda', 'Bukhara Tax Technical College on Yandex Maps')" loading="lazy" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+          <iframe :src="mapWidget" :title="t('Бухарский налоговый техникум на OpenStreetMap', 'Buxoro soliq texnikumi OpenStreetMap xaritasida', 'Bukhara Tax Technical College on OpenStreetMap')" loading="lazy" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
         </div>
       </section>
       <section class="bst-footer-social" aria-labelledby="bst-footer-social-title">
