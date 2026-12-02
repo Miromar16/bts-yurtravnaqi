@@ -1,141 +1,160 @@
 <script setup lang="ts">
-import {onBeforeUnmount,onMounted,ref} from 'vue'
-import {ArrowUpRight} from 'lucide-vue-next'
-import {useApp} from '../stores/app'
-import {modernUz} from '../lib/uz'
+import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { useApp } from '../stores/app'
+import { modernUz } from '../lib/uz'
 
-/**
- * Entrance animation on each full page load of the homepage (not on SPA
- * navigation). This deliberately does not use sessionStorage: it previously
- * marked the intro as seen forever in the same tab, making it appear missing.
- * Add ?intro=1 to preview from any route, or ?intro=0 to skip the intro.
- * Keep the live page underneath so routes and app data remain intact.
- */
-const store=useApp()
-const tr=(ru:string,uz:string,en:string)=>
-  store.lang==='ru'?ru:store.lang==='en'?en:modernUz(uz)
+// Keep the existing homepage-only intro policy and explicit preview controls.
+const store = useApp()
+const tr = (ru: string, uz: string, en: string) =>
+  store.lang === 'ru' ? ru : store.lang === 'en' ? en : modernUz(uz)
 
-function shouldStart(){
-  if(typeof window==='undefined')return false
-  const mode=new URLSearchParams(window.location.search).get('intro')
-  if(mode==='0')return false
-  // Respect accessibility settings, including on an explicit replay.
-  if(window.matchMedia('(prefers-reduced-motion: reduce)').matches)return false
-  if(mode==='1')return true
-  // Only run on initial homepage loads, not on deep links to a test/report.
-  return window.location.pathname==='/' || window.location.pathname==='/index.html'
+function shouldStart() {
+  if (typeof window === 'undefined') return false
+  const mode = new URLSearchParams(window.location.search).get('intro')
+  if (mode === '0' || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return false
+  return mode === '1' || ['/', '/index.html'].includes(window.location.pathname)
 }
 
-const shown=ref(shouldStart())
-const phase=ref<'gather'|'enter'|'reveal'>('gather')
-const photo=ref(0)
-const skipButton=ref<HTMLButtonElement|null>(null)
-const photos=[
-  '/campus/campus-entrance.webp',
-  '/campus/campus-community.webp',
-  '/campus/campus-classroom.webp',
-  '/campus/campus-study.webp'
-]
-const timers:Array<ReturnType<typeof setTimeout>>=[]
-let appShell:HTMLElement|null=null
-let wasInert=false
-let previousOverflow=''
-let locked=false
+const shown = ref(shouldStart())
+const revealing = ref(false)
+const artwork = ref<HTMLImageElement | null>(null)
+const skipButton = ref<HTMLButtonElement | null>(null)
+const timers = new Set<ReturnType<typeof setTimeout>>()
+let started = false
+let locked = false
+let shell: HTMLElement | null = null
+let wasInert = false
+let previousOverflow = ''
+let previousFocus: HTMLElement | null = null
 
-function schedule(callback:()=>void,delay:number){timers.push(setTimeout(callback,delay))}
-function releaseScroll(){
-  if(locked&&typeof document!=='undefined'){
-    document.body.style.overflow=previousOverflow
-    if(appShell){
-      if(!wasInert)appShell.removeAttribute('inert')
-      appShell=null
-    }
-    locked=false
+function schedule(callback: () => void, delay: number) {
+  const timer = setTimeout(() => { timers.delete(timer); callback() }, delay)
+  timers.add(timer)
+}
+function clearTimers() {
+  for (const timer of timers) clearTimeout(timer)
+  timers.clear()
+}
+function cleanup() {
+  clearTimers()
+  if (locked) {
+    document.body.style.overflow = previousOverflow
+    if (!wasInert) shell?.removeAttribute('inert')
+    locked = false
+    if (previousFocus?.isConnected && previousFocus !== document.body) previousFocus.focus({ preventScroll: true })
+  }
+  window.removeEventListener('keydown', onKeydown)
+  document.removeEventListener('visibilitychange', onVisibility)
+}
+function finish() {
+  shown.value = false
+  cleanup()
+}
+function skip() {
+  if (!shown.value || revealing.value) return
+  clearTimers()
+  revealing.value = true
+  schedule(finish, 360)
+}
+function onLoaded() {
+  if (!shown.value || revealing.value || started) return
+  started = true
+  // The source animation has been accelerated to about 5.5 seconds.
+  schedule(skip, 5480)
+}
+function onKeydown(event: KeyboardEvent) {
+  if (event.key === 'Escape') skip()
+  if (event.key === 'Tab' && shown.value) {
+    event.preventDefault()
+    skipButton.value?.focus({ preventScroll: true })
   }
 }
-function finish(){
-  if(!shown.value)return
-  for(const timer of timers)clearTimeout(timer)
-  timers.length=0
-  shown.value=false
-  releaseScroll()
-  window.removeEventListener('keydown',onKeydown)
-  document.removeEventListener('visibilitychange',onVisibility)
-}
-function skip(){
-  if(!shown.value)return
-  for(const timer of timers)clearTimeout(timer)
-  timers.length=0
-  phase.value='reveal'
-  schedule(finish,260)
-}
-function onKeydown(event:KeyboardEvent){if(event.key==='Escape')skip()}
-function onVisibility(){if(document.hidden)finish()}
+function onVisibility() { if (document.hidden) finish() }
 
-onMounted(()=>{
-  if(!shown.value)return
-  previousOverflow=document.body.style.overflow
-  document.body.style.overflow='hidden'
-  appShell=document.querySelector('.app-shell')
-  wasInert=!!appShell?.hasAttribute('inert')
-  appShell?.setAttribute('inert','')
-  locked=true
-  window.addEventListener('keydown',onKeydown)
-  document.addEventListener('visibilitychange',onVisibility)
-  skipButton.value?.focus({preventScroll:true})
-  schedule(()=>{photo.value=1},760)
-  schedule(()=>{photo.value=2},1440)
-  schedule(()=>{photo.value=3},2100)
-  schedule(()=>{phase.value='enter'},2580)
-  schedule(()=>{phase.value='reveal'},3420)
-  schedule(finish,4150)
+onMounted(() => {
+  if (!shown.value) return
+  previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null
+  previousOverflow = document.body.style.overflow
+  document.body.style.overflow = 'hidden'
+  shell = document.querySelector('.app-shell')
+  wasInert = !!shell?.hasAttribute('inert')
+  shell?.setAttribute('inert', '')
+  locked = true
+  window.addEventListener('keydown', onKeydown)
+  document.addEventListener('visibilitychange', onVisibility)
+  skipButton.value?.focus({ preventScroll: true })
+  // Never trap the visitor behind an unavailable/slow image.
+  schedule(skip, 7500)
+  if (artwork.value?.complete) {
+    if (artwork.value.naturalWidth) onLoaded()
+    else skip()
+  }
 })
-onBeforeUnmount(()=>{
-  for(const timer of timers)clearTimeout(timer)
-  timers.length=0
-  releaseScroll()
-  if(typeof window!=='undefined')window.removeEventListener('keydown',onKeydown)
-  if(typeof document!=='undefined')document.removeEventListener('visibilitychange',onVisibility)
-})
+onBeforeUnmount(cleanup)
 </script>
 
 <template>
   <Teleport to="body">
-    <div v-if="shown" class="bst-portal-intro" :class="`bst-portal-intro--${phase}`" role="dialog" aria-modal="true" :aria-label="tr('Вступительная анимация BST YURT RAVNAQI','BST YURT RAVNAQI kirish animatsiyasi','BST YURT RAVNAQI opening animation')">
-      <div class="bst-portal-grain" aria-hidden="true"></div>
-      <div class="bst-portal-starfield" aria-hidden="true">
-        <span v-for="i in 16" :key="i" class="bst-portal-star" :style="{left:`${(i*43)%93+3}%`,top:`${(i*37)%88+5}%`,animationDelay:`-${i*.21}s`}"></span>
-      </div>
-      <div class="bst-portal-topbar">
-        <div class="bst-portal-identity"><img src="/bst-logo.jpg" alt=""/><span><strong>BST <b>YURT RAVNAQI</b></strong><small>BUXORO SOLIQ TEXNIKUMI</small></span></div>
-        <button ref="skipButton" type="button" class="bst-portal-skip" @click="skip">{{tr('Пропустить','Ötkazib yuborish','Skip intro')}} <ArrowUpRight :size="16"/></button>
-      </div>
-      <div class="bst-portal-stage" aria-hidden="true">
-        <div class="bst-portal-visual">
-          <div class="bst-portal-aura"></div>
-          <div class="bst-portal-ring bst-portal-ring--outer"></div>
-          <div class="bst-portal-ring bst-portal-ring--spun"></div>
-          <div class="bst-portal-ring bst-portal-ring--inner"></div>
-          <div class="bst-portal-orbit bst-portal-orbit--one"></div>
-          <div class="bst-portal-orbit bst-portal-orbit--two"></div>
-          <div class="bst-portal-window">
-            <img v-for="(src,i) in photos" :key="src" :src="src" :class="{'is-visible':i===photo}" alt="" :fetchpriority="i===0?'high':'auto'"/>
-            <div class="bst-portal-window-tint"></div>
-            <img class="bst-portal-window-mark" src="/campus/bst-watermark.png" alt=""/>
-          </div>
-          <div class="bst-portal-arc bst-portal-arc--one"></div>
-          <div class="bst-portal-arc bst-portal-arc--two"></div>
-          <div class="bst-portal-tick bst-portal-tick--north"></div>
-          <div class="bst-portal-tick bst-portal-tick--south"></div>
-        </div>
-      </div>
-      <div class="bst-portal-caption">
-        
-        <h2>{{tr('НАЧНИТЕ СВОЁ БУДУЩЕЕ ВМЕСТЕ С НАМИ.','KELAJAGINGIZNI BIZ BILAN BOŞLANG','START YOUR FUTURE WITH US.')}}</h2>
-        <p>{{tr('Откройте свой путь в образовании.','Ta’limdagi öz yölingizni kashf eting.','Discover your path in education.')}}</p>
-        <span class="bst-portal-progress"><i></i></span>
-      </div>
-      
+    <div v-if="shown" class="bst-logo-intro" :class="{ 'is-revealing': revealing }"
+      role="dialog" aria-modal="true"
+      :aria-label="tr('Вступительная анимация BST', 'BST kirish animatsiyasi', 'BST opening animation')">
+      <img ref="artwork" class="bst-logo-intro__artwork" src="/campus/bst-logo-intro.webp"
+        width="680" height="440" alt="Buxoro Soliq Texnikumi" fetchpriority="high"
+        loading="eager" @load="onLoaded" @error="skip" />
+      <button ref="skipButton" class="bst-logo-intro__skip" type="button" @click="skip">
+        {{ tr('Пропустить', 'O‘tkazib yuborish', 'Skip intro') }} <span aria-hidden="true">↗</span>
+      </button>
     </div>
   </Teleport>
 </template>
+
+<style scoped>
+.bst-logo-intro {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: grid;
+  place-items: center;
+  background: #0b0b49;
+  overflow: hidden;
+  opacity: 1;
+  transition: opacity 340ms ease;
+  isolation: isolate;
+}
+.bst-logo-intro.is-revealing { opacity: 0; pointer-events: none; }
+.bst-logo-intro__artwork {
+  display: block;
+  width: min(680px, 82vw, 115vh);
+  height: auto;
+  max-height: 76vh;
+  object-fit: contain;
+  /* Blend the compressed image's outer pixels into the fullscreen background. */
+  mask-image: linear-gradient(to right, transparent, black 2%, black 98%, transparent), linear-gradient(to bottom, transparent, black 2%, black 98%, transparent);
+  mask-composite: intersect;
+}
+.bst-logo-intro__skip {
+  position: absolute;
+  top: max(24px, env(safe-area-inset-top));
+  right: max(24px, env(safe-area-inset-right));
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  border: 1px solid rgba(212, 175, 55, .48);
+  background: transparent;
+  color: #f3f2eb;
+  padding: 12px 17px;
+  min-height: 44px;
+  font: 600 12px/1.4 Manrope, system-ui, sans-serif;
+  cursor: pointer;
+  transition: background .2s, color .2s;
+}
+.bst-logo-intro__skip:hover { background: #d4af37; color: #080c35; }
+.bst-logo-intro__skip:focus-visible { outline: 2px solid #d4af37; outline-offset: 4px; }
+@media (max-width: 600px) {
+  .bst-logo-intro__artwork { width: min(92vw, 115vh); }
+  .bst-logo-intro__skip { top: max(16px, env(safe-area-inset-top)); right: max(16px, env(safe-area-inset-right)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bst-logo-intro { transition: none; }
+}
+</style>
