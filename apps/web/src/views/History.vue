@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import { ArrowUpRight, BookOpen, CalendarDays, Landmark, UserRound } from 'lucide-vue-next'
+import { ArrowUpRight, ArrowDown, BookOpen, Landmark, UserRound } from 'lucide-vue-next'
 import { useApp } from '../stores/app'
 import { modernUz } from '../lib/uz'
 
 type LocalText = { ru: string; uz: string; en: string }
-type Director = { id: number; name: LocalText; period: LocalText; current?: boolean }
+type Director = { id: number; name: LocalText; period: LocalText; current?: boolean; photo?: string; era: string }
 const store = useApp()
 const t = (ru: string, uz: string, en: string) =>
   store.lang === 'ru' ? ru : store.lang === 'en' ? en : modernUz(uz)
@@ -12,11 +12,11 @@ const local = (value: LocalText) => t(value.ru, value.uz, value.en)
 // Names are kept separate from the display-text normalizer. Latin spellings
 // are transliterations of the supplied Cyrillic names; confirm against personnel records.
 const directors: Director[] = [
-  { id: 1, name: { ru: 'Бобохуджаев Амрулло Абдуллоевич', uz: 'Boboxo‘jayev Amrullo Abdulloyevich', en: 'Bobokhudjaev Amrullo Abdulloevich' }, period: { ru: 'Май 2000 — июнь 2001', uz: '2000-yil may — 2001-yil iyun', en: 'May 2000 — June 2001' } },
-  { id: 2, name: { ru: 'Раупов Уткир Муродович', uz: 'Raupov O‘tkir Murodovich', en: 'Raupov Utkir Murodovich' }, period: { ru: 'Июнь 2001 — июль 2004', uz: '2001-yil iyun — 2004-yil iyul', en: 'June 2001 — July 2004' } },
-  { id: 3, name: { ru: 'Шарипов Бахтиер Тошмуродович', uz: 'Sharipov Baxtiyor Toshmurodovich', en: 'Sharipov Bakhtier Toshmurodovich' }, period: { ru: 'Период руководства уточняется', uz: 'Rahbarlik davri aniqlashtirilmoqda', en: 'Term of office to be confirmed' } },
-  { id: 4, name: { ru: 'Зайнуддинов Бахриддин Садриддинович', uz: 'Zaynuddinov Bahriddin Sadriddinovich', en: 'Zaynuddinov Bakhriddin Sadriddinovich' }, period: { ru: 'Февраль 2008 — март 2012', uz: '2008-yil fevral — 2012-yil mart', en: 'February 2008 — March 2012' } },
-  { id: 5, name: { ru: 'Иззатов Шухрат Шомуродович', uz: 'Izzatov Shuhrat Shomurodovich', en: 'Izzatov Shukhrat Shomurodovich' }, period: { ru: '2012 — настоящее время', uz: '2012-yildan hozirgi kungacha', en: '2012 — present' }, current: true },
+  { id: 1, era: '2000 — 2001', name: { ru: 'Бобохуджаев Амрулло Абдуллоевич', uz: 'Boboxo‘jayev Amrullo Abdulloyevich', en: 'Bobokhudjaev Amrullo Abdulloevich' }, period: { ru: 'Май 2000 — июнь 2001', uz: '2000-yil may — 2001-yil iyun', en: 'May 2000 — June 2001' } },
+  { id: 2, era: '2001 — 2004', name: { ru: 'Раупов Уткир Муродович', uz: 'Raupov O‘tkir Murodovich', en: 'Raupov Utkir Murodovich' }, period: { ru: 'Июнь 2001 — июль 2004', uz: '2001-yil iyun — 2004-yil iyul', en: 'June 2001 — July 2004' } },
+  { id: 3, era: '—', name: { ru: 'Шарипов Бахтиер Тошмуродович', uz: 'Sharipov Baxtiyor Toshmurodovich', en: 'Sharipov Bakhtier Toshmurodovich' }, period: { ru: 'Период руководства уточняется', uz: 'Rahbarlik davri aniqlashtirilmoqda', en: 'Term of office to be confirmed' } },
+  { id: 4, era: '2008 — 2012', name: { ru: 'Зайнуддинов Бахриддин Садриддинович', uz: 'Zaynuddinov Bahriddin Sadriddinovich', en: 'Zaynuddinov Bakhriddin Sadriddinovich' }, period: { ru: 'Февраль 2008 — март 2012', uz: '2008-yil fevral — 2012-yil mart', en: 'February 2008 — March 2012' } },
+  { id: 5, era: '2012 —', name: { ru: 'Иззатов Шухрат Шомуродович', uz: 'Izzatov Shuhrat Shomurodovich', en: 'Izzatov Shukhrat Shomurodovich' }, period: { ru: '2012 — настоящее время', uz: '2012-yildan hozirgi kungacha', en: '2012 — present' }, current: true, photo: '/campus/history-current-director.webp' },
 ]
 const milestones = [
   {
@@ -61,122 +61,140 @@ const milestones = [
 <template>
   <div class="bst-history">
     <section class="history-hero" aria-labelledby="history-title">
-      <div class="container history-hero-inner">
-        <div class="history-hero-copy">
-          <span class="history-eyebrow"><BookOpen :size="16" aria-hidden="true" /> {{ t('Наследие BST', 'BST merosi', 'BST heritage') }}</span>
-          <h1 id="history-title">{{ t('История техникума', 'Texnikum tarixi', 'Our history') }}</h1>
-          <p>{{ t('От основания Бухарского налогового колледжа в 2000 году до сегодняшнего дня — история становления учебного заведения и его руководителей.', '2000-yilda Buxoro soliq kolleji tashkil etilgan davrdan bugungi kungacha — ta’lim muassasasining shakllanish tarixi va uning rahbarlari.', 'From the establishment of Bukhara Tax College in 2000 to the present day — the story of the institution and its directors.') }}</p>
-          <div class="history-hero-date"><CalendarDays :size="20" aria-hidden="true" /><span>{{ t('Основан 4 мая 2000 года', '2000-yil 4-mayda tashkil etilgan', 'Established on 4 May 2000') }}</span></div>
+      <div class="container hero-layout">
+        <div class="hero-story">
+          <div class="archive-eyebrow"><Landmark :size="17" :stroke-width="1.5" aria-hidden="true" /> {{ t('Бухарский налоговый техникум', 'Buxoro soliq texnikumi', 'Bukhara Tax Technical College') }}</div>
+          <div class="hero-rule" aria-hidden="true"><span></span><i>◆</i><span></span></div>
+          <h1 id="history-title">{{ t('История', 'Texnikum', 'Our') }}<br><em>{{ t('техникума', 'tarixi', 'history') }}</em></h1>
+          <p>{{ t('От основания Бухарского налогового колледжа до сегодняшнего дня. История учебного заведения, его руководителей и преемственности поколений.', 'Buxoro soliq kolleji tashkil etilgan davrdan bugungi kungacha. Ta’lim muassasasi, uning rahbarlari va avlodlar davomiyligi tarixi.', 'From the founding of Bukhara Tax College to the present day. The story of an institution, its directors and generations.') }}</p>
+          <a class="hero-link" href="#directors-title">{{ t('Галерея руководителей', 'Rahbarlar galereyasi', 'Gallery of directors') }} <ArrowDown :size="19" :stroke-width="1.5" aria-hidden="true" /></a>
         </div>
-        <div class="history-year" aria-hidden="true"><Landmark :size="38" :stroke-width="1.35"/><strong>2000</strong><span>{{ t('Начало истории', 'Tarixning boshlanishi', 'Where it began') }}</span></div>
+        <figure class="hero-archive">
+          <div class="archive-photo"><img src="/campus/campus-entrance.webp" :alt="t('Здание Бухарского налогового техникума', 'Buxoro soliq texnikumi binosi', 'Bukhara Tax Technical College building')" fetchpriority="high" /></div>
+          <figcaption><span>{{ t('Здание техникума', 'Texnikum binosi', 'The college building') }}</span><span>BST / BUXORO</span></figcaption>
+          <div class="archive-stamp"><span>{{ t('Год основания', 'Tashkil etilgan yil', 'Founded') }}</span><strong>2000</strong><small>{{ t('4 мая', '4-may', '4 May') }}</small></div>
+        </figure>
       </div>
-    </section>
-
-    <section class="history-section container" aria-labelledby="milestones-title">
-      <div class="history-heading">
-        <span class="history-kicker">{{ t('Хронология', 'Xronologiya', 'Timeline') }}</span>
-        <h2 id="milestones-title">{{ t('Страницы истории', 'Tarix sahifalari', 'Milestones in our history') }}</h2>
-        <p>{{ t('Ключевые даты, отражённые в исторических документах.', 'Tarixiy hujjatlarda aks etgan muhim sanalar.', 'Key dates recorded in historical documents.') }}</p>
-      </div>
-      <div class="history-milestones">
-        <article v-for="(item, index) in milestones" :key="index" class="history-milestone">
-          <div class="milestone-date"><span>{{ local(item.date) }}</span><strong>{{ item.year }}</strong></div>
-          <div class="milestone-body">
-            <h3>{{ local(item.title) }}</h3>
-            <p>{{ local(item.description) }}</p>
-            <a :href="item.url" target="_blank" rel="noopener noreferrer" class="history-source">{{ local(item.label) }} · LexUZ <ArrowUpRight :size="15" aria-hidden="true" /></a>
-          </div>
-        </article>
-      </div>
-      <p class="history-archive-note">{{ t('Постановление № 178 приводится как исторический документ; оно утратило силу в 2022 году.', '178-son qaror tarixiy hujjat sifatida keltirilgan; u 2022-yilda o‘z kuchini yo‘qotgan.', 'Resolution No. 178 is cited as a historical document; it ceased to be in force in 2022.') }}</p>
+      <div class="container hero-footer"><span>BST / {{ t('Наследие', 'Meros', 'Heritage') }}</span><span>2000 — {{ t('настоящее время', 'bugungi kun', 'present') }}</span></div>
     </section>
 
     <section class="history-directors" aria-labelledby="directors-title">
       <div class="container">
-        <div class="history-heading">
-          <span class="history-kicker">{{ t('Преемственность поколений', 'Avlodlar davomiyligi', 'Continuity of leadership') }}</span>
-          <h2 id="directors-title">{{ t('Руководители техникума', 'Texnikum rahbarlari', 'Directors of the college') }}</h2>
-          <p>{{ t('Хронология руководителей с момента основания учебного заведения.', 'Ta’lim muassasasi tashkil etilgan davrdan boshlab rahbarlar xronologiyasi.', 'A chronology of the institution’s directors since its establishment.') }}</p>
-        </div>
-        <ol class="director-timeline">
+        <header class="history-heading">
+          <div><span class="history-kicker">01 / {{ t('Преемственность поколений', 'Avlodlar davomiyligi', 'Continuity of leadership') }}</span><h2 id="directors-title">{{ t('Галерея руководителей', 'Rahbarlar galereyasi', 'Gallery of directors') }}</h2></div>
+          <p>{{ t('Руководители техникума в хронологическом порядке — от основания до наших дней.', 'Texnikum rahbarlari xronologik tartibda — tashkil etilgan davrdan bugungi kungacha.', 'The college’s directors in chronological order, from its foundation to the present.') }}</p>
+        </header>
+        <ol class="director-gallery">
           <li v-for="director in directors" :key="director.id" class="director-item" :class="{ 'director-current': director.current }">
-            <div class="director-marker" aria-hidden="true">{{ String(director.id).padStart(2, '0') }}</div>
             <article class="director-card">
-              <div class="director-portrait" aria-hidden="true"><UserRound :size="37" :stroke-width="1.35" /></div>
+              <div class="portrait-frame">
+                <img v-if="director.photo" :src="director.photo" :alt="director.name[store.lang]" width="853" height="1280" loading="lazy" decoding="async" />
+                <div v-else class="portrait-placeholder">
+                  <div class="placeholder-emblem"><UserRound :size="76" :stroke-width=".9" aria-hidden="true" /></div>
+                  <span>{{ t('Фотография уточняется', 'Surat aniqlashtirilmoqda', 'Photograph pending') }}</span>
+                </div>
+                <span class="portrait-number" aria-hidden="true">{{ String(director.id).padStart(2, '0') }}</span>
+              </div>
               <div class="director-copy">
-                <div class="director-period"><CalendarDays :size="15" aria-hidden="true" />{{ local(director.period) }}</div>
+                <span class="director-role">{{ director.current ? t('Действующий директор', 'Amaldagi direktor', 'Current director') : t('Директор техникума', 'Texnikum direktori', 'Director of the college') }}</span>
+                <span class="director-era" aria-hidden="true">{{ director.era }}</span>
                 <h3>{{ director.name[store.lang] }}</h3>
-                <span v-if="director.current" class="director-status">{{ t('Действующий директор', 'Amaldagi direktor', 'Current director') }}</span>
+                <div class="director-rule" aria-hidden="true"><i></i></div>
+                <p class="director-period">{{ local(director.period) }}</p>
+                <div v-if="director.current" class="current-caption"><span></span>{{ t('Руководит техникумом с 2012 года', '2012-yildan buyon texnikumga rahbarlik qilmoqda', 'Leading the college since 2012') }}</div>
               </div>
             </article>
           </li>
         </ol>
-        <p class="history-archive-note">{{ t('Исторические сведения будут дополняться по мере изучения архивных материалов.', 'Arxiv materiallari o‘rganilishi davomida tarixiy ma’lumotlar to‘ldirib boriladi.', 'Historical information will be expanded as archival materials are reviewed.') }}</p>
+        <p class="history-archive-note">{{ t('Исторические сведения и фотографии будут дополняться по мере изучения архивных материалов.', 'Arxiv materiallari o‘rganilishi davomida tarixiy ma’lumotlar va suratlar to‘ldirib boriladi.', 'Historical information and photographs will be added as archival materials are reviewed.') }}</p>
+      </div>
+    </section>
+
+    <section class="history-milestones" aria-labelledby="milestones-title">
+      <div class="container">
+        <header class="history-heading"><div><span class="history-kicker">02 / {{ t('Исторические документы', 'Tarixiy hujjatlar', 'Historical documents') }}</span><h2 id="milestones-title">{{ t('Страницы истории', 'Tarix sahifalari', 'Milestones in our history') }}</h2></div><p>{{ t('Ключевые даты, отражённые в исторических документах.', 'Tarixiy hujjatlarda aks etgan muhim sanalar.', 'Key dates recorded in historical documents.') }}</p></header>
+        <ol class="milestone-list">
+          <li v-for="(item, index) in milestones" :key="index" class="milestone-row">
+            <div class="milestone-date"><strong>{{ item.year }}</strong><span>{{ local(item.date) }}</span></div>
+            <div class="milestone-body"><h3>{{ local(item.title) }}</h3><p>{{ local(item.description) }}</p><a :href="item.url" target="_blank" rel="noopener noreferrer" class="history-source"><BookOpen :size="16" :stroke-width="1.5" aria-hidden="true" /> {{ local(item.label) }} · LexUZ <ArrowUpRight :size="16" aria-hidden="true" /></a></div>
+          </li>
+        </ol>
+        <p class="history-archive-note">{{ t('Постановление № 178 приводится как исторический документ; оно утратило силу в 2022 году.', '178-son qaror tarixiy hujjat sifatida keltirilgan; u 2022-yilda o‘z kuchini yo‘qotgan.', 'Resolution No. 178 is cited as a historical document; it ceased to be in force in 2022.') }}</p>
       </div>
     </section>
   </div>
 </template>
 
 <style scoped>
-.bst-history { background: #fff; color: var(--ink, #121747); }
-.history-hero { position: relative; overflow: hidden; background: radial-gradient(ellipse at 90% 10%, #292c76 0, transparent 55%), linear-gradient(130deg, #080a35, #11134f); color: #fff; }
-.history-hero-inner { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, .55fr); align-items: center; gap: clamp(28px, 6vw, 88px); padding-top: clamp(54px, 8vw, 102px); padding-bottom: clamp(54px, 8vw, 102px); }
-.history-eyebrow { display: inline-flex; align-items: center; gap: 9px; color: #f1d88d; font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: .13em; }
-.history-hero h1 { margin: 19px 0 18px; color: #fff; font-size: clamp(36px, 5vw, 66px); line-height: 1.12; }
-.history-hero-copy > p { color: #e1e3f2; max-width: 660px; font-size: clamp(15px, 1.5vw, 18px); margin-bottom: 26px; }
-.history-hero-date { display: inline-flex; align-items: center; gap: 11px; font-size: 14px; font-weight: 700; color: #f1d88d; }
-.history-year { display: grid; justify-items: center; gap: 8px; padding: 28px 18px; border: 1px solid #f1d88d45; border-radius: 20px; color: #f1d88d; background: #ffffff08; }
-.history-year strong { font-family: Manrope, sans-serif; font-size: clamp(64px, 8vw, 110px); font-weight: 800; line-height: 1.05; letter-spacing: -.07em; }
-.history-year span { color: #e3e5f4; font-size: 13px; }
-.history-section { padding-top: clamp(48px, 6vw, 84px); padding-bottom: clamp(48px, 6vw, 84px); }
-.history-heading { margin-bottom: 30px; }
-.history-kicker { display: block; color: #8b6819; font-size: 11px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; margin-bottom: 10px; }
-.history-heading h2 { font-size: clamp(28px, 3.5vw, 43px); line-height: 1.2; margin: 0 0 10px; }
-.history-heading p { color: #616a83; font-size: 15px; margin: 0; }
-.history-milestones { display: grid; gap: 14px; }
-.history-milestone { display: grid; grid-template-columns: 142px minmax(0, 1fr); border: 1px solid var(--border, #e8eaf1); border-radius: 17px; overflow: hidden; background: #fff; }
-.milestone-date { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 4px; padding: 20px 12px; background: #f7f8fc; border-right: 1px solid var(--border, #e8eaf1); }
-.milestone-date span { font-size: 12px; font-weight: 700; color: #646c86; }
-.milestone-date strong { color: var(--navy, #0b0b49); font-size: 34px; font-weight: 800; font-family: Manrope, sans-serif; line-height: 1.15; }
-.milestone-body { padding: 23px 28px; }
-.milestone-body h3 { font-size: 20px; line-height: 1.35; margin: 0 0 8px; }
-.milestone-body p { font-size: 14px; color: #515a74; margin: 0 0 12px; }
-.history-source { display: inline-flex; align-items: center; gap: 5px; color: #725614; font-size: 12px; font-weight: 800; text-decoration: underline; text-underline-offset: 3px; }
-.history-source:focus-visible { outline: 2px solid var(--navy, #0b0b49); outline-offset: 4px; }
-.history-archive-note { margin: 18px 0 0; font-size: 13px; color: #626b83; }
-.history-directors { background: var(--bg, #f7f8fc); border-top: 1px solid var(--border, #e8eaf1); padding: clamp(48px, 6vw, 84px) 0; }
-.director-timeline { list-style: none; padding: 0; margin: 0; display: grid; gap: 18px; position: relative; }
-.director-timeline::before { content: ''; position: absolute; left: 20px; top: 28px; bottom: 28px; width: 2px; background: #d9c58d; }
-.director-item { display: grid; grid-template-columns: 42px minmax(0, 1fr); gap: 20px; align-items: center; position: relative; }
-.director-marker { display: grid; place-items: center; height: 42px; width: 42px; border-radius: 50%; border: 2px solid #d9c58d; background: #fff; color: #806017; font-size: 12px; font-weight: 800; position: relative; }
-.director-card { display: flex; align-items: center; gap: 20px; min-width: 0; padding: 22px 26px; background: #fff; border: 1px solid var(--border, #e8eaf1); border-radius: 17px; }
-.director-portrait { width: 72px; height: 82px; flex-shrink: 0; display: grid; place-items: center; background: #f1f2f8; color: #67708d; border-radius: 12px; }
-.director-copy { min-width: 0; }
-.director-period { display: flex; align-items: center; gap: 7px; color: #82621a; font-size: 13px; font-weight: 700; margin-bottom: 8px; }
-.director-period svg { flex-shrink: 0; }
-.director-copy h3 { margin: 0; font-size: clamp(17px, 2vw, 23px); line-height: 1.4; overflow-wrap: anywhere; letter-spacing: -.025em; }
-.director-current .director-card { background: #fffdf7; border-color: #d9c58d; }
-.director-current .director-marker { background: var(--navy, #0b0b49); border-color: var(--navy, #0b0b49); color: #f1d88d; }
-.director-current .director-portrait { background: #f5ecd1; color: #806017; }
-.director-status { display: inline-block; margin-top: 10px; font-size: 12px; font-weight: 700; color: #6d5213; }
-@media (max-width: 700px) {
-  .history-hero-inner { grid-template-columns: 1fr; gap: 26px; }
-  .history-year { display: none; }
-  .history-milestone { grid-template-columns: 1fr; }
-  .milestone-date { flex-direction: row; justify-content: flex-start; gap: 10px; padding: 13px 18px; border-right: none; border-bottom: 1px solid var(--border, #e8eaf1); }
-  .milestone-date strong { font-size: 23px; }
-  .milestone-body { padding: 18px; }
-  .director-timeline::before { left: 15px; }
-  .director-item { grid-template-columns: 32px minmax(0, 1fr); gap: 10px; }
-  .director-marker { width: 32px; height: 32px; font-size: 10px; }
-  .director-card { gap: 12px; padding: 16px; align-items: flex-start; }
-  .director-portrait { width: 43px; height: 52px; border-radius: 8px; }
-  .director-portrait svg { width: 25px; height: 25px; }
-  .director-period { font-size: 12px; align-items: flex-start; }
-}
-@media (max-width: 420px) {
-  .bst-history .container { width: calc(100% - 30px); }
-  .director-card { display: block; }
-  .director-portrait { display: none; }
-}
+.bst-history { --history-navy: #111a35; --history-gold: #b99856; --history-paper: #f5f1e8; --history-serif: Georgia, 'Times New Roman', serif; background: var(--history-paper); color: #222a38; }
+.bst-history .container { width: min(1280px, calc(100% - 96px)); margin-inline: auto; }
+.bst-history h1, .bst-history h2, .bst-history h3 { font-family: var(--history-serif); font-weight: 500; letter-spacing: -.035em; }
+.history-hero { position: relative; isolation: isolate; overflow: hidden; color: #faf4e5; background: radial-gradient(ellipse at 82% 20%, #33405a, transparent 60%), #111a35; }
+.history-hero::before { content: ''; position: absolute; inset: 19px; border: 1px solid #c8aa6a2b; pointer-events: none; z-index: -1; }
+.hero-layout { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,.93fr); align-items: center; gap: clamp(44px,6vw,100px); padding-top: clamp(70px,8vw,126px); padding-bottom: 88px; }
+.archive-eyebrow, .history-kicker { display: flex; align-items: center; gap: 10px; color: #d9bd7f; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .17em; line-height: 1.7; }
+.hero-rule { display: flex; align-items: center; gap: 9px; margin: 26px 0; width: 112px; color: #c7a867; }
+.hero-rule span { height: 1px; flex: 1; background: currentColor; }
+.hero-rule i { font-style: normal; font-size: 10px; }
+.hero-story h1 { font-size: clamp(58px,7vw,106px); line-height: .99; color: #faf4e5; margin: 0 0 28px; }
+.hero-story h1 em { color: #dfc38a; font-style: italic; font-weight: 400; }
+.hero-story p { max-width: 570px; font-size: clamp(16px,1.5vw,20px); color: #d5d8df; line-height: 1.85; margin: 0 0 33px; }
+.hero-link { display: inline-flex; align-items: center; gap: 24px; padding: 15px 19px; border: 1px solid #c9aa69; font-size: 14px; color: #f0d9a6; font-weight: 700; transition: background .2s,color .2s; }
+.hero-link:hover { background: #dec389; color: #172039; }
+.hero-archive { position: relative; margin: 0 18px 0 0; border: 1px solid #c5a76b80; padding: 12px; }
+.archive-photo { overflow: hidden; background: #6d6c61; }
+.archive-photo img { width: 100%; height: auto; aspect-ratio: 1.05; object-fit: cover; object-position: center; filter: saturate(.74) sepia(.13); }
+.hero-archive figcaption { display: flex; justify-content: space-between; gap: 12px; padding: 15px 4px 3px; font-size: 11px; color: #d7c6a4; letter-spacing: .07em; }
+.archive-stamp { position: absolute; right: -21px; bottom: 54px; min-width: 158px; padding: 16px 19px; background: #e9d7ad; color: #20273a; outline: 1px solid #9b814e; outline-offset: -6px; text-align: center; box-shadow: 0 14px 30px #0004; }
+.archive-stamp span,.archive-stamp small { display: block; font-size: 11px; font-weight: 700; letter-spacing: .08em; }
+.archive-stamp strong { display: block; font: 500 56px/.98 var(--history-serif); margin: 7px 0; }
+.hero-footer { border-top: 1px solid #c8aa6a40; padding: 20px 0 33px; display: flex; justify-content: space-between; gap: 12px; color: #cdbd9f; text-transform: uppercase; font-size: 11px; letter-spacing: .13em; }
+.history-directors, .history-milestones { padding: clamp(68px,8vw,112px) 0; }
+.history-heading { display: grid; grid-template-columns: minmax(0,1.5fr) minmax(0,.7fr); gap: 36px; align-items: end; padding-bottom: 30px; border-bottom: 1px solid #c7b58f; margin-bottom: 42px; }
+.history-kicker { color: #82652f; margin: 0 0 15px; }
+.history-heading h2 { font-size: clamp(38px,5vw,65px); line-height: 1.06; margin: 0; color: #18223a; scroll-margin-top: 100px; }
+.history-heading p { color: #5b5b5b; font-size: 16px; line-height: 1.75; margin: 0; max-width: 410px; }
+.director-gallery { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 26px; margin: 0; padding: 0; list-style: none; }
+.director-item { min-width: 0; }
+.director-card { display: grid; grid-template-columns: minmax(0,.83fr) minmax(0,1fr); height: 100%; padding: 14px; border: 1px solid #d7c9ad; background: #fffcf5; position: relative; transition: border-color .2s, box-shadow .2s; }
+.director-card:hover { border-color: #b99856; box-shadow: 0 12px 32px #3932220a; }
+.portrait-frame { position: relative; min-width: 0; min-height: 300px; overflow: hidden; border: 1px solid #cdbb96; background: #e9e0cd; }
+.portrait-frame img { width: 100%; height: 100%; object-fit: cover; object-position: center 64%; }
+.portrait-placeholder { min-height: 300px; height: 100%; padding: 38px 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 26px; text-align: center; color: #796747; background: radial-gradient(ellipse at 50% 45%,#faf3e2,#e8dfcc 80%); outline: 1px solid #b6a37b85; outline-offset: -9px; }
+.placeholder-emblem { display: grid; place-items: center; width: 126px; height: 156px; border: 1px solid #ab946d; border-radius: 50%; }
+.portrait-placeholder > span { max-width: 160px; font: italic 15px/1.45 var(--history-serif); }
+.portrait-number { position: absolute; top: 10px; left: 10px; width: 40px; height: 40px; display: grid; place-items: center; background: #19233a; color: #f5e7c8; font: 500 19px/1 var(--history-serif); }
+.director-copy { display: flex; flex-direction: column; justify-content: center; padding: 22px 22px 22px 26px; min-width: 0; }
+.director-role { color: #80602b; font-size: 11px; line-height: 1.5; font-weight: 800; text-transform: uppercase; letter-spacing: .10em; }
+.director-era { display: block; color: #997943; font: 500 clamp(24px,2.4vw,34px)/1.1 var(--history-serif); margin: 15px 0; font-variant-numeric: lining-nums; white-space: nowrap; }
+.director-copy h3 { color: #18223a; font-size: clamp(25px,2.55vw,37px); line-height: 1.12; margin: 0; overflow-wrap: break-word; }
+.director-rule { height: 1px; background: #d3c29d; margin: 22px 0 16px; width: 72px; position: relative; }
+.director-rule i { position: absolute; width: 5px; height: 5px; transform: rotate(45deg); background: #ae8a49; right: 0; top: -2px; }
+.director-period { color: #54534f; font-size: 16px; font-weight: 500; line-height: 1.6; margin: 0; }
+.director-current { grid-column: 1 / -1; }
+.director-current .director-card { grid-template-columns: minmax(0,.9fr) minmax(0,1.1fr); gap: 18px; background: #111a35; color: #fff; border-color: #b99856; padding: 18px; }
+.director-current .portrait-frame { height: clamp(480px,49vw,645px); border-color: #b99856; }
+.director-current .director-copy { padding: clamp(32px,5vw,75px); }
+.director-current .director-role { color: #e5c687; font-size: 12px; }
+.director-current .director-era { color: #d8b977; font-size: clamp(40px,5vw,72px); margin: 25px 0; }
+.director-current h3 { color: #fff7e9; font-size: clamp(39px,5vw,69px); line-height: 1.08; }
+.director-current .director-period { color: #efe0bd; font-size: clamp(18px,2vw,23px); }
+.director-current .director-rule { background: #b9985680; width: 100px; margin: 30px 0 22px; }
+.current-caption { display: flex; align-items: center; gap: 12px; color: #c6cbd5; font-size: 15px; line-height: 1.5; margin-top: 25px; }
+.current-caption span { width: 7px; height: 7px; background: #d5b879; transform: rotate(45deg); flex-shrink: 0; }
+.history-archive-note { font: italic 16px/1.7 var(--history-serif); color: #635b50; margin: 25px 0 0; }
+.history-milestones { background: #fffdf8; border-top: 1px solid #ded2b9; }
+.milestone-list { margin: 0; padding: 0; list-style: none; }
+.milestone-row { display: grid; grid-template-columns: minmax(120px,.35fr) minmax(0,1fr); gap: clamp(24px,5vw,76px); padding: 35px 0; border-bottom: 1px solid #ded2b9; }
+.milestone-date { display: flex; flex-direction: column; gap: 7px; color: #876a36; }
+.milestone-date strong { font: 500 clamp(46px,6vw,84px)/1 var(--history-serif); letter-spacing: -.05em; }
+.milestone-date span { font-size: 15px; font-weight: 700; }
+.milestone-body h3 { font-size: clamp(27px,3.2vw,42px); line-height: 1.18; color: #18223a; margin: 0 0 12px; }
+.milestone-body p { font-size: 17px; line-height: 1.8; color: #51545b; margin: 0 0 19px; max-width: 800px; }
+.history-source { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 8px; color: #755921; font-size: 14px; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
+.hero-link:focus-visible,.history-source:focus-visible { outline: 2px solid #b99856; outline-offset: 5px; }
+@media (max-width: 1150px) { .director-card { grid-template-columns: minmax(0,.75fr) minmax(0,1fr); } .director-copy { padding: 17px; } .portrait-frame,.portrait-placeholder { min-height: 275px; } .placeholder-emblem { width: 100px; height: 128px; } }
+@media (max-width: 900px) { .bst-history .container { width: calc(100% - 48px); } .hero-layout { gap: 36px; } .hero-story h1 { font-size: clamp(47px,8vw,75px); } .director-gallery { grid-template-columns: 1fr; } .director-card { grid-template-columns: minmax(0,.65fr) minmax(0,1fr); } .director-copy { padding: 28px; } .director-copy h3 { font-size: 36px; } .portrait-frame,.portrait-placeholder { min-height: 320px; } .director-current .portrait-frame { height: 480px; } .director-current .director-copy { padding: 25px; } .director-current h3 { font-size: 43px; } }
+@media (max-width: 650px) { .bst-history .container { width: calc(100% - 36px); } .history-hero::before { inset: 8px; } .hero-layout { grid-template-columns: 1fr; padding: 50px 0 46px; gap: 36px; } .archive-eyebrow { font-size: 10px; } .hero-story h1 { font-size: clamp(53px,11vw,76px); } .hero-story p { font-size: 16px; } .hero-archive { margin-right: 12px; padding: 8px; } .archive-photo img { aspect-ratio: 1.3; } .archive-stamp { right: -13px; bottom: 45px; min-width: 125px; padding: 13px; } .archive-stamp strong { font-size: 43px; } .hero-archive figcaption,.hero-footer { font-size: 9px; letter-spacing: .06em; } .history-heading { grid-template-columns: 1fr; gap: 14px; padding-bottom: 23px; margin-bottom: 26px; } .history-heading h2 { font-size: 42px; } .history-heading p { font-size: 15px; } .director-gallery { gap: 18px; } .director-card { grid-template-columns: 1fr; padding: 10px; } .portrait-frame { min-height: 0; } .portrait-placeholder { min-height: 270px; } .director-copy { padding: 25px 19px 28px; } .director-copy h3 { font-size: 33px; } .director-era { font-size: 30px; } .director-current .director-card { grid-template-columns: 1fr; padding: 12px; gap: 0; } .director-current .portrait-frame { height: auto; aspect-ratio: .77; } .director-current .director-copy { padding: 28px 18px; } .director-current h3 { font-size: clamp(37px,9vw,48px); } .director-current .director-era { font-size: 48px; margin: 17px 0; } .milestone-row { grid-template-columns: 1fr; gap: 15px; padding: 26px 0; } .milestone-date strong { font-size: 58px; } .milestone-body h3 { font-size: 29px; } .milestone-body p { font-size: 16px; } }
+@media (prefers-reduced-motion: reduce) { .hero-link,.director-card { transition: none; } }
 </style>
