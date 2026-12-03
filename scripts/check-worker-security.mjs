@@ -5,13 +5,15 @@ import {resolve,join} from 'node:path'
 import {createRequire} from 'node:module'
 import {setTimeout} from 'node:timers/promises'
 import assert from 'node:assert/strict'
+import {createHash,randomUUID} from 'node:crypto'
 const root=resolve(import.meta.dirname,'..'),cache=resolve(root,'.cache')
 await mkdir(cache,{recursive:true})
 const folder=await mkdtemp(join(cache,'worker-security-')),persist=join(folder,'state'),config=join(folder,'wrangler.json')
 const require=createRequire(new URL('../apps/api/package.json',import.meta.url)),jwt=require('jsonwebtoken')
 const secret='isolated-worker-audit-jwt-secret-not-for-production-123456789'
-const source=JSON.parse(await readFile(resolve(root,'cloudflare/wrangler.jsonc'),'utf8'))
-source.name='bst-security-local';source.main=resolve(root,'cloudflare/worker.ts');delete source.$schema;delete source.triggers
+const frozen=process.argv.includes('--frozen')
+const source=JSON.parse(await readFile(resolve(root,frozen?'cloudflare/wrangler.frontend.jsonc':'cloudflare/wrangler.jsonc'),'utf8'))
+source.name='bst-security-local';source.main=resolve(root,frozen?'cloudflare/frozen-production/worker.js':'cloudflare/worker.ts');delete source.$schema;delete source.triggers
 source.assets={...source.assets,directory:resolve(root,'cloudflare/dist')}
 source.d1_databases=[{binding:'DB',database_name:'audit-db',database_id:'00000000-0000-0000-0000-000000000001',migrations_dir:resolve(root,'cloudflare/migrations')}]
 source.vars={NODE_ENV:'production',JWT_SECRET:secret,BST_BOT_BRIDGE_SECRET:'isolated-worker-audit-bridge-secret-not-for-production',WEB_ORIGIN:'http://127.0.0.1:3310',ADMIN_ORIGIN:'https://admin.example.test',PUBLIC_SITE_ORIGIN:'https://site.example.test',TELEGRAM_BOT_TOKEN:'',TELEGRAM_WEBHOOK_SECRET:'isolated-audit-webhook-secret',CF_ACCESS_TEAM_DOMAIN:'audit.cloudflareaccess.com',CF_ACCESS_AUD:'audit-audience',CF_ADMIN_EMAILS:'admin@example.test'}
@@ -70,20 +72,71 @@ try{
  assert.deepEqual(completed.map(r=>r.status).sort(),[200,409]);checks++
  const recommendations=await (await status('/api/recommendations/audit-assessment','GET',cookie('audit-complete-user'),200)).json()
  assert.equal(recommendations.recommendations.length,4);checks++
+ if(frozen){
+  const {admissionSchoolOptions}=await import('../apps/web/src/lib/admission-schools.ts')
+  const school=admissionSchoolOptions('region','private').find(s=>!s.other).value
+  const application={sessionId:'audit-assessment',programId:recommendations.recommendations[0].program.id,fullName:'Karimov Azizbek',birthDate:'2010-05-15',school,consent:true}
+  const applicant=cookie('audit-complete-user')
+  await status('/api/admissions','POST',undefined,401,application)
+  await status('/api/admissions','POST',cookie('audit-student'),403,application)
+  await status('/api/admissions','POST',applicant,400,{...application,school:'FAKE SCHOOL'})
+  await status('/api/admissions','POST',applicant,400,{...application,consent:false})
+  const submitted=await (await status('/api/admissions','POST',applicant,201,application)).json()
+  assert.ok(submitted.id);checks++
+  const repeated=await (await status('/api/admissions','POST',applicant,200,application)).json()
+  assert.equal(repeated.id,submitted.id);checks++
+  const adminList=await (await status('/api/admin/admissions','GET',cookie('audit-consultant','consultant'),200)).json()
+  const saved=adminList.applications.find(a=>a.id===submitted.id)
+  assert.equal(saved?.school,school);assert.equal(saved?.schoolStatus,'unspecified');checks+=2
+ }
+
+ // The frozen Worker predates the source API's privacy-preserving OTP and webhook
+ // response contract. Check its actual behavior without live Telegram credentials.
  const cooldown=await Promise.all([request('/api/auth/phone/request','POST',undefined,{phone:'+998900000000'}),request('/api/auth/phone/request','POST',undefined,{phone:'+998900000000'})])
- assert.deepEqual(cooldown.map(response=>response.status).sort(),[200,429]);checks+=2
- const unknown=await request('/api/auth/phone/request','POST',undefined,{phone:'+998909999999'})
- assert.equal(unknown.status,200);checks++
- const knownPayload=await cooldown.find(response=>response.status===200).json(),unknownPayload=await unknown.json()
- assert.equal(typeof knownPayload.requestId,'string');assert.equal(typeof unknownPayload.requestId,'string');checks++
- delete knownPayload.requestId;delete unknownPayload.requestId
- assert.deepEqual(knownPayload,unknownPayload);checks++
+ if(frozen){
+  assert.deepEqual(cooldown.map(response=>response.status).sort((a,b)=>a-b),[429,502], 'Missing Telegram token must fail delivery; concurrent resend must be throttled');checks+=2
+  await status('/api/auth/phone/request','POST',undefined,409,{phone:'+998909999999'})
+  // SQL constraint asserts that failed delivery leaves no usable OTP. Local D1 only.
+  await sql(`CREATE TABLE audit_assert_otp_cleanup (n INTEGER CHECK(n=0));
+   INSERT INTO audit_assert_otp_cleanup SELECT COUNT(*) FROM WebsitePhoneOtp WHERE userId='audit-student';
+   DROP TABLE audit_assert_otp_cleanup;`,'otp-cleanup.sql');checks++
+  // Seed a synthetic code in the isolated DB to exercise verification, not delivery.
+  const otpId=randomUUID(),code='123456',now=Date.now()
+  const digest=createHash('sha256').update(`${otpId}:${code}:${secret}`).digest('hex')
+  await sql(`INSERT INTO WebsitePhoneOtp(requestId,userId,codeHash,issuedAt,expiresAt,attempts) VALUES ('${otpId}','audit-complete-user','${digest}',${now},${now+300000},0);`,'otp-fixture.sql')
+  await status('/api/auth/phone/verify','POST',undefined,401,{requestId:otpId,code:'654321'})
+  const verified=await status('/api/auth/phone/verify','POST',undefined,200,{requestId:otpId,code})
+  const verifiedBody=await verified.json()
+  assert.equal(verifiedBody.user.id,'audit-complete-user');checks++
+  const authHeader=(verified.headers.getSetCookie?.()||[verified.headers.get('set-cookie')||'']).join('; ')
+  const newAuth=authHeader.match(/bst_auth=([^;\s,]+)/)
+  assert.ok(newAuth,'OTP verification must issue an authentication cookie');checks++
+  await status('/api/profile','GET',`bst_auth=${newAuth[1]}`,200)
+  await status('/api/auth/phone/verify','POST',undefined,401,{requestId:otpId,code})
+  console.log('PASS: missing-token handling, OTP cleanup, local synthetic OTP verification and replay rejection. Live Telegram delivery not tested.')
+ }else{
+  assert.deepEqual(cooldown.map(response=>response.status).sort(),[200,429]);checks+=2
+  const unknown=await request('/api/auth/phone/request','POST',undefined,{phone:'+998909999999'})
+  assert.equal(unknown.status,200);checks++
+  const knownPayload=await cooldown.find(response=>response.status===200).json(),unknownPayload=await unknown.json()
+  assert.equal(typeof knownPayload.requestId,'string');assert.equal(typeof unknownPayload.requestId,'string');checks++
+  delete knownPayload.requestId;delete unknownPayload.requestId
+  assert.deepEqual(knownPayload,unknownPayload);checks++
+ }
  const webhook={update_id:10001,message:{from:{id:900000099},chat:{id:900000099,type:'group'},text:'/start'}}
+ if(frozen){
+  const rejected=await fetch(base+'/api/telegram/webhook',{method:'POST',headers:{'content-type':'application/json','X-Telegram-Bot-Api-Secret-Token':'wrong-local-secret'},body:JSON.stringify(webhook)})
+  assert.equal(rejected.status,401);checks++
+ }
  for(let i=0;i<2;i++){
   const response=await fetch(base+'/api/telegram/webhook',{method:'POST',headers:{'content-type':'application/json','X-Telegram-Bot-Api-Secret-Token':'isolated-audit-webhook-secret'},body:JSON.stringify(webhook)})
   assert.equal(response.status,200)
-  const body=await response.json();assert.equal(body.duplicate===true,i===1);checks++
+  const body=await response.json()
+  if(frozen)assert.equal(body.ok,true)
+  else assert.equal(body.duplicate===true,i===1)
+  checks++
  }
+ if(frozen)console.warn('LIMITATION: frozen webhook acknowledges ignored group updates without a duplicate flag. Private-update deduplication and live Telegram delivery are not verified; the older source-only duplicate assertion is retained in non-frozen mode.')
  for(const identity of ['audit-student','audit-consultant']){
   const response=await request('/api/cf-admin/overview','GET',cookie(identity,identity.includes('consultant')?'consultant':'student'))
   assert.equal(response.status,401);checks++
@@ -97,6 +150,6 @@ try{
   const response=await fetch(base+'/api/recommendations/missing/recalculate',{method:'POST',headers:{'x-bst-request':'1','content-type':'application/json','x-forwarded-for':`198.51.100.${i}`,'x-bst-client-ip':`203.0.113.${i}`},body:'{}'})
   assert.equal(response.status,i===5?429:401);checks++
  }
- console.log(`PASS: ${checks} local Worker/D1 security checks; no remote D1 or Telegram calls.`)
+ console.log(`PASS: ${checks} local Worker/D1 checks; no remote D1 or Telegram calls. ${frozen?'See limitations above; live delivery and private webhook deduplication are not certified.':''}`)
 }catch(error){await setTimeout(300);console.error(error.message);console.error(logs);process.exitCode=1}
 finally{if(child&&child.exitCode===null){child.kill();await new Promise(resolve=>child.once('exit',resolve))}}

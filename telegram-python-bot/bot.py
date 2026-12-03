@@ -100,7 +100,7 @@ UI = {
                  "📍 Buxoro shahri, Piri Dastgir ko‘chasi, 20-uy.\n\n"
                  "Yo‘nalishlar, test va ariza uchun BST YURT RAVNAQI saytiga o‘ting.",
         "admission": "📝 <b>Qabul haqida</b>\n\nDastlab testdan o‘ting. Keyin tavsiya etilgan yo‘nalishni tanlab, "
-                     "saytda F.I.Sh., tug‘ilgan sana, maktab va maktabni bitirgan/bitirmagan holatini ko‘rsatasiz. "
+                     "saytda F.I.Sh., tug‘ilgan sana, maktabni ko‘rsatasiz. "
                      "Ariza yuborilishi qabul kafolati emas.",
         "news": "📢 E’lonlar tez orada joylashtiriladi.",
         "resources": "📚 O‘quv resurslari keyinchalik qo‘shiladi.",
@@ -131,7 +131,7 @@ UI = {
                  "📍 Бухара, улица Пири Дастгир, 20.\n\n"
                  "Каталог и тест доступны на сайте BST YURT RAVNAQI.",
         "admission": "📝 <b>Поступление</b>\n\nПосле теста выберите рекомендованную программу. В заявке на сайте "
-                     "укажите ФИО, дату рождения, школу и статус обучения. "
+                     "укажите ФИО, дату рождения, школу. "
                      "Заявка не гарантирует зачисление.",
         "news": "📢 Объявления появятся здесь позже.",
         "resources": "📚 Учебные материалы будут опубликованы позже.",
@@ -162,7 +162,7 @@ UI = {
                  "📍 20 Piri Dastgir Street, Bukhara.\n\n"
                  "Explore programs and take the BST YURT RAVNAQI assessment on the website.",
         "admission": "📝 <b>Admissions</b>\n\nTake the assessment first. Then choose a recommended program and "
-                     "provide your full name, birth date, school and school status on the website. "
+                     "provide your full name, birth date, school on the website. "
                      "Submitting an application does not guarantee admission.",
         "news": "📢 Announcements will be posted here.",
         "resources": "📚 Learning materials will be available soon.",
