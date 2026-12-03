@@ -63995,6 +63995,7 @@ app.post("/api/auth/phone/verify", limiter, asyncRoute(async (req, res) => {
   const user = await prisma.user.findUnique({ where: { id: row.userId } });
   if (!user || user.role !== "student" || !user.telegramId || !user.phoneVerifiedAt) throw bad(401, "Profil tasdiqlanmagan");
   await setAuthCookie(res, { id: user.id, role: "student", authVersion: 3 });
+  await bstTgVerifiedStage(user.id,"registered","login:"+requestId,req);
   res.json({ user: { id: user.id, phone: user.phone, role: user.role } });
 }));
 app.post("/api/auth/login", (_req, res) => res.status(410).json({ error: "Telefon raqami orqali kiring" }));
@@ -64054,6 +64055,7 @@ app.post("/api/tests/sessions", asyncRoute(async (req, res) => {
   const version2 = await prisma.testVersion.findFirst({ where: { isPublished: true }, orderBy: { version: "desc" } });
   if (!version2) throw bad(503, "Test hozir\xE7a mavjud emas");
   const session = await prisma.testSession.create({ data: { ...data, testVersionId: version2.id, userId: user.id, guestKey: null } });
+  await bstTgVerifiedStage(user.id,"test_started","test-start:"+session.id,req);
   res.status(201).json({ session });
 }));
 app.get("/api/tests/sessions/:id", asyncRoute(async (req, res) => {
@@ -64127,6 +64129,7 @@ app.post("/api/tests/sessions/:id/complete", asyncRoute(async (req, res) => {
     if (latest?.completedAt) throw bad(409, "Test allaqa\xE7on yakunlangan");
     throw bad(503, "Assessment could not be saved; retry later");
   }
+  await bstTgVerifiedStage(session.userId,"test_completed","test-complete:"+session.id,req);
   res.json({ sessionId: session.id, count: result.output.length });
 }));
 app.get("/api/recommendations/:sessionId", asyncRoute(async (req, res) => {
@@ -64553,13 +64556,13 @@ var telegramChoiceMap = BST_BOT_LANG_CHOICES;
 var telegramMenu = BST_BOT_MENU;
 var telegramText = BST_BOT_UI;
 var telegramHtml = /* @__PURE__ */ __name((s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"), "telegramHtml");
-function mainTelegramKeyboard(lang) {
+function mainTelegramKeyboard(lang, id) {
   const keys = telegramMenu[lang];
   return { inline_keyboard: [
-    [{ text: keys[0], url: telegramTestLink(lang) }, { text: keys[1], callback_data: `bst-menu:${lang}:programs` }],
+    [{ text: keys[0], url: bstTgLink("site", id, lang) }, { text: keys[1], callback_data: `bst-menu:${lang}:programs` }],
     [{ text: keys[2], callback_data: `bst-menu:${lang}:about` }, { text: keys[3], callback_data: `bst-menu:${lang}:admission` }],
     [{ text: keys[4], callback_data: `bst-menu:${lang}:news` }, { text: keys[5], callback_data: `bst-menu:${lang}:resources` }],
-    [{ text: keys[6], url: "https://t.me/SOKXIBOV" }, { text: keys[7], callback_data: `bst-menu:${lang}:language` }]
+    [{ text: keys[6], url: bstTgLink("support", id, lang) }, { text: keys[7], callback_data: `bst-menu:${lang}:language` }]
   ] };
 }
 __name(mainTelegramKeyboard, "mainTelegramKeyboard");
@@ -64668,7 +64671,7 @@ async function telegramProgramCatalog(chat, lang) {
 ${group}${p.dual ? words.dual : ""}`;
   });
   const header = records.length ? words.programs : words.programs;
-  await telegramSend(chat, header + parts.join("\n\n"), mainTelegramKeyboard(lang), true);
+  await telegramSend(chat, header + parts.join("\n\n"), mainTelegramKeyboard(lang, chat), true);
 }
 __name(telegramProgramCatalog, "telegramProgramCatalog");
 function telegramTestLink(lang) {
@@ -64682,7 +64685,7 @@ async function sendTelegramTest(chat, id, lang) {
     return;
   }
   studentOnly(user);
-  await telegramSend(chat, telegramText[lang].test_hint, { inline_keyboard: [[{ text: telegramText[lang].test_button, url: telegramTestLink(lang) }]] });
+  await telegramSend(chat, telegramText[lang].test_hint, { inline_keyboard: [[{ text: telegramText[lang].test_button, url: bstTgLink("site", id, lang) }]] });
 }
 __name(sendTelegramTest, "sendTelegramTest");
 app.post("/api/telegram/webhook", asyncRoute(async (req, res) => {
@@ -64748,15 +64751,17 @@ async function processTelegramUpdate(update) {
   const languageChoice = telegramChoiceMap[text];
   let lang = callbackLang || await telegramLanguage(id);
   if (text === "/start") {
+    await bstTgUpdateEvent(update,id,"start",sender);
     await telegramSend(chat, telegramText[lang].choose_language, languageTelegramKeyboard());
     return;
   }
   if (languageChoice) {
+    await bstTgUpdateEvent(update,id,"language_"+languageChoice,sender);
     lang = languageChoice;
     await saveTelegramLanguage(id, lang);
     const verifiedUser = await prisma.user.findUnique({ where: { telegramId: id }, select: { phone: true, phoneVerifiedAt: true } });
     if (verifiedUser?.phone && verifiedUser.phoneVerifiedAt) {
-      await telegramSend(chat, telegramText[lang].menu, mainTelegramKeyboard(lang));
+      await telegramSend(chat, telegramText[lang].menu, mainTelegramKeyboard(lang, id));
     } else {
       await telegramSend(chat, telegramText[lang].welcome, contactTelegramKeyboard(lang), true);
     }
@@ -64768,8 +64773,10 @@ async function processTelegramUpdate(update) {
     await saveTelegramLanguage(id, lang);
   }
   if (text === "/menu" || /^🏠 (Asosiy menyu|Главное меню|Main menu)$/.test(text)) {
-    await telegramSend(chat, telegramText[lang].menu, mainTelegramKeyboard(lang));
+    await bstTgUpdateEvent(update,id,"menu_opened",sender);
+    await telegramSend(chat, telegramText[lang].menu, mainTelegramKeyboard(lang, id));
   } else if (text === "/language" || selection?.action === "language") {
+    await bstTgUpdateEvent(update,id,"menu_language",sender);
     await telegramSend(chat, telegramText[lang].choose_language, languageTelegramKeyboard());
   } else if (message.contact) {
     if (String(message.contact.user_id || "") !== id) {
@@ -64784,26 +64791,32 @@ async function processTelegramUpdate(update) {
     }
     try {
       await verifyTelegramOwnContact(id, "+" + phone);
-      await telegramSend(chat, telegramText[lang].menu, mainTelegramKeyboard(lang));
+      await bstTgUpdateEvent(update,id,"contact_shared",sender);
+      await telegramSend(chat, telegramText[lang].menu, mainTelegramKeyboard(lang, id));
     } catch (e) {
       if (e.status === 403 || e.status === 409)
         await telegramSend(chat, "Bu raqam boshqa profilga bog\u2018langan. Texnikumga murojaat qiling.");
       else throw e;
     }
   } else if (text === "/test" || selection?.action === "test") {
+    await bstTgUpdateEvent(update,id,"menu_test",sender);
     await sendTelegramTest(chat, id, lang);
   } else if (selection?.action === "programs") {
+    await bstTgUpdateEvent(update,id,"menu_programs",sender);
     await telegramProgramCatalog(chat, lang);
   } else if (selection?.action === "about") {
+    await bstTgUpdateEvent(update,id,"menu_about",sender);
     await telegramSend(chat, telegramText[lang].about, { inline_keyboard: [[{ text: "\u{1F4CD} Map / Xarita / \u041A\u0430\u0440\u0442\u0430", url: "https://yandex.uz/maps/org/buxoro_soliq_texnikumi/120973612275/" }]] }, true);
   } else if (selection?.action === "admin") {
+    await bstTgUpdateEvent(update,id,"menu_admin",sender);
     await telegramSend(chat, telegramText[lang].admin, { inline_keyboard: [
-      [{ text: telegramMenu[lang][6], url: "https://t.me/SOKXIBOV" }]
+      [{ text: telegramMenu[lang][6], url: bstTgLink("support", id, lang) }]
     ] });
   } else if (selection?.action === "admission" || selection?.action === "news" || selection?.action === "resources") {
-    await telegramSend(chat, telegramText[lang][selection.action], mainTelegramKeyboard(lang), selection.action === "admission");
+    await bstTgUpdateEvent(update,id,"menu_"+selection.action,sender);
+    await telegramSend(chat, telegramText[lang][selection.action], mainTelegramKeyboard(lang, id), selection.action === "admission");
   } else {
-    await telegramSend(chat, telegramText[lang].menu, mainTelegramKeyboard(lang));
+    await telegramSend(chat, telegramText[lang].menu, mainTelegramKeyboard(lang, id));
   }
 }
 __name(processTelegramUpdate, "processTelegramUpdate");
@@ -64835,6 +64848,123 @@ Texnikum xodimlari arizani ko\u2018rib chiqishadi.`);
   await prisma.telegramApplicationNotice.updateMany({ where: { status: "sending", claimedAt: { lt: new Date(Date.now() - 5 * 6e4) }, attempts: { lt: 5 } }, data: { status: "pending" } });
 }
 __name(dispatchTelegramNotices, "dispatchTelegramNotices");
+// BST Telegram analytics restoration (2026-12-03). Isolated from authentication and admissions.
+import { createHmac as bstTgHmac } from 'node:crypto';
+const bstTgStages = {start:'started',contact_shared:'sharedContact',site_link_opened:'clickedSite',site_loaded:'openedSite',registered:'registered',test_started:'startedTest',test_completed:'completedTest'};
+const bstTgEvents = new Set([...Object.keys(bstTgStages),'menu_opened','language_uz','language_ru','language_en','menu_test','menu_programs','menu_about','menu_admission','menu_news','menu_resources','menu_admin','menu_language','support_link_opened']);
+const bstTgId = id => typeof id === 'string' && /^[0-9]{1,20}$/.test(id);
+const bstTgText = v => typeof v === 'string' ? v.slice(0,128) : null;
+async function bstTgRecord(id,event,key,sender=null) {
+  if (!bstTgId(id) || !bstTgEvents.has(event) || typeof key !== 'string' || key.length>200) return;
+  const now=Date.now();
+  try {
+    const db=workerEnv.DB;
+    const writes=[db.prepare(`INSERT INTO TelegramBotVisitor(telegramId,username,firstName,lastName,firstSeenAt,lastSeenAt) VALUES (?,?,?,?,?,?)
+      ON CONFLICT(telegramId) DO UPDATE SET username=CASE WHEN ? THEN excluded.username ELSE username END,firstName=CASE WHEN ? THEN excluded.firstName ELSE firstName END,lastName=CASE WHEN ? THEN excluded.lastName ELSE lastName END,lastSeenAt=MAX(lastSeenAt,excluded.lastSeenAt) WHERE NOT EXISTS (SELECT 1 FROM TelegramBotActivity WHERE sourceKey=?)`)
+      .bind(id,bstTgText(sender?.username),bstTgText(sender?.first_name),bstTgText(sender?.last_name),now,now,Number(!!sender),Number(!!sender),Number(!!sender),key),
+      db.prepare('INSERT OR IGNORE INTO TelegramBotActivity(telegramId,event,occurredAt,sourceKey,origin) VALUES (?,?,?,?,\'live\')').bind(id,event,now,key)];
+    if(bstTgStages[event]) writes.push(db.prepare('INSERT OR IGNORE INTO TelegramFunnelEvent(telegramId,event,occurredAt) VALUES (?,?,?)').bind(id,bstTgStages[event],now));
+    await db.batch(writes);
+  } catch { console.warn('Telegram analytics write failed'); } // Never break bot/OTP/test because of analytics.
+}
+function bstTgUpdateEvent(update,id,event,sender){
+  if(!Number.isSafeInteger(update?.update_id))return Promise.resolve();
+  return bstTgRecord(id,event,`tg:${update.update_id}:${event}`,sender);
+}
+function bstTgSign(kind,id,lang,nonce=randomUUID3()) {
+  if(!bstTgId(id)||!['uz','ru','en'].includes(lang)||String(jwtSecret||'').length<32)return null;
+  const body=Buffer.from(JSON.stringify({kind,id,lang,nonce,exp:Date.now()+7*864e5})).toString('base64url');
+  return body+'.'+bstTgHmac('sha256',jwtSecret).update('bst-tg-analytics-v1:'+body).digest('base64url');
+}
+function bstTgVerify(token,kind){
+  if(typeof token!=='string'||token.length>1024||String(jwtSecret||'').length<32)return null;
+  try {
+    const [body,signature,...rest]=token.split('.'); if(rest.length||!body||!signature)return null;
+    const actual=Buffer.from(signature,'base64url'),expected=bstTgHmac('sha256',jwtSecret).update('bst-tg-analytics-v1:'+body).digest();
+    if(actual.length!==expected.length||!timingSafeEqual2(actual,expected))return null;
+    const p=JSON.parse(Buffer.from(body,'base64url').toString());
+    return p.kind===kind&&bstTgId(p.id)&&['uz','ru','en'].includes(p.lang)&&typeof p.nonce==='string'&&/^[a-f0-9-]{36}$/.test(p.nonce)&&Number.isSafeInteger(p.exp)&&p.exp>Date.now()?p:null;
+  }catch{return null;}
+}
+function bstTgLink(kind,id,lang){
+  const token=bstTgSign(kind,id,lang);
+  return token?`https://soliqtexnikum.uz/api/telegram/${kind}-link?t=${encodeURIComponent(token)}`:kind==='support'?'https://t.me/SOKXIBOV':`https://soliqtexnikum.uz/?lang=${lang}`;
+}
+app.get('/api/telegram/site-link',asyncRoute(async(req,res)=>{
+  const p=bstTgVerify(req.query.t,'site');
+  if(!p)return res.redirect(302,'https://soliqtexnikum.uz/');
+  if(req.method==='HEAD')return res.status(204).end();
+  await bstTgRecord(p.id,'site_link_opened',`site:${p.nonce}`);
+  res.cookie('bst_tg_ref',bstTgSign('visit',p.id,p.lang,p.nonce),{httpOnly:true,secure:true,sameSite:'lax',path:'/',maxAge:7*864e5});
+  res.redirect(302,`https://soliqtexnikum.uz/?lang=${p.lang}&bst_tg=1`);
+}));
+app.get('/api/telegram/support-link',asyncRoute(async(req,res)=>{
+  const p=bstTgVerify(req.query.t,'support');
+  if(p&&req.method!=='HEAD')await bstTgRecord(p.id,'support_link_opened',`support:${p.nonce}`);
+  res.redirect(302,'https://t.me/SOKXIBOV');
+}));
+app.post('/api/telegram/site-visit',asyncRoute(async(req,res)=>{
+  const p=bstTgVerify(req.cookies?.bst_tg_ref,'visit');
+  if(p)await bstTgRecord(p.id,'site_loaded',`visit:${p.nonce}`);
+  res.status(204).end();
+}));
+async function bstTgVerifiedStage(userId,event,key,req){
+  try {
+    const p=bstTgVerify(req.cookies?.bst_tg_ref,'visit');
+    if(!p)return;
+    const user=await workerEnv.DB.prepare("SELECT telegramId FROM User WHERE id=? AND role='student' AND phoneVerifiedAt IS NOT NULL AND phone IS NOT NULL").bind(userId).first();
+    if(user?.telegramId===p.id)await bstTgRecord(p.id,event,key);
+  }catch{console.warn('Telegram analytics attribution failed');}
+}
+function bstTgPeriod(req){
+  const period=req.query.period??'7d',dur={'24h':864e5,'7d':7*864e5,'30d':30*864e5,all:0};
+  if(typeof period!=='string'||!Object.hasOwn(dur,period))throw bad(400,'Invalid period');
+  return {period,since:period==='all'?0:Date.now()-dur[period]};
+}
+function bstTgPage(req){
+  const parse=(v,def,max,min)=>{if(v===undefined)return def;if(typeof v!=='string'||!/^\d{1,9}$/.test(v)||Number(v)<min||Number(v)>max)throw bad(400,'Invalid pagination');return Number(v);};
+  const q=req.query.q??'';if(typeof q!=='string'||q.length>80)throw bad(400,'Invalid search');
+  return {offset:parse(req.query.offset,0,100000,0),limit:parse(req.query.limit,20,100,1),q:q.trim().toLowerCase()};
+}
+function bstTgAdmin(req,details=false){
+  const identity=adminServiceIdentity(req);
+  if(!identity)throw bad(401,'Admin service authentication required');
+  if(details&&identity.role!=='admin')throw bad(403,'Administrator only');
+}
+const bstTgJoin=` FROM TelegramBotVisitor v LEFT JOIN User u ON u.telegramId=v.telegramId AND u.phoneVerifiedAt IS NOT NULL AND u.role='student' `;
+const bstTgPersonFields=`v.telegramId,v.username,v.firstName,v.lastName,u.phone,v.firstSeenAt,v.lastSeenAt,(SELECT MIN(a.occurredAt) FROM TelegramBotActivity a WHERE a.telegramId=v.telegramId AND a.event='start') AS firstStartAt`;
+const bstTgSearch=`(?='' OR instr(lower(v.telegramId),?)>0 OR instr(lower(coalesce(v.username,'')),?)>0 OR instr(lower(coalesce(v.firstName,'')||' '||coalesce(v.lastName,'')),?)>0 OR instr(coalesce(u.phone,''),?)>0)`;
+const bstTgSearchArgs=q=>[q,q,q,q,q];
+app.get('/api/cf-admin/telegram-stats',asyncRoute(async(req,res)=>{
+  bstTgAdmin(req);const {period,since}=bstTgPeriod(req);
+  const {results}=await workerEnv.DB.prepare('SELECT event,COUNT(*) AS n FROM TelegramFunnelEvent WHERE occurredAt>=? GROUP BY event').bind(since).all();
+  const counts=Object.fromEntries(Object.values(bstTgStages).map(k=>[k,0]));
+  for(const r of results)if(Object.hasOwn(counts,r.event))counts[r.event]=Number(r.n);
+  res.json({period,updatedAt:new Date().toISOString(),counts});
+}));
+app.get('/api/cf-admin/telegram-users',asyncRoute(async(req,res)=>{
+  bstTgAdmin(req,true);const {period,since}=bstTgPeriod(req),{offset,limit,q}=bstTgPage(req),db=workerEnv.DB;
+  const where=` WHERE v.lastSeenAt>=? AND ${bstTgSearch}`, args=[since,...bstTgSearchArgs(q)];
+  const [total,rows]=await Promise.all([db.prepare('SELECT COUNT(*) AS n'+bstTgJoin+where).bind(...args).first(),db.prepare('SELECT '+bstTgPersonFields+bstTgJoin+where+' ORDER BY v.lastSeenAt DESC,v.telegramId LIMIT ? OFFSET ?').bind(...args,limit,offset).all()]);
+  res.json({period,total:Number(total.n),offset,limit,users:rows.results});
+}));
+app.get('/api/cf-admin/telegram-activity',asyncRoute(async(req,res)=>{
+  bstTgAdmin(req,true);const {period,since}=bstTgPeriod(req),{offset,limit,q}=bstTgPage(req),db=workerEnv.DB,event=req.query.event??'';
+  if(typeof event!=='string'||(event&&!bstTgEvents.has(event)))throw bad(400,'Invalid event');
+  const from=' FROM TelegramBotActivity a JOIN TelegramBotVisitor v ON v.telegramId=a.telegramId LEFT JOIN User u ON u.telegramId=v.telegramId AND u.phoneVerifiedAt IS NOT NULL AND u.role=\'student\' ';
+  const base=` WHERE a.occurredAt>=? AND ${bstTgSearch}`,where=base+" AND (?='' OR a.event=?)",args=[since,...bstTgSearchArgs(q)],filtered=[...args,event,event];
+  const [total,rows,summary]=await Promise.all([db.prepare('SELECT COUNT(*) AS n'+from+where).bind(...filtered).first(),db.prepare('SELECT a.id,a.telegramId,a.event,a.occurredAt,a.origin,v.username,v.firstName,v.lastName,u.phone'+from+where+' ORDER BY a.occurredAt DESC,a.id DESC LIMIT ? OFFSET ?').bind(...filtered,limit,offset).all(),db.prepare('SELECT a.event,COUNT(*) AS total,COUNT(DISTINCT a.telegramId) AS uniqueUsers'+from+base+' GROUP BY a.event ORDER BY total DESC,a.event').bind(...args).all()]);
+  res.json({period,total:Number(total.n),offset,limit,events:rows.results,byEvent:summary.results});
+}));
+app.get('/api/cf-admin/telegram-users/:id/activity',asyncRoute(async(req,res)=>{
+  bstTgAdmin(req,true);const id=req.params.id;if(!bstTgId(id))throw bad(400,'Invalid Telegram ID');
+  const {period,since}=bstTgPeriod(req),{offset,limit}=bstTgPage(req),db=workerEnv.DB;
+  const user=await db.prepare('SELECT '+bstTgPersonFields+bstTgJoin+' WHERE v.telegramId=?').bind(id).first();if(!user)throw bad(404,'Telegram user not found');
+  const [total,rows]=await Promise.all([db.prepare('SELECT COUNT(*) AS n FROM TelegramBotActivity WHERE telegramId=? AND occurredAt>=?').bind(id,since).first(),db.prepare('SELECT id,event,occurredAt,origin FROM TelegramBotActivity WHERE telegramId=? AND occurredAt>=? ORDER BY occurredAt DESC,id DESC LIMIT ? OFFSET ?').bind(id,since,limit,offset).all()]);
+  res.json({period,total:Number(total.n),offset,limit,user,events:rows.results});
+}));
+// End BST Telegram analytics restoration.
+
 app.use((_req, res) => {
   res.status(404).json({ error: "Sahifa topilmadi" });
 });

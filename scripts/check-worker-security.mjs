@@ -5,18 +5,19 @@ import {resolve,join} from 'node:path'
 import {createRequire} from 'node:module'
 import {setTimeout} from 'node:timers/promises'
 import assert from 'node:assert/strict'
-import {createHash,randomUUID} from 'node:crypto'
+import {createHash,createHmac,randomUUID} from 'node:crypto'
 const root=resolve(import.meta.dirname,'..'),cache=resolve(root,'.cache')
 await mkdir(cache,{recursive:true})
 const folder=await mkdtemp(join(cache,'worker-security-')),persist=join(folder,'state'),config=join(folder,'wrangler.json')
 const require=createRequire(new URL('../apps/api/package.json',import.meta.url)),jwt=require('jsonwebtoken')
 const secret='isolated-worker-audit-jwt-secret-not-for-production-123456789'
 const frozen=process.argv.includes('--frozen')
+const serviceSecret='isolated-test-admin-service-key-not-for-production' 
 const source=JSON.parse(await readFile(resolve(root,frozen?'cloudflare/wrangler.frontend.jsonc':'cloudflare/wrangler.jsonc'),'utf8'))
 source.name='bst-security-local';source.main=resolve(root,frozen?'cloudflare/frozen-production/worker.js':'cloudflare/worker.ts');delete source.$schema;delete source.triggers
 source.assets={...source.assets,directory:resolve(root,'cloudflare/dist')}
 source.d1_databases=[{binding:'DB',database_name:'audit-db',database_id:'00000000-0000-0000-0000-000000000001',migrations_dir:resolve(root,'cloudflare/migrations')}]
-source.vars={NODE_ENV:'production',JWT_SECRET:secret,BST_BOT_BRIDGE_SECRET:'isolated-worker-audit-bridge-secret-not-for-production',WEB_ORIGIN:'http://127.0.0.1:3310',ADMIN_ORIGIN:'https://admin.example.test',PUBLIC_SITE_ORIGIN:'https://site.example.test',TELEGRAM_BOT_TOKEN:'',TELEGRAM_WEBHOOK_SECRET:'isolated-audit-webhook-secret',CF_ACCESS_TEAM_DOMAIN:'audit.cloudflareaccess.com',CF_ACCESS_AUD:'audit-audience',CF_ADMIN_EMAILS:'admin@example.test'}
+source.vars={ADMIN_SERVICE_SECRET:serviceSecret,NODE_ENV:'production',JWT_SECRET:secret,BST_BOT_BRIDGE_SECRET:'isolated-worker-audit-bridge-secret-not-for-production',WEB_ORIGIN:'http://127.0.0.1:3310',ADMIN_ORIGIN:'https://admin.example.test',PUBLIC_SITE_ORIGIN:'https://site.example.test',TELEGRAM_BOT_TOKEN:'',TELEGRAM_WEBHOOK_SECRET:'isolated-audit-webhook-secret',CF_ACCESS_TEAM_DOMAIN:'audit.cloudflareaccess.com',CF_ACCESS_AUD:'audit-audience',CF_ADMIN_EMAILS:'admin@example.test'}
 await writeFile(config,JSON.stringify(source,null,2))
 const cli=resolve(root,'node_modules/wrangler/bin/wrangler.js')
 const env={...process.env,WRANGLER_SEND_METRICS:'false'}
@@ -137,6 +138,27 @@ try{
   checks++
  }
  if(frozen)console.warn('LIMITATION: frozen webhook acknowledges ignored group updates without a duplicate flag. Private-update deduplication and live Telegram delivery are not verified; the older source-only duplicate assertion is retained in non-frozen mode.')
+ if(frozen){
+  const staffToken=role=>jwt.sign({sub:role,role},serviceSecret,{issuer:'bst-navigator-admin',audience:'bst-navigator',expiresIn:60});
+  const staffGet=(path,role)=>fetch(base+path,{headers:role?{'X-BST-Admin-Token':staffToken(role)}:{},signal:AbortSignal.timeout(20000)});
+  const stats='/api/cf-admin/telegram-stats?period=all',users='/api/cf-admin/telegram-users?period=all',activity='/api/cf-admin/telegram-activity?period=all';
+  for(const path of [stats,users,activity,'/api/cf-admin/telegram-users/800000001/activity']){assert.equal((await staffGet(path,null)).status,401);checks++}
+  assert.equal((await staffGet(stats,'director')).status,200);checks++;
+  for(const path of [users,activity,'/api/cf-admin/telegram-users/800000001/activity']){assert.equal((await staffGet(path,'director')).status,403);checks++}
+  // Sign a synthetic referral locally. Fetch redirects manually: no external site or Telegram calls.
+  const referral=Buffer.from(JSON.stringify({kind:'site',id:'800000001',lang:'uz',nonce:randomUUID(),exp:Date.now()+60000})).toString('base64url');
+  const token=referral+'.'+createHmac('sha256',secret).update('bst-tg-analytics-v1:'+referral).digest('base64url');
+  const link=await fetch(base+'/api/telegram/site-link?t='+encodeURIComponent(token),{redirect:'manual'});
+  assert.equal(link.status,302);checks++;
+  const refCookie=(link.headers.getSetCookie?.()||[link.headers.get('set-cookie')||'']).join('; ').match(/bst_tg_ref=([^;, ]+)/);
+  assert.ok(refCookie);checks++;
+  for(let i=0;i<2;i++)await status('/api/telegram/site-visit','POST','bst_tg_ref='+refCookie[1],204,{});
+  const data=await (await staffGet(stats,'admin')).json();assert.equal(data.counts.clickedSite,1);assert.equal(data.counts.openedSite,1);checks+=2;
+  const listed=await (await staffGet(users,'admin')).json();assert.ok(listed.users.some(u=>u.telegramId==='800000001'&&u.phone==='+998900000000'));checks++;
+  const events=await (await staffGet(activity,'admin')).json();assert.equal(events.events.filter(e=>e.event==='site_loaded').length,1);checks++;
+  const history=await (await staffGet('/api/cf-admin/telegram-users/800000001/activity?period=all','admin')).json();assert.equal(history.total,2);checks++;
+  console.log('PASS: Telegram analytics HTTP routes, signed referral, verified phone join, director restriction and duplicate visit rejection.');
+ }
  for(const identity of ['audit-student','audit-consultant']){
   const response=await request('/api/cf-admin/overview','GET',cookie(identity,identity.includes('consultant')?'consultant':'student'))
   assert.equal(response.status,401);checks++
