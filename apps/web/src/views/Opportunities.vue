@@ -197,7 +197,7 @@ function hideBrokenLogo(event:Event){const img=event.target as HTMLImageElement;
 
   <section class="bst-op-universities" id="universities">
    <div class="container">
-     <div class="bst-op-heading"><div><h2>{{t('КУДА МОЖНО ПОСТУПАТЬ?','QAYSI UNIVERSITETLARGA TOPSHIRISH MUMKIN?','WHICH UNIVERSITIES CAN YOU EXPLORE?')}}</h2></div><p>{{t('Список обновлён: добавлены Ташкентский государственный экономический университет и университеты Бухарской области. Это навигационная подборка, а не гарантия поступления.', 'Ro‘yxat yangilandi: Toshkent davlat iqtisodiyot universiteti va Buxoro viloyatidagi universitetlar qo‘shildi. Bu yo‘naltiruvchi tanlov bo‘lib, qabul kafolati emas.', 'The list has been updated with Tashkent State University of Economics and universities in Bukhara region. It is a navigation list, not an admission guarantee.')}}</p></div>
+     <div class="bst-op-heading"><div><h2>{{t('КУДА МОЖНО ПОСТУПАТЬ?','QAYSI UNIVERSITETLARGA TOPSHIRISH MUMKIN?','WHICH UNIVERSITIES CAN YOU EXPLORE?')}}</h2></div></div>
      <div class="bst-op-directory-tools">
        <label class="bst-op-search"><Search :size="18"/><input v-model="query" type="search" :placeholder="t('Найти университет, направление или город…','Universitet, yo‘nalish yoki shaharni izlang…','Search universities, subjects or cities…')" :aria-label="t('Поиск университетов','Universitet qidiruvi','Search universities')"/></label>
        <label class="bst-op-city-select"><Building2 :size="17"/><select v-model="selectedCity" :aria-label="t('Город','Shahar','City')"><option value="all">{{t('Все города','Barcha shaharlar','All cities')}}</option><option v-for="(label,city) in cityLabels" :key="city" :value="city">{{text(label)}}</option></select></label>
