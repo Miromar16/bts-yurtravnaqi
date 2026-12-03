@@ -5,17 +5,28 @@ import {X,Send,CheckCircle2,ShieldCheck,GraduationCap} from 'lucide-vue-next'
 import {post} from '../lib/api'
 import {useApp} from '../stores/app'
 import {isPlausibleFullName,normalizePersonName} from '../../../../shared/person-name'
-import {BUKHARA_SCHOOLS,OTHER_SCHOOL,isKnownSchool,schoolLabel} from '../../../../shared/bukhara-schools'
+import {admissionSchoolOptions,admissionSchoolName,schoolAreaLabel,type AdmissionSchoolRegion,type AdmissionSchoolType} from '../../../../shared/bukhara-schools'
 
 const props=defineProps<{programId:string;sessionId:string;direction:string;grade:number}>()
 const emit=defineEmits<{close:[];submitted:[id:string]}>()
 const store=useApp()
 const t=(ru:string,uz:string,en:string)=>store.lang==='ru'?ru:store.lang==='en'?en:uz
-const data=reactive({fullName:'',birthDate:'',school:'',schoolStatus:'studying' as 'studying'|'graduated',consent:false})
+const data=reactive({fullName:'',birthDate:'',school:'',consent:false})
 const saving=ref(false),done=ref(false),error=ref(''),id=ref('')
-const fieldErrors=reactive({fullName:'',birthDate:'',school:'',schoolStatus:'',consent:''})
+const fieldErrors=reactive({fullName:'',birthDate:'',school:'',consent:''})
 const early=computed(()=>props.grade<9||props.grade===10)
-const displaySchool=(school:string)=>schoolLabel(school,store.lang)
+const region=ref<AdmissionSchoolRegion|''>('')
+const schoolType=ref<AdmissionSchoolType|''>('')
+const schools=computed(()=>region.value&&schoolType.value?admissionSchoolOptions(region.value,schoolType.value):[])
+const schoolGroups=computed(()=>{
+ const groups=new Map<string,typeof schools.value>()
+ for(const school of schools.value){
+  const group=groups.get(school.area)||[]
+  group.push(school);groups.set(school.area,group)
+ }
+ return [...groups.entries()]
+})
+function resetSchool(){data.school='';fieldErrors.school=''}
 function onFullNameInput(event:Event){
  const input=event.target as HTMLInputElement
  const cleaned=input.value.replace(/[^\p{L}\p{M}\s'’‘ʻʼ-]/gu,'').slice(0,120)
@@ -35,7 +46,7 @@ async function submit(){
   error.value=fieldErrors.fullName
   return
  }
- if(!isKnownSchool(data.school)){
+ if(!schools.value.some(school=>school.value===data.school)){
   fieldErrors.school=t('Выберите школу из списка.','Maktabni ro‘yxatdan tanlang.','Please select a school from the list.')
   error.value=fieldErrors.school
   return
@@ -54,7 +65,6 @@ async function submit(){
    if(invalid.fullName?.length)fieldErrors.fullName=t('Укажите фамилию и имя (отчество необязательно).','Familiya va ismingizni kiriting (otasining ismi shart emas).','Enter your surname and first name (middle name optional).')
    if(invalid.birthDate?.length)fieldErrors.birthDate=t('Укажите дату рождения.','Tug‘ilgan sanani kiriting.','Enter your date of birth.')
    if(invalid.school?.length)fieldErrors.school=t('Выберите школу из списка.','Maktabni ro‘yxatdan tanlang.','Select your school from the list.')
-   if(invalid.schoolStatus?.length)fieldErrors.schoolStatus=t('Выберите статус обучения.','O‘qish holatini tanlang.','Select your school status.')
    if(invalid.consent?.length)fieldErrors.consent=t('Для отправки заявки необходимо согласие.','Ariza yuborish uchun rozilik kerak.','Consent is required to submit.')
    error.value=t('Проверьте выделенные поля.','Belgilangan maydonlarni tekshiring.','Check the highlighted fields.')
   }else{
@@ -98,25 +108,28 @@ async function submit(){
             <input v-model="data.birthDate" type="date" required :max="maxDate" @input="fieldErrors.birthDate=''"/>
             <small v-if="fieldErrors.birthDate" class="error-text" role="alert">{{fieldErrors.birthDate}}</small>
           </label>
+          <label>{{t('Где находится ваша школа?','Maktabingiz qayerda joylashgan?','Where is your school located?')}}
+            <select v-model="region" required @change="resetSchool">
+              <option value="" disabled>{{t('Выберите город или область','Hududni tanlang','Select a location')}}</option>
+              <option value="city">{{t('Город Бухара','Buxoro shahri','Bukhara city')}}</option>
+              <option value="region">{{t('Бухарская область (кроме города Бухары)','Buxoro viloyati (Buxoro shahridan tashqari)','Bukhara region (outside Bukhara city)')}}</option>
+            </select>
+          </label>
+          <label>{{t('Тип школы','Maktab turi','School type')}}
+            <select v-model="schoolType" required :disabled="!region" @change="resetSchool">
+              <option value="" disabled>{{t('Выберите тип школы','Maktab turini tanlang','Select school type')}}</option>
+              <option value="public">{{t('Государственная школа','Davlat maktabi','Public school')}}</option>
+              <option value="private">{{t('Частная школа','Xususiy maktab','Private school')}}</option>
+            </select>
+          </label>
           <label>{{t('Выберите вашу школу','Maktabingizni tanlang','Select your school')}}
-            <select v-model="data.school" required @change="fieldErrors.school=''">
+            <select v-model="data.school" required :disabled="!region||!schoolType" @change="fieldErrors.school=''">
               <option value="" disabled>{{t('Выберите школу','Maktabni tanlang','Select a school')}}</option>
-              <optgroup :label="t('Обычные школы Бухары','Buxoro shahar umumta’lim maktablari','Bukhara public schools')">
-                <option v-for="school in BUKHARA_SCHOOLS.filter((name)=>/^\d+-sonli/.test(name))" :key="school" :value="school">{{displaySchool(school)}}</option>
+              <optgroup v-for="[area,entries] in schoolGroups" :key="area" :label="schoolAreaLabel(area,store.lang)">
+                <option v-for="school in entries" :key="school.value" :value="school.value">{{admissionSchoolName(school,store.lang)}}</option>
               </optgroup>
-              <optgroup :label="t('Специализированные и частные школы','Ixtisoslashtirilgan va xususiy maktablar','Specialist and private schools')">
-                <option v-for="school in BUKHARA_SCHOOLS.filter((name)=>!/^\d+-sonli/.test(name))" :key="school" :value="school">{{displaySchool(school)}}</option>
-              </optgroup>
-              <option :value="OTHER_SCHOOL">{{t('Другая школа (нет в списке)','Boshqa maktab (ro‘yxatda yo‘q)','Other school (not listed)')}}</option>
             </select>
             <small v-if="fieldErrors.school" class="error-text" role="alert">{{fieldErrors.school}}</small>
-          </label>
-          <label>{{t('Статус обучения','O‘qish holati','School status')}}
-            <select v-model="data.schoolStatus" required>
-              <option value="studying">{{t('Учусь в школе','Maktabda o‘qiyman','Currently studying')}}</option>
-              <option value="graduated">{{t('Окончил(а) школу','Maktabni bitirganman','Graduated')}}</option>
-            </select>
-            <small v-if="fieldErrors.schoolStatus" class="error-text" role="alert">{{fieldErrors.schoolStatus}}</small>
           </label>
           <label class="consent"><input v-model="data.consent" type="checkbox" required/><span>{{t('Согласен(на) на обработку фамилии, имени, даты рождения, школы и телефона только для рассмотрения заявки. Если я несовершеннолетний(ая), согласие получено от родителя или законного представителя.','Arizani ko‘rib chiqish uchun familiyam, ismim, tug‘ilgan sana, maktab va telefon ma’lumotlarimni qayta ishlashga roziman. Voyaga yetmagan bo‘lsam, ota-onam yoki qonuniy vakilim rozilik bergan.','I consent to processing my surname, first name, birth date, school and phone solely for reviewing this application. If I am a minor, I have parental or guardian permission.')}}</span></label>
           <small v-if="fieldErrors.consent" class="error-text" role="alert">{{fieldErrors.consent}}</small>
