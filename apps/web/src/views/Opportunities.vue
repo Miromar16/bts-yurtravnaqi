@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import {computed,ref} from 'vue'
+import {computed,ref,onMounted,onBeforeUnmount} from 'vue'
 import {ArrowRight,ArrowUpRight,BookOpen,CheckCircle2,GraduationCap,Landmark,Search,SlidersHorizontal,Building2,ChevronLeft,ChevronRight,Pause,Play} from 'lucide-vue-next'
 import {universities,type LocalText} from '../data/opportunity-data'
 import {modernUz} from '../lib/uz'
@@ -69,6 +69,28 @@ const organizations=[
 ] as const
 const partnerLoop=computed(()=>[...organizations,...organizations])
 const partnerTrack=ref<HTMLElement|null>(null)
+const partnerViewport=ref<HTMLElement|null>(null)
+// Keep the animation at its initial position until the cards are in view.
+const partnerInView=ref(false)
+let partnerObserver:IntersectionObserver|null=null
+let partnerStartTimer:number|undefined
+function clearPartnerStartTimer(){
+ if(partnerStartTimer!==undefined){window.clearTimeout(partnerStartTimer);partnerStartTimer=undefined}
+}
+onMounted(()=>{
+ if(!partnerViewport.value||typeof IntersectionObserver==='undefined')return
+ partnerObserver=new IntersectionObserver(([entry])=>{
+  clearPartnerStartTimer()
+  if(!entry?.isIntersecting||entry.intersectionRatio<0.5){partnerInView.value=false;return}
+  // Give visitors a moment to see IT Park before the strip starts moving.
+  partnerStartTimer=window.setTimeout(()=>{partnerStartTimer=undefined;partnerInView.value=true},1000)
+ },{threshold:0.5})
+ partnerObserver.observe(partnerViewport.value)
+})
+onBeforeUnmount(()=>{
+ partnerObserver?.disconnect()
+ clearPartnerStartTimer()
+})
 const partnerPaused=ref(typeof window!=='undefined'&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)
 const partnerDragging=ref(false)
 let gesture:{id:number;x:number;y:number;time:number;animation:Animation;duration:number;distance:number}|null=null
@@ -161,7 +183,7 @@ function hideBrokenLogo(event:Event){const img=event.target as HTMLImageElement;
         </button>
         <button type="button" aria-controls="bst-partner-carousel" :aria-label="t('Следующий партнёр','Keyingi hamkor','Next partner')" @click="movePartner(1)"><ChevronRight :size="22" aria-hidden="true"/></button>
       </div>
-      <div id="bst-partner-carousel" class="bst-op-partner-marquee" :class="{'is-paused':partnerPaused,'is-dragging':partnerDragging}" role="region" :aria-label="t('Карусель партнёров','Hamkorlar karuseli','Partner carousel')" tabindex="0" @keydown.left.self.prevent="movePartner(-1)" @keydown.right.self.prevent="movePartner(1)" @pointerdown="startPartnerDrag" @pointermove="movePartnerDrag" @pointerup="endPartnerDrag" @pointercancel="endPartnerDrag" @lostpointercapture="endPartnerDrag" @pointerleave="!partnerDragging&&endPartnerDrag($event)" @click.capture="guardPartnerClick" @dragstart.prevent>
+      <div id="bst-partner-carousel" ref="partnerViewport" class="bst-op-partner-marquee" :class="{'is-out-of-view':!partnerInView,'is-paused':partnerPaused,'is-dragging':partnerDragging}" role="region" :aria-label="t('Карусель партнёров','Hamkorlar karuseli','Partner carousel')" tabindex="0" @keydown.left.self.prevent="movePartner(-1)" @keydown.right.self.prevent="movePartner(1)" @pointerdown="startPartnerDrag" @pointermove="movePartnerDrag" @pointerup="endPartnerDrag" @pointercancel="endPartnerDrag" @lostpointercapture="endPartnerDrag" @pointerleave="!partnerDragging&&endPartnerDrag($event)" @click.capture="guardPartnerClick" @dragstart.prevent>
         <div ref="partnerTrack" class="bst-op-partner-track">
           <article v-for="(organization,index) in partnerLoop" :key="`${organization.id}-${index}`" class="bst-op-partner-card bst-op-partner-card-marquee" :aria-hidden="index>=organizations.length?true:undefined">
             <div class="bst-op-partner-head"><span class="bst-op-logo"><span class="bst-op-fallback">{{organization.initials}}</span><img v-if="organization.logo" :src="organization.logo" :alt="`${organization.name} logo`" loading="lazy" referrerpolicy="no-referrer" @error="hideBrokenLogo"/></span><span :class="['bst-op-status',organization.verified?'verified':'pending']">{{organization.verified?t('Партнёр','Hamkor','Partner'):t('Ожидает подтверждения','Tasdiqlanishi kutilmoqda','Pending')}}</span></div>

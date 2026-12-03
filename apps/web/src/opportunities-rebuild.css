@@ -16,9 +16,9 @@
 .bst-op-partners:before{content:'';position:absolute;top:0;right:0;width:40%;height:100%;background:radial-gradient(ellipse at 90% 20%,#d4af371c,transparent 64%);pointer-events:none}
 .bst-op-partners .container{position:relative}
 .bst-op-heading-dark h2{color:#fff}.bst-op-heading-dark>p{color:#d8dce9}
-.bst-op-partner-marquee{overflow:hidden;overflow:clip;position:relative;padding:4px 0 10px;touch-action:pan-y pinch-zoom;cursor:grab;mask-image:linear-gradient(90deg,transparent 0,#000 4%,#000 96%,transparent 100%)}
+.bst-op-partner-marquee{overflow:hidden;overflow:clip;position:relative;padding:4px 0 10px;touch-action:pan-y pinch-zoom;cursor:grab}
 .bst-op-partner-track{display:flex;gap:16px;width:max-content;animation:bstPartnerMarquee 34s linear infinite}
-.bst-op-partner-marquee.is-paused .bst-op-partner-track,.bst-op-partner-marquee:focus-within .bst-op-partner-track{animation-play-state:paused}
+.bst-op-partner-marquee.is-out-of-view .bst-op-partner-track,.bst-op-partner-marquee.is-paused .bst-op-partner-track,.bst-op-partner-marquee:focus-within .bst-op-partner-track{animation-play-state:paused}
 @media(hover:hover) and (pointer:fine){.bst-op-partner-marquee:hover .bst-op-partner-track{animation-play-state:paused}}
 .bst-op-partner-marquee.is-dragging{cursor:grabbing;user-select:none}
 .bst-op-partner-marquee.is-dragging a{cursor:grabbing}

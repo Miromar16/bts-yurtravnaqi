@@ -9,12 +9,7 @@ const telegramUrl = 'https://t.me/bux_soliqtexnikum'
 const mapUrl = 'https://yandex.uz/maps/org/120973612275/'
 // Coordinates from the national education quality agency's college listing.
 const mapWidget = 'https://www.openstreetmap.org/export/embed.html?bbox=64.431329%2C39.748604%2C64.440329%2C39.752604&layer=mapnik&marker=39.750604%2C64.435829'
-const instagramUrl = (() => {
-  try {
-    const url = new URL(import.meta.env.VITE_INSTAGRAM_URL || '')
-    return url.protocol === 'https:' && ['instagram.com', 'www.instagram.com'].includes(url.hostname) && url.pathname !== '/' ? url.href : ''
-  } catch { return '' }
-})()
+const instagramUrl = 'https://www.instagram.com/soliq_texnikum/?hl=ru#'
 </script>
 
 <template>
@@ -62,10 +57,10 @@ const instagramUrl = (() => {
         </a>
         <div class="bst-social-copy">
           <h4 id="bst-footer-social-title">{{ t('Социальные сети', 'Ijtimoiy tarmoqlar', 'Social media') }}</h4>
-          <p>{{ t('Следите за новостями и событиями техникума в нашем официальном Telegram-канале.', 'Texnikum yangiliklari va tadbirlarini rasmiy Telegram kanalimizda kuzatib boring.', 'Follow college news and events on our official Telegram channel.') }}</p>
+          <p>{{ t('Следите за новостями и событиями техникума в наших официальных аккаунтах Telegram и Instagram.', 'Texnikum yangiliklari va tadbirlarini rasmiy Telegram va Instagram sahifalarimizda kuzatib boring.', 'Follow college news and events on our official Telegram and Instagram accounts.') }}</p>
           <div class="bst-contact-socials">
             <a :href="telegramUrl" target="_blank" rel="noopener noreferrer"><Send :size="16" aria-hidden="true" /> @bux_soliqtexnikum <ArrowUpRight :size="15" aria-hidden="true" /></a>
-            <a v-if="instagramUrl" :href="instagramUrl" target="_blank" rel="noopener noreferrer"><Instagram :size="16" aria-hidden="true" /> Instagram</a>
+            <a :href="instagramUrl" target="_blank" rel="noopener noreferrer"><Instagram :size="16" aria-hidden="true" /> @soliq_texnikum <ArrowUpRight :size="15" aria-hidden="true" /></a>
           </div>
         </div>
       </section>
