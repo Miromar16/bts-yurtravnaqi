@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import {computed,ref} from 'vue'
-import {ArrowRight,ArrowUpRight,BookOpen,CheckCircle2,GraduationCap,Landmark,Search,SlidersHorizontal,Building2} from 'lucide-vue-next'
+import {ArrowRight,ArrowUpRight,BookOpen,CheckCircle2,GraduationCap,Landmark,Search,SlidersHorizontal,Building2,ChevronLeft,ChevronRight,Pause,Play} from 'lucide-vue-next'
 import {universities,type LocalText} from '../data/opportunity-data'
 import {modernUz} from '../lib/uz'
 import {useApp} from '../stores/app'
@@ -35,20 +35,8 @@ const visibleUniversities=computed(()=>{
 })
 const organizations=[
  {
-  id:'it-park',name:'IT Park',website:'https://it-park.uz/',logo:'/partners/original/it-park.svg',initials:'ITP',verified:true,
+  id:'it-park',name:'IT Park',website:'https://it-park.uz/',logo:'/partners/original/it-park-bukhara.jpg',initials:'ITP',verified:true,
   description:{ru:'Технологическая экосистема для стартапов, цифровых навыков, стажировок и развития IT-карьеры.',uz:'Startaplar, raqamli ko‘nikmalar, amaliyot va IT karyerasi rivoji uchun texnologik ekotizim.',en:'A technology ecosystem for startups, digital skills, internships and IT career growth.'}
- },
- {
-  id:'soliq',name:'Soliq qo‘mitasi',website:'https://soliq.uz/',logo:'/partners/original/soliq-qomitasi.png',initials:'SQ',verified:true,
-  description:{ru:'Особенно актуален для направлений налогообложения, бухгалтерии, финансов и государственных цифровых сервисов.',uz:'Soliq, buxgalteriya, moliya va davlat raqamli xizmatlari yo‘nalishlari uchun ayniqsa dolzarb.',en:'Highly relevant for taxation, accounting, finance and public digital-service pathways.'}
- },
- {
-  id:'pro-unity',name:'Pro Unity',website:'https://t.me/ProUnityuz',logo:'/partners/original/pro-unity.jpg',initials:'PU',verified:true,
-  description:{ru:'Подходит для совместных образовательных проектов, soft skills и карьерных мероприятий.',uz:'Qo‘shma ta’lim loyihalari, soft skills va karyera tadbirlari uchun mos hamkor.',en:'A suitable partner for education projects, soft skills and career events.'}
- },
- {
-  id:'poyi-kalon',name:'Poyi Kalon Logistik',website:'#',logo:'',initials:'PKL',verified:true,
-  description:{ru:'Связан с логистикой, цепочками поставок и практико-ориентированными возможностями для профильных студентов.',uz:'Logistika, ta’minot zanjiri va amaliyotga yo‘naltirilgan imkoniyatlar bilan bog‘liq hamkor.',en:'Relevant to logistics, supply chains and practical exposure for students.'}
  },
  {
   id:'orzu-tech',name:'Orzu Tech',website:'https://orzutech.uz/',logo:'/partners/original/orzu-tech.png',initials:'OT',verified:true,
@@ -59,15 +47,89 @@ const organizations=[
   description:{ru:'Национальный банк: полезное направление для банковского дела, финансов и клиентских сервисов.',uz:'Milliy bank yo‘nalishi bank ishi, moliya va mijozlarga xizmat ko‘rsatish sohalari uchun foydali.',en:'A major finance partner relevant to banking, finance and customer-service pathways.'}
  },
  {
+  id:'soliq',name:'Soliq qo‘mitasi',website:'https://soliq.uz/',logo:'/partners/original/soliq-qomitasi.png',initials:'SQ',verified:true,
+  description:{ru:'Особенно актуален для направлений налогообложения, бухгалтерии, финансов и государственных цифровых сервисов.',uz:'Soliq, buxgalteriya, moliya va davlat raqamli xizmatlari yo‘nalishlari uchun ayniqsa dolzarb.',en:'Highly relevant for taxation, accounting, finance and public digital-service pathways.'}
+ },
+ {
+  id:'poyi-kalon',name:'Poyi Kalon Logistik',website:'#',logo:'',initials:'PKL',verified:true,
+  description:{ru:'Связан с логистикой, цепочками поставок и практико-ориентированными возможностями для профильных студентов.',uz:'Logistika, ta’minot zanjiri va amaliyotga yo‘naltirilgan imkoniyatlar bilan bog‘liq hamkor.',en:'Relevant to logistics, supply chains and practical exposure for students.'}
+ },
+ {
   id:'taraqqiyot',name:'Taraqqiyot Academy',website:'#',logo:'',initials:'TA',verified:true,
   description:{ru:'Академическая среда для развития, подготовки к обучению и дополнительным образовательным активностям.',uz:'Rivojlanish, tayyorgarlik va qo‘shimcha ta’lim faoliyatlari uchun akademik muhit.',en:'An academic development environment for preparation and extra learning activities.'}
  },
  {
   id:'bdt',name:'Bukhara Deliver Trade',website:'#',logo:'',initials:'BDT',verified:true,
   description:{ru:'Партнёрская среда, связанная с торговлей, доставкой, сервисом и деловыми процессами.',uz:'Savdo, yetkazib berish, servis va biznes jarayonlari bilan bog‘liq hamkorlik muhiti.',en:'A partner environment connected to trade, delivery, service and business operations.'}
+ },
+ {
+  id:'pro-unity',name:'Pro Unity',website:'https://t.me/ProUnityuz',logo:'/partners/original/pro-unity.jpg',initials:'PU',verified:true,
+  description:{ru:'Подходит для совместных образовательных проектов, soft skills и карьерных мероприятий.',uz:'Qo‘shma ta’lim loyihalari, soft skills va karyera tadbirlari uchun mos hamkor.',en:'A suitable partner for education projects, soft skills and career events.'}
  }
 ] as const
 const partnerLoop=computed(()=>[...organizations,...organizations])
+const partnerTrack=ref<HTMLElement|null>(null)
+const partnerPaused=ref(typeof window!=='undefined'&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+const partnerDragging=ref(false)
+let gesture:{id:number;x:number;y:number;time:number;animation:Animation;duration:number;distance:number}|null=null
+let suppressPartnerClick=false
+function partnerMotion(){
+ const track=partnerTrack.value
+ const first=track?.children[0] as HTMLElement|undefined
+ const second=track?.children[1] as HTMLElement|undefined
+ const duplicate=track?.children[organizations.length] as HTMLElement|undefined
+ const animation=track?.getAnimations().find(a=>a.effect?.getTiming().iterations===Infinity)
+ const duration=animation?.effect?.getComputedTiming().duration
+ if(!first||!second||!duplicate||!animation||typeof duration!=='number'||duration<=0)return
+ const distance=duplicate.offsetLeft-first.offsetLeft
+ if(distance<=0)return
+ return {animation,duration,distance,step:second.offsetLeft-first.offsetLeft}
+}
+function setPartnerTime(animation:Animation,time:number,duration:number){
+ animation.currentTime=((time%duration)+duration)%duration
+}
+function movePartner(direction:number){
+ const motion=partnerMotion()
+ if(!motion)return
+ partnerPaused.value=true
+ const {animation,duration,distance,step}=motion
+ setPartnerTime(animation,Number(animation.currentTime??0)+direction*step/distance*duration,duration)
+}
+function startPartnerDrag(event:PointerEvent){
+ if(!event.isPrimary||event.button!==0)return
+ suppressPartnerClick=false
+ const motion=partnerMotion()
+ if(!motion)return
+ gesture={id:event.pointerId,x:event.clientX,y:event.clientY,time:Number(motion.animation.currentTime??0),...motion}
+}
+function movePartnerDrag(event:PointerEvent){
+ if(!gesture||gesture.id!==event.pointerId)return
+ const dx=event.clientX-gesture.x,dy=event.clientY-gesture.y
+ if(!partnerDragging.value){
+  if(Math.abs(dy)>10&&Math.abs(dy)>Math.abs(dx)){gesture=null;return}
+  if(Math.abs(dx)<8||Math.abs(dx)<Math.abs(dy))return
+  partnerPaused.value=true
+  partnerDragging.value=true
+  suppressPartnerClick=true
+  gesture.time=Number(gesture.animation.currentTime??0)
+  ;(event.currentTarget as HTMLElement).setPointerCapture(event.pointerId)
+ }
+ setPartnerTime(gesture.animation,gesture.time-dx/gesture.distance*gesture.duration,gesture.duration)
+}
+function endPartnerDrag(event:PointerEvent){
+ if(!gesture||gesture.id!==event.pointerId)return
+ gesture=null
+ partnerDragging.value=false
+}
+function guardPartnerClick(event:MouseEvent){
+ if(suppressPartnerClick&&event.detail!==0){event.preventDefault();event.stopPropagation();suppressPartnerClick=false}
+}
+function focusPartner(index:number){
+ const motion=partnerMotion()
+ if(!motion)return
+ partnerPaused.value=true
+ setPartnerTime(motion.animation,(index%organizations.length)*motion.step/motion.distance*motion.duration,motion.duration)
+}
 function hideBrokenLogo(event:Event){const img=event.target as HTMLImageElement;img.style.display='none'}
 </script>
 
@@ -91,12 +153,20 @@ function hideBrokenLogo(event:Event){const img=event.target as HTMLImageElement;
     <div class="container">
       <div class="bst-op-heading bst-op-heading-dark"><div><h2>{{t('ПАРТНЁРЫ И ПРОФЕССИОНАЛЬНАЯ СРЕДА.','HAMKORLAR VA KASBIY MUHIT.','PARTNERS & PROFESSIONAL NETWORK.')}}</h2></div><p>{{t('Организации-партнёры BST, представляющие различные профессиональные сферы.','BSTning turli kasbiy sohalardagi hamkor tashkilotlari bilan tanishing.','Meet BST’s partner organizations across different professional fields.')}}</p></div>
 
-      <div class="bst-op-partner-marquee">
-        <div class="bst-op-partner-track">
-          <article v-for="(organization,index) in partnerLoop" :key="`${organization.id}-${index}`" class="bst-op-partner-card bst-op-partner-card-marquee">
+      <div class="bst-op-partner-controls" role="group" :aria-label="t('Управление каруселью','Karusel boshqaruvi','Carousel controls')">
+        <button type="button" aria-controls="bst-partner-carousel" :aria-label="t('Предыдущий партнёр','Oldingi hamkor','Previous partner')" @click="movePartner(-1)"><ChevronLeft :size="22" aria-hidden="true"/></button>
+        <button type="button" class="bst-op-partner-toggle" aria-controls="bst-partner-carousel" @click="partnerPaused=!partnerPaused">
+          <Play v-if="partnerPaused" :size="17" aria-hidden="true"/><Pause v-else :size="17" aria-hidden="true"/>
+          {{partnerPaused?t('Продолжить','Davom ettirish','Resume'):t('Пауза','Pauza','Pause')}}
+        </button>
+        <button type="button" aria-controls="bst-partner-carousel" :aria-label="t('Следующий партнёр','Keyingi hamkor','Next partner')" @click="movePartner(1)"><ChevronRight :size="22" aria-hidden="true"/></button>
+      </div>
+      <div id="bst-partner-carousel" class="bst-op-partner-marquee" :class="{'is-paused':partnerPaused,'is-dragging':partnerDragging}" role="region" :aria-label="t('Карусель партнёров','Hamkorlar karuseli','Partner carousel')" tabindex="0" @keydown.left.self.prevent="movePartner(-1)" @keydown.right.self.prevent="movePartner(1)" @pointerdown="startPartnerDrag" @pointermove="movePartnerDrag" @pointerup="endPartnerDrag" @pointercancel="endPartnerDrag" @lostpointercapture="endPartnerDrag" @pointerleave="!partnerDragging&&endPartnerDrag($event)" @click.capture="guardPartnerClick" @dragstart.prevent>
+        <div ref="partnerTrack" class="bst-op-partner-track">
+          <article v-for="(organization,index) in partnerLoop" :key="`${organization.id}-${index}`" class="bst-op-partner-card bst-op-partner-card-marquee" :aria-hidden="index>=organizations.length?true:undefined">
             <div class="bst-op-partner-head"><span class="bst-op-logo"><span class="bst-op-fallback">{{organization.initials}}</span><img v-if="organization.logo" :src="organization.logo" :alt="`${organization.name} logo`" loading="lazy" referrerpolicy="no-referrer" @error="hideBrokenLogo"/></span><span :class="['bst-op-status',organization.verified?'verified':'pending']">{{organization.verified?t('Партнёр','Hamkor','Partner'):t('Ожидает подтверждения','Tasdiqlanishi kutilmoqda','Pending')}}</span></div>
             <h3>{{organization.name}}</h3><p>{{text(organization.description)}}</p>
-            <a v-if="organization.website.length > 1" :href="organization.website" target="_blank" rel="noopener noreferrer" class="bst-op-link">{{t('Подробнее','Batafsil','Learn more')}} <ArrowUpRight :size="17"/></a>
+            <a v-if="organization.website.length > 1" :href="organization.website" target="_blank" rel="noopener noreferrer" class="bst-op-link" :tabindex="index>=organizations.length?-1:0" @focus="($event.target as HTMLElement).matches(':focus-visible')&&focusPartner(index)">{{t('Подробнее','Batafsil','Learn more')}} <ArrowUpRight :size="17"/></a>
           </article>
         </div>
       </div>
