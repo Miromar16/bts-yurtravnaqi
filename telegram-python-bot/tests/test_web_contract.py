@@ -27,7 +27,7 @@ class WebContractTests(unittest.TestCase):
 
     def test_application_form_fields(self):
         modal=(ROOT/'apps/web/src/components/AdmissionApplicationModal.vue').read_text(encoding='utf-8')
-        for field in ('fullName', 'birthDate', 'school', 'schoolType', 'region', 'consent'):
+        for field in ('fullName', 'birthDate', 'school', 'schoolStatus', 'consent'):
             self.assertIn(field,modal)
 
 if __name__=='__main__':unittest.main()

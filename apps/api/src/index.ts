@@ -484,7 +484,7 @@ const admissionInput=z.object({
  fullName:z.string().trim().min(5).max(120).transform(normalizePersonName).refine(isPlausibleFullName,{message:'Укажите фамилию и имя. Отчество необязательно.'}),
  birthDate:z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
  school:z.string().trim().refine(isKnownSchool,{message:'Выберите школу из списка.'}),
- schoolStatus:z.enum(['studying','graduated','unspecified']).default('unspecified'),consent:z.literal(true)
+ schoolStatus:z.enum(['studying','graduated']),consent:z.literal(true)
 })
 app.post('/api/admissions',limiter,asyncRoute(async(req,res)=>{
  const auth=requireLogin(req)
