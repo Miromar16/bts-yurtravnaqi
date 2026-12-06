@@ -74,6 +74,18 @@ try{
  const recommendations=await (await status('/api/recommendations/audit-assessment','GET',cookie('audit-complete-user'),200)).json()
  assert.equal(recommendations.recommendations.length,4);checks++
  if(frozen){
+  const feedback='/api/tests/sessions/audit-assessment/feedback',reviewer=cookie('audit-complete-user');
+  assert.equal(recommendations.feedbackRating,null);checks++;
+  await status(feedback,'POST',undefined,401,{rating:5});
+  await status(feedback,'POST',cookie('audit-student'),404,{rating:5});
+  for(const rating of [0,6,2.5,'5',null])await status(feedback,'POST',reviewer,400,{rating});
+  await sql("INSERT INTO TestSession(id,userId,testVersionId,grade,updatedAt) SELECT 'audit-unfinished','audit-complete-user',id,9,CURRENT_TIMESTAMP FROM TestVersion WHERE isPublished=1 LIMIT 1",'feedback-unfinished.sql');
+  await status('/api/tests/sessions/audit-unfinished/feedback','POST',reviewer,409,{rating:5});
+  const ratingResponses=await Promise.all([request(feedback,'POST',reviewer,{rating:4}),request(feedback,'POST',reviewer,{rating:4})]);
+  assert.deepEqual(ratingResponses.map(r=>r.status).sort(),[200,201]);checks++;
+  for(const response of ratingResponses){assert.equal((await response.json()).rating,4);checks++}
+  const retry=await (await status(feedback,'POST',reviewer,200,{rating:1})).json();assert.equal(retry.rating,4);checks++;
+  const rated=await (await status('/api/recommendations/audit-assessment','GET',reviewer,200)).json();assert.equal(rated.feedbackRating,4);checks++;
   const {admissionSchoolOptions}=await import('../apps/web/src/lib/admission-schools.ts')
   const school=admissionSchoolOptions('region','private').find(s=>!s.other).value
   const application={sessionId:'audit-assessment',programId:recommendations.recommendations[0].program.id,fullName:'Karimov Azizbek',birthDate:'2010-05-15',school,consent:true}
@@ -141,7 +153,14 @@ try{
  if(frozen){
   const staffToken=role=>jwt.sign({sub:role,role},serviceSecret,{issuer:'bst-navigator-admin',audience:'bst-navigator',expiresIn:60});
   const staffGet=(path,role)=>fetch(base+path,{headers:role?{'X-BST-Admin-Token':staffToken(role)}:{},signal:AbortSignal.timeout(20000)});
-  const stats='/api/cf-admin/telegram-stats?period=all',users='/api/cf-admin/telegram-users?period=all',activity='/api/cf-admin/telegram-activity?period=all';
+  const feedbackPath='/api/cf-admin/test-feedback?limit=20&offset=0';
+  assert.equal((await staffGet(feedbackPath,null)).status,401);checks++;
+  for(const role of ['admin','director']){
+    const response=await staffGet(feedbackPath,role);assert.equal(response.status,200);checks++;
+    const feedback=await response.json();assert.equal(feedback.total,1);assert.equal(feedback.average,4);assert.equal(feedback.counts[4],1);assert.equal(feedback.reviews.length,1);assert.deepEqual(Object.keys(feedback.reviews[0]).sort(),['createdAt','rating']);checks+=5;
+  }
+  console.log('PASS: feedback ownership, completion, integer validation, duplicate protection and private staff statistics.');
+  const stats='/api/cf-admin/telegram-stats?period=all' ,users='/api/cf-admin/telegram-users?period=all',activity='/api/cf-admin/telegram-activity?period=all';
   for(const path of [stats,users,activity,'/api/cf-admin/telegram-users/800000001/activity']){assert.equal((await staffGet(path,null)).status,401);checks++}
   assert.equal((await staffGet(stats,'director')).status,200);checks++;
   for(const path of [users,activity,'/api/cf-admin/telegram-users/800000001/activity']){assert.equal((await staffGet(path,'director')).status,403);checks++}

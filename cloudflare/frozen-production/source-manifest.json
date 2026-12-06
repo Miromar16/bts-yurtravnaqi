@@ -72,6 +72,7 @@
   "cloudflare/migrations/0006_security_limits.sql": "117a01d46f17f9540bf65f39e15618600508c0205f986b83734dedc26cde5d28",
   "cloudflare/migrations/0006_telegram_funnel_events.sql": "3cfcebdd2a1197cf1cf202538e8a2d70e494a2eacc046256a71de03efe8622a4",
   "cloudflare/migrations/0007_telegram_activity.sql": "7a0209e2198161f50e04563da23592161ebcc08179b37b5d020bee4af4ff72a5",
+  "cloudflare/migrations/0008_test_feedback.sql": "95d2678447218f0f52235ce057da1ba807a0fe6a34f926c5bb87b7abb8bfbc46",
   "cloudflare/prisma.config.ts": "8ce2c0b04b068d8c25c9dab67a7659b5c1f42f695cbec468ce8cc355e5d9c369",
   "cloudflare/prisma/schema.prisma": "c9fc78071a1b5e526cfa2d4158053d0f6a2417a4a9829528907feb1cd7e65358",
   "cloudflare/scripts/collect-assets.mjs": "4bb5cff3c97edf3d3f29b693191624afa0012817d987b49dcef39d6f37e51696",

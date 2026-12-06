@@ -64137,9 +64137,15 @@ app.get("/api/recommendations/:sessionId", asyncRoute(async (req, res) => {
   if (!session.completedAt) throw bad(409, "Avval testni yakunlang");
   const latestRecord = await prisma.recommendation.findFirst({ where: { sessionId: session.id }, orderBy: [{ createdAt: "desc" }, { rank: "asc" }], select: { batchId: true } });
   const recommendations = await prisma.recommendation.findMany({ where: { sessionId: session.id, batchId: latestRecord?.batchId || "none" }, orderBy: [{ createdAt: "desc" }, { rank: "asc" }], include: { program: { include: { specialty: true, institution: true, groups: { where: { isActive: true } } } } } });
+  // Feedback is optional: never block access to completed results if its table is unavailable.
+  let feedbackRating;
+  try {
+    const feedback = await workerEnv.DB.prepare("SELECT rating FROM TestFeedback WHERE sessionId=?").bind(session.id).first();
+    feedbackRating = feedback?.rating ?? null;
+  } catch { console.warn("Test feedback unavailable"); }
   const latestBatch = recommendations[0]?.batchId;
   const latest = recommendations.filter((r) => r.batchId === latestBatch).sort((a, b) => b.score - a.score || a.rank - b.rank || a.programId.localeCompare(b.programId));
-  res.json({ session, profile: latest[0] ? JSON.parse(latest[0].competencyJson) : null, algorithmVersion: latest[0]?.algorithmVersion || "local-1.0.0", recommendations: latest.map((r) => ({ id: r.id, rank: r.rank, score: r.score, explanation: JSON.parse(r.explanationJson), program: presentProgram(r.program) })), demoMode: true, disclaimer: "Ballar \u015Fartli algoritmik moslikni bildiradi, oqi\u015Fga kiri\u015F ehtimolini emas. Barcha namuna dasturlar tek\u015Firilishi kerak." });
+  res.json({ session, feedbackRating, profile: latest[0] ? JSON.parse(latest[0].competencyJson) : null, algorithmVersion: latest[0]?.algorithmVersion || "local-1.0.0", recommendations: latest.map((r) => ({ id: r.id, rank: r.rank, score: r.score, explanation: JSON.parse(r.explanationJson), program: presentProgram(r.program) })), demoMode: true, disclaimer: "Ballar \u015Fartli algoritmik moslikni bildiradi, oqi\u015Fga kiri\u015F ehtimolini emas. Barcha namuna dasturlar tek\u015Firilishi kerak." });
 }));
 app.post("/api/recommendations/:sessionId/recalculate", asyncRoute(async (req, res) => {
   const session = await ownerSession(req, req.params.sessionId);
@@ -64964,6 +64970,40 @@ app.get('/api/cf-admin/telegram-users/:id/activity',asyncRoute(async(req,res)=>{
   res.json({period,total:Number(total.n),offset,limit,user,events:rows.results});
 }));
 // End BST Telegram analytics restoration.
+
+// BST test feedback. Reuse existing session, CSRF and write-budget middleware.
+app.post('/api/tests/sessions/:id/feedback', asyncRoute(async (req,res)=>{
+  const session=await ownerSession(req,req.params.id);
+  if(!session.completedAt)throw bad(409,'Avval testni yakunlang');
+  const rating=req.body?.rating;
+  if(!Number.isInteger(rating)||rating<1||rating>5)throw bad(400,'Rating must be an integer from 1 to 5');
+  const db=workerEnv.DB;
+  const result=await db.batch([
+    db.prepare('INSERT INTO TestFeedback(sessionId,rating,createdAt) SELECT id,?,? FROM TestSession WHERE id=? AND userId=? AND completedAt IS NOT NULL ON CONFLICT(sessionId) DO NOTHING').bind(rating,Date.now(),session.id,session.userId),
+    db.prepare('SELECT rating FROM TestFeedback WHERE sessionId=?').bind(session.id)
+  ]);
+  const saved=result[1].results[0];
+  if(!saved)throw bad(409,'Assessment no longer available');
+  res.status(result[0].meta.changes===1?201:200).json({rating:Number(saved.rating)});
+}));
+app.get('/api/cf-admin/test-feedback',asyncRoute(async(req,res)=>{
+  // Both staff roles may read anonymous ratings, never account identifiers.
+  bstTgAdmin(req);
+  const {offset,limit}=bstTgPage(req);
+  const db=workerEnv.DB;
+  const [groups,page]=await db.batch([
+    db.prepare('SELECT rating,COUNT(*) AS n FROM TestFeedback GROUP BY rating'),
+    db.prepare('SELECT rating,createdAt FROM TestFeedback ORDER BY createdAt DESC,sessionId DESC LIMIT ? OFFSET ?').bind(limit,offset)
+  ]);
+  const counts={1:0,2:0,3:0,4:0,5:0};
+  for(const row of groups.results)counts[row.rating]=Number(row.n);
+  const total=Object.values(counts).reduce((sum,n)=>sum+n,0);
+  const average=total?Object.entries(counts).reduce((sum,[rating,n])=>sum+Number(rating)*n,0)/total:null;
+  res.set('Cache-Control','no-store');
+  res.json({counts,total,average,offset,limit,reviews:page.results});
+}));
+// End BST test feedback.
+
 
 app.use((_req, res) => {
   res.status(404).json({ error: "Sahifa topilmadi" });
