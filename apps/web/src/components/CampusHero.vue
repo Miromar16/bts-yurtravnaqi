@@ -9,23 +9,27 @@ const store=useApp()
 const t=(ru:string,uz:string,en:string)=>store.lang==='ru'?ru:store.lang==='en'?en:modernUz(uz)
 const localized=(copy:Copy)=>store.lang==='uz'?modernUz(copy.uz):copy[store.lang]
 type Copy={ru:string;uz:string;en:string}
-type Slide={image:string;label:Copy;title:Copy;summary:Copy;position?:string}
+type Slide={image:string;label:Copy;title:Copy;accent?:Copy;summary:Copy;position?:string}
 const homeSlides:Slide[]=[
   {image:'/campus/campus-entrance.webp',position:'center 52%',
    label:{ru:'BUXORO SOLIQ TEXNIKUMI / ЗНАКОМСТВО',uz:'BUXORO SOLIQ TEXNIKUMI / TANIŞUV',en:'BUXORO SOLIQ TEXNIKUMI / INTRODUCTION'},
-   title:{ru:'НАЧНИТЕ СВОЁ БУДУЩЕЕ ВМЕСТЕ С НАМИ.',uz:'KELAJAGINGIZNI BIZ BILAN BOŞLANG.',en:'START YOUR FUTURE WITH US.'},
-   summary:{ru:'Узнайте больше о техникуме, изучите направления и откройте свой путь в образовании.',uz:'Texnikum bilan tanishing, yo‘nalishlarni o‘rganing va ta’limdagi o‘z yo‘lingizni toping.',en:'Discover the college, explore study paths and take your next step in education.'}},
+   title:{ru:'Образование',uz:'Kelajak uchun',en:'Education for'},
+   accent:{ru:'ДЛЯ БУДУЩЕГО!',uz:'TA’LIM!',en:'THE FUTURE!'},
+   summary:{ru:'Современные профессии — уверенное будущее!',uz:'Zamonaviy kasblar — mustahkam kelajak!',en:'Modern careers for a brighter future!'}},
   {image:'/campus/campus-community.webp',position:'center 53%',
    label:{ru:'НАШЕ СООБЩЕСТВО',uz:'BIZNING JAMOA',en:'OUR COMMUNITY'},
-   title:{ru:'ВМЕСТЕ К НОВЫМ ВОЗМОЖНОСТЯМ.',uz:'YANGI IMKONIYATLAR SARI BIRGA.',en:'GROW TOGETHER. GO FURTHER.'},
+   title:{ru:'Одна команда —',uz:'Bir jamoa —',en:'One team,'},
+   accent:{ru:'ОДНА ЦЕЛЬ!',uz:'BIR MAQSAD!',en:'ONE GOAL!'},
    summary:{ru:'Знакомьтесь с людьми, участвуйте в общих проектах и развивайте свои навыки.',uz:'Yangi insonlar bilan tanişing, loyihalarda qatnaşing va öz mahoratingizni rivojlantiring.',en:'Meet people, collaborate on projects and develop skills for the next stage.'}},
   {image:'/campus/campus-classroom.webp',position:'center 45%',
    label:{ru:'УЧЁБА И ПРАКТИКА',uz:'TA’LIM VA AMALIYOT',en:'LEARNING & PRACTICE'},
-   title:{ru:'ЗНАНИЯ, КОТОРЫЕ ПРИМЕНЯЮТСЯ.',uz:'AMALDA KERAK BÖLADIGAN BILIM.',en:'LEARN IT. PUT IT TO WORK.'},
+   title:{ru:'От теории',uz:'Nazariyadan',en:'From theory'},
+   accent:{ru:'К ПРАКТИКЕ!',uz:'AMALIYOTGA!',en:'TO PRACTICE!'},
    summary:{ru:'Учебные занятия, новые идеи и практический подход к выбранному направлению.',uz:'Darslar, yangi ğoyalar va tanlangan sohaga amaliy yondaşuv.',en:'Classroom learning, fresh ideas and a practical approach to your interests.'}},
   {image:'/campus/campus-study.webp',position:'center 48%',
    label:{ru:'СРЕДА ДЛЯ РОСТА',uz:'RIVOJLANIŞ MUHITI',en:'ROOM TO GROW'},
-   title:{ru:'ОТ ПЕРВОГО ШАГА К УВЕРЕННОМУ ВЫБОРУ.',uz:'BIRINÇI QADAMDAN ONGLI TANLOVGA.',en:'FROM CURIOSITY TO DIRECTION.'},
+   title:{ru:'Найдите',uz:'Kelajak kasbini',en:'Find'},
+   accent:{ru:'СВОЁ ДЕЛО!',uz:'TANLANG!',en:'YOUR PATH!'},
    summary:{ru:'Исследуйте свои интересы, пробуйте новые задачи и выбирайте подходящие возможности.',uz:'Qiziqishlaringizni o‘rganing, yangi vazifalarni sinab ko‘ring va imkoniyatlarni tanlang.',en:'Explore your interests, try new challenges and choose a path that fits you.'}}
 ]
 const opportunitySlides:Slide[]=[
@@ -71,8 +75,10 @@ onUnmounted(stop)
   <img src="/campus/bst-watermark.png" alt="" class="campus-hero-watermark" aria-hidden="true"/>
   <div class="container campus-hero-layout">
    <div class="campus-hero-content" :key="active">
-    
-    <h1>{{localized(current.title)}}</h1>
+    <h1 v-if="current.accent" class="campus-slogan">
+      {{ current.title[store.lang] }} <span>{{ current.accent[store.lang] }}</span>
+    </h1>
+    <h1 v-else>{{localized(current.title)}}</h1>
     <p>{{localized(current.summary)}}</p>
     <div class="campus-hero-buttons">
       <RouterLink :to="props.mode==='opportunities'?{path:'/opportunities',hash:'#universities'}:'/opportunities'" class="campus-hero-primary">{{props.mode==='opportunities'?t('Смотреть университеты','Universitetlarni köriş','Explore universities'):t('О техникуме','Texnikum haqida','Explore our college')}} <ArrowUpRight :size="19"/></RouterLink>
@@ -95,3 +101,16 @@ onUnmounted(stop)
   </div>
  </section>
 </template>
+
+<style scoped>
+.campus-hero h1.campus-slogan {
+  line-height: 1.1;
+  font-size: clamp(28px, min(8.8vw, 6vw + 14px), 84px);
+}
+.campus-slogan span {
+  display: block;
+  margin-top: .08em;
+  color: #f3cc69;
+  font-size: 1.12em;
+}
+</style>
