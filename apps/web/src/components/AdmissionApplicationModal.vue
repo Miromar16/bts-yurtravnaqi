@@ -35,7 +35,7 @@ function onFullNameInput(event:Event){
  fieldErrors.fullName=''
 }
 function onFullNameBlur(){data.fullName=normalizePersonName(data.fullName)}
-const maxDate=new Date().toISOString().slice(0,10)
+const maxDate=new Date(Date.now()-86400000).toISOString().slice(0,10)
 async function submit(){
  if(saving.value||!store.user)return
  error.value=''

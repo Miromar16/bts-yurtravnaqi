@@ -42,10 +42,9 @@ async function request(
 const application = () => ({
   sessionId: session,
   programId: program,
-  fullName: "Integration Student",
+  fullName: "Karimov Azizbek",
   birthDate: "2008-03-15",
-  school: "School 1",
-  schoolStatus: "studying",
+  school: "Buxoro shahar — 1-maktab (davlat)",
   consent: true,
 });
 
@@ -878,4 +877,22 @@ it('rolls back an authorized admin mutation if its audit record cannot be writte
   expect([401,403]).not.toContain(response.status)
   expect(await prisma.institution.count()).toBe(before)
  }finally{await prisma.$executeRawUnsafe('DROP TRIGGER audit_failure')}
+})
+
+describe('Student results and application validation',()=>{
+  it('stores one rating per completed test and returns it on reload',async()=>{
+    const path = '/api/tests/sessions/'+session+'/feedback'
+    const auth = cookie(student)
+    expect((await request(path,'POST',{rating:4})).status).toBe(401)
+    expect((await request(path,'POST',{rating:4},cookie(stranger))).status).toBe(404)
+    expect((await request('/api/tests/sessions/'+unfinished+'/feedback','POST',{rating:4},auth)).status).toBe(409)
+    for (const rating of [0,6,4.5,'5']) expect((await request(path,'POST',{rating},auth)).status).toBe(400)
+    expect((await request(path,'POST',{rating:4},auth)).status).toBe(201)
+    expect(await (await request(path,'POST',{rating:2},auth)).json()).toEqual({rating:4})
+    expect(await (await request('/api/recommendations/'+session,'GET',undefined,auth)).json()).toMatchObject({feedbackRating:4})
+  })
+  it('rejects invalid school and name before accepting a duplicate',async()=>{
+    for(const fields of [{school:'Missing'},{fullName:'1234567'}])
+      expect((await request('/api/admissions','POST',{...application(),...fields},cookie(student))).status).toBe(400)
+  })
 })

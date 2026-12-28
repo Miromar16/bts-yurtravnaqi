@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { useApp } from '../stores/app'
 import { modernUz } from '../lib/uz'
-import { Phone, Mail, MapPin, Globe, Clock, Send, Instagram, ArrowUpRight } from 'lucide-vue-next'
+import { Phone, Mail, MapPin, Globe, Clock, Send, ArrowUpRight } from 'lucide-vue-next'
 
 const store = useApp()
 const t = (ru: string, uz: string, en: string) => store.lang === 'ru' ? ru : store.lang === 'en' ? en : modernUz(uz)
@@ -60,7 +60,7 @@ const instagramUrl = 'https://www.instagram.com/soliq_texnikum/?hl=ru#'
           <p>{{ t('Следите за новостями и событиями техникума в наших официальных аккаунтах Telegram и Instagram.', 'Texnikum yangiliklari va tadbirlarini rasmiy Telegram va Instagram sahifalarimizda kuzatib boring.', 'Follow college news and events on our official Telegram and Instagram accounts.') }}</p>
           <div class="bst-contact-socials">
             <a :href="telegramUrl" target="_blank" rel="noopener noreferrer"><Send :size="16" aria-hidden="true" /> @bux_soliqtexnikum <ArrowUpRight :size="15" aria-hidden="true" /></a>
-            <a :href="instagramUrl" target="_blank" rel="noopener noreferrer"><Instagram :size="16" aria-hidden="true" /> @soliq_texnikum <ArrowUpRight :size="15" aria-hidden="true" /></a>
+            <a :href="instagramUrl" target="_blank" rel="noopener noreferrer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg> @soliq_texnikum <ArrowUpRight :size="15" aria-hidden="true" /></a>
           </div>
         </div>
       </section>

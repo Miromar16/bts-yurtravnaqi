@@ -100,7 +100,7 @@ export function registerTelegramRoutes(context: RouteContext) {
     if (user)
       user = await prisma.user.update({
         where: { id: user.id },
-        data: { telegramId, phoneVerifiedAt: null },
+        data: { telegramId },
       });
     else
       user = await prisma.user.create({

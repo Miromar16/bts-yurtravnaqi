@@ -7,7 +7,7 @@
     "apps/api"
   ],
   "scripts": {
-    "dev": "node scripts/ensure-local-env.mjs && concurrently -k -n WEB,API -c cyan,magenta \"npm run dev -w @bst/web\" \"npm run dev -w @bst/api\"",
+    "dev": "node scripts/ensure-local-env.mjs && npm run db:sync -w @bst/api && npm run db:init -w @bst/api && concurrently -k -n WEB,API -c cyan,magenta \"npm run dev -w @bst/web\" \"npm run dev -w @bst/api\"",
     "db:setup": "node scripts/ensure-local-env.mjs && npm run db:setup -w @bst/api",
     "db:upgrade": "node scripts/ensure-local-env.mjs && npm run db:upgrade -w @bst/api",
     "build": "npm run build -w @bst/web && npm run build -w @bst/api",
@@ -35,7 +35,7 @@
     "test:local-stack": "node scripts/check-local-stack.mjs",
     "test:prisma-telegram": "node scripts/check-prisma-telegram-contract.mjs",
     "test:cloudflare": "node scripts/check-cloudflare-layout.mjs",
-    "cf:build": "node cloudflare/scripts/prepare-worker-deps.mjs && npm run cf:prisma && npm run build -w @bst/web && node cloudflare/scripts/collect-assets.mjs",
+    "cf:build": "node cloudflare/scripts/prepare-worker-deps.mjs && npm run typecheck:cloudflare && npm run build -w @bst/web && node cloudflare/scripts/collect-assets.mjs",
     "cf:dev": "npm run cf:build && wrangler dev --config cloudflare/wrangler.jsonc",
     "cf:deploy": "npm run cf:build && wrangler deploy --config cloudflare/wrangler.jsonc",
     "cf:db:local": "wrangler d1 migrations apply bst-navigator-db --local --config cloudflare/wrangler.jsonc",
@@ -44,19 +44,23 @@
     "cf:seed:remote": "wrangler d1 execute bst-navigator-db --remote --file=cloudflare/seed.sql --config cloudflare/wrangler.jsonc",
     "cf:prisma": "prisma generate --config cloudflare/prisma.config.ts",
     "cf:schema:sql": "prisma migrate diff --config cloudflare/prisma.config.ts --from-empty --to-schema cloudflare/prisma/schema.prisma --script",
+    "pretypecheck:cloudflare": "npm run cf:prisma",
     "typecheck:cloudflare": "tsc -p cloudflare/tsconfig.json",
     "test:security:worker": "node scripts/check-worker-security.mjs",
     "test:security": "npm test && npm run test:security:worker",
     "db:backup": "node scripts/backup-local-db.mjs",
     "ops:health": "node scripts/check-readiness.mjs",
     "ops:db": "node scripts/check-local-db.mjs",
-    "test:load": "node scripts/check-classroom-load.mjs"
+    "test:load": "node scripts/check-classroom-load.mjs",
+    "pretest:security:worker": "npm run cf:build",
+    "pretest:e2e": "node scripts/ensure-prisma-client.mjs",
+    "test:admission-catalog": "node scripts/check-admission-catalog.mjs"
   },
   "devDependencies": {
     "concurrently": "^9.1.2",
     "typescript": "^5.8.3",
     "@playwright/test": "^1.50.1",
-    "wrangler": "4.164.0",
+    "wrangler": "4.177.0",
     "@cloudflare/workers-types": "5.20261118.1",
     "@prisma/adapter-d1": "7.10.1",
     "prisma": "7.10.1"
@@ -67,13 +71,15 @@
     "@prisma/client@7.10.1": true,
     "@prisma/engines@7.10.1": true,
     "prisma@7.10.1": true,
-    "workerd@1.20261117.1": true,
-    "better-sqlite3@12.11.1": true
+    "better-sqlite3@12.11.1": true,
+    "workerd@1.20261217.1": true
   },
   "overrides": {
     "@prisma/config@7.10.1": {
       "effect": "3.22.2"
-    }
+    },
+    "mysql2": "3.27.0",
+    "cross-spawn@^7.0.0": "7.1.2"
   },
   "dependencies": {
     "@prisma/client": "7.10.1"

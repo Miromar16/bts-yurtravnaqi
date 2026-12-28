@@ -20,7 +20,7 @@ const form=read('apps/web/src/components/AdmissionApplicationModal.vue')
 for(const expected of ["isPlausibleFullName(data.fullName)","required minlength=\"5\"", "'Фамилия и имя'", "'Фамилия Имя'"]){
  assert.ok(form.includes(expected),`Missing form validation/label: ${expected}`)
 }
-for(const path of ['cloudflare/api.ts','apps/api/src/index.ts']){
+for(const path of ['cloudflare/api.ts','apps/api/src/routes/admissions.ts']){
  const src=read(path)
  assert.match(src,/fullName:z\.string\(\)\.trim\(\)\.min\(5\)\.max\(120\)\.transform\(normalizePersonName\)\.refine\(isPlausibleFullName/,
   `${path} must validate two-part names on the server`)

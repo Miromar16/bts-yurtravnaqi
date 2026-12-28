@@ -13,7 +13,7 @@ for(const lang of ['ru','uz','en']){
  assert.equal(BST_BOT_MENU[lang][0],BST_BOT_UI[lang].test_button)
 }
 const api=readFileSync(new URL('../cloudflare/api.ts',import.meta.url),'utf8')
-assert(api.includes('waitUntil(processTelegramUpdate(update)'))
+assert(api.includes('await processTelegramUpdate(update)') && api.includes('TelegramWebhookReceipt'))
 assert(api.includes("res.json({ok:true})\n}))"))
 assert(api.includes('nickname:z.string().trim().transform(normalizePersonName).pipe('))
 const view=readFileSync(new URL('../apps/web/src/views/Results.vue',import.meta.url),'utf8')

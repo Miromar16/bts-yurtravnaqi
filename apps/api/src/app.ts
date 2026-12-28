@@ -1,3 +1,5 @@
+import {isPlausibleNickname, normalizePersonName} from '../../../shared/person-name'
+import {diagnoseNoRecommendations,studyModeMatches} from '../../../shared/recommendation-availability'
 import {authRateKey} from './security/auth-rate-key'
 import { createSessionSecurity } from "./security/sessions";
 import { requestProtection } from "./security/requests";
@@ -36,7 +38,7 @@ export function createApp(
   const app = express();
   const origin = env.WEB_ORIGIN || "http://localhost:5173";
   const jwtSecret = env.JWT_SECRET;
-  if (!jwtSecret || jwtSecret.length < 32)
+  if (!jwtSecret || jwtSecret.length < 32 || /^(CHANGE_THIS_|REPLACE_WITH_)/.test(jwtSecret))
     throw new Error("Set a sufficiently long JWT_SECRET in apps/api/.env");
   app.disable("x-powered-by");
   app.use(helmet());
@@ -102,6 +104,7 @@ export function createApp(
       try {
         await prisma.$queryRaw`SELECT 1`;
         await prisma.$queryRaw`SELECT id FROM AuthSession LIMIT 1`;
+        await prisma.$queryRaw`SELECT rating FROM TestFeedback LIMIT 1`;
         res.json({ ok: true, database: "available" });
       } catch {
         res.status(503).json({ ok: false, database: "unavailable" });
@@ -232,6 +235,7 @@ export function createApp(
   app.get(
     "/api/tests/current",
     asyncRoute(async (_req, res) => {
+      requireLogin(_req);
       const test = await prisma.testVersion.findFirst({
         where: { isPublished: true },
         orderBy: { version: "desc" },
@@ -259,6 +263,7 @@ export function createApp(
   app.get(
     "/api/tests/versions/:id",
     asyncRoute(async (req, res) => {
+      requireLogin(req);
       const test = await prisma.testVersion.findUnique({
         where: { id: req.params.id },
         include: {
@@ -290,11 +295,11 @@ export function createApp(
     const data = z
         .object({
           grade: z.number().int().min(5).max(11),
-          nickname: z.string().max(60).optional(),
+          nickname: z.string().trim().max(80).transform(normalizePersonName).refine(isPlausibleNickname),
           city: z.string().max(100).optional(),
           language: z.enum(["uz", "ru"]).default("uz"),
           willingToMove: z.boolean().default(false),
-          preferredMode: z.enum(["any", "day", "evening"]).default("any"),
+          preferredMode: z.enum(["any", "day", "dual", "evening"]).default("any"),
         })
         .parse(req.body);
       const version = await prisma.testVersion.findFirst({
@@ -340,6 +345,7 @@ export function createApp(
         include: { options: true },
       });
       if (!q) throw bad(404, "Savol topilmadi");
+      if (new Set(data.selectedIds).size !== data.selectedIds.length) throw bad(400,"Duplicate selection");
       if (q.kind === "single" && data.selectedIds.length !== 1)
         throw bad(400, "Bitta javobni tanlang");
       if (!data.selectedIds.every((id) => q.options.some((o) => o.id === id)))
@@ -433,7 +439,7 @@ export function createApp(
           cityKey(p.institution.city) === cityKey(city)),
     );
     const filtered = eligible.filter(
-      (p) => preferredMode === "any" || p.mode === preferredMode,
+      (p) => studyModeMatches(p,preferredMode),
     );
     const output = filtered
       .map((program) => {
@@ -461,7 +467,11 @@ export function createApp(
         (a, b) => b.score - a.score || a.program.id.localeCompare(b.program.id),
       )
       .slice(0, 5);
-    return { profile, output, algorithmVersion: "local-3.0.0" };
+    const availability = output.length ? undefined : diagnoseNoRecommendations(
+      programs.filter(isCurrentBSTProgram).map(p=>({...p,city:p.institution.city})),
+      {grade,city,willingToMove,preferredMode}
+    )
+    return { profile, output, availability, algorithmVersion: "local-3.0.0" };
   }
   function recommendationData(sessionId:string,batchId:string,result:Awaited<ReturnType<typeof makeRecommendations>>){
     return result.output.map((row,i)=>({sessionId,batchId,programId:row.program.id,rank:i+1,score:row.score,
@@ -474,11 +484,23 @@ export function createApp(
     const result=await makeRecommendations(session.id,session.grade,session.city,session.willingToMove,session.language,session.preferredMode)
     const batchId=randomUUID()
     await prisma.$transaction(async tx=>{
-      const claimed=await tx.testSession.updateMany({where:{id:session.id,completedAt:null},data:{completedAt:new Date()}})
+      const claimed=await tx.testSession.updateMany({where:{id:session.id,completedAt:null,updatedAt:session.updatedAt},data:{completedAt:new Date()}})
       if(claimed.count!==1)throw bad(409,'Test allaqaçon yakunlangan')
       if(result.output.length)await tx.recommendation.createMany({data:recommendationData(session.id,batchId,result)})
     })
     res.json({sessionId:session.id,count:result.output.length})
+  }))
+  app.post('/api/tests/sessions/:id/feedback',asyncRoute(async(req,res)=>{
+    const user = requireLogin(req)
+    const session = await ownerSession(req,req.params.id)
+    if (user.id !== session.userId) throw bad(404,'Test topilmadi')
+    if (!session.completedAt) throw bad(409,'Avval testni yakunlang')
+    const {rating} = z.object({rating:z.number().int().min(1).max(5)}).parse(req.body)
+    // The first submission wins, even if the browser retries after a timeout.
+    const inserted = await prisma.$executeRaw`INSERT INTO TestFeedback (sessionId,rating,createdAt)
+      VALUES (${session.id},${rating},${BigInt(Date.now())}) ON CONFLICT(sessionId) DO NOTHING`
+    const saved = await prisma.testFeedback.findUniqueOrThrow({where:{sessionId:session.id}})
+    res.status(inserted ? 201 : 200).json({rating:saved.rating})
   }))
   app.get('/api/recommendations/:sessionId',asyncRoute(async(req,res)=>{
     const session=await ownerSession(req,req.params.sessionId)
@@ -486,13 +508,16 @@ export function createApp(
     const latestRecord=await prisma.recommendation.findFirst({where:{sessionId:session.id},orderBy:[{createdAt:'desc'},{rank:'asc'}],select:{batchId:true}})
     const recommendations=await prisma.recommendation.findMany({where:{sessionId:session.id,batchId:latestRecord?.batchId||'none'},orderBy:[{createdAt:'desc'},{rank:'asc'}],include:{program:{include:{specialty:true,institution:true,groups:{where:{isActive:true}}}}}})
     const latest=recommendations.sort((a,b)=>b.score-a.score||a.rank-b.rank||a.programId.localeCompare(b.programId))
-    res.json({session,profile:latest[0]?JSON.parse(latest[0].competencyJson):null,algorithmVersion:latest[0]?.algorithmVersion||'local-1.0.0',recommendations:latest.map(r=>({id:r.id,rank:r.rank,score:r.score,explanation:JSON.parse(r.explanationJson),program:presentProgram(r.program)})),demoMode:true,disclaimer:'Ballar şartli algoritmik moslikni bildiradi, oqişga kiriş ehtimolini emas. Barcha namuna dasturlar tekşirilishi kerak.'})
+    const feedback=await prisma.testFeedback.findUnique({where:{sessionId:session.id}})
+    const fallback = latest.length ? null : await makeRecommendations(session.id,session.grade,session.city,session.willingToMove,session.language,session.preferredMode)
+    res.json({session,feedbackRating:feedback?.rating??null,availability:fallback?.availability,profile:latest[0]?JSON.parse(latest[0].competencyJson):fallback?.profile,algorithmVersion:latest[0]?.algorithmVersion||'local-1.0.0',recommendations:latest.map(r=>({id:r.id,rank:r.rank,score:r.score,explanation:JSON.parse(r.explanationJson),program:presentProgram(r.program)})),demoMode:true,disclaimer:'Ballar şartli algoritmik moslikni bildiradi, oqişga kiriş ehtimolini emas. Barcha namuna dasturlar tekşirilishi kerak.'})
   }))
   app.post('/api/recommendations/:sessionId/recalculate',asyncRoute(async(req,res)=>{
     const session=await ownerSession(req,req.params.sessionId)
     if(!session.completedAt)throw bad(409,'Avval testni yakunlang')
     const result=await makeRecommendations(session.id,session.grade,session.city,session.willingToMove,session.language,session.preferredMode)
-    if(result.output.length)await prisma.recommendation.createMany({data:recommendationData(session.id,randomUUID(),result)})
+    if(!result.output.length)throw bad(409,'No matching programs')
+    await prisma.recommendation.createMany({data:recommendationData(session.id,randomUUID(),result)})
     res.json({count:result.output.length})
   }))
 

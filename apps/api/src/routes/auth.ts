@@ -90,6 +90,7 @@ export function registerAuthRoutes(context: RouteContext) {
         })
         .parse(req.body);
       const c = otpChallenges.get(requestId);
+      if (!devPhoneOtpEnabled(req)) throw bad(503, "Local sign-in disabled");
       if (!c || c.expiresAt < Date.now())
         throw bad(401, "Kodning amal qiliş muddati tugagan. Yangi kod sörang.");
       c.attempts++;
@@ -118,10 +119,6 @@ export function registerAuthRoutes(context: RouteContext) {
         id: user.id,
         role: user.role,
         authVersion: 3,
-      });
-      await prisma.testSession.updateMany({
-        where: { guestKey: req.guestKey, userId: null },
-        data: { userId: user.id, guestKey: null },
       });
       res.json({ user: { id: user.id, phone: user.phone, role: user.role } });
     }),

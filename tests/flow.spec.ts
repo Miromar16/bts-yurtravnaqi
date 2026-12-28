@@ -41,6 +41,7 @@ async function login(page: Page, identity: number) {
   await page.goto(identity===9?`/test?bst_login=${token}&lang=ru`:`/test#bst_login=${token}&lang=ru`);
   await expect(page.locator(".grade-option")).toHaveCount(7);
   await expect(page).not.toHaveURL(/bst_login=/);
+  await page.locator('.intro-main input[autocomplete="name"]').fill("Azizbek");
 }
 for (const grade of [9, 11]) {
   test(`verified student completes grade ${grade} assessment and renders radar`, async ({
@@ -80,6 +81,22 @@ for (const grade of [9, 11]) {
       await page
         .locator(".radar-chart")
         .screenshot({ path: ".cache/radar-after-upgrade.png" });
+    await page.locator('.feedback-stars button').nth(3).click();
+    await page.locator('.feedback-submit').click();
+    await expect(page.locator('.feedback-saved')).toContainText('4 / 5');
+    await page.reload();
+    await expect(page.locator('.feedback-saved')).toContainText('4 / 5');
+    await page.locator('.bst-admission-primary').first().click();
+    const modal=page.getByRole('dialog');
+    await modal.locator('input[autocomplete="name"]').fill('Karimov Azizbek');
+    await modal.locator('input[type=date]').fill('2010-05-15');
+    const dropdowns=modal.locator('select');
+    await dropdowns.nth(0).selectOption(grade===9?'city':'region');
+    await dropdowns.nth(1).selectOption(grade===9?'public':'private');
+    await dropdowns.nth(2).selectOption({index:1});
+    await modal.locator('input[type=checkbox]').check();
+    await modal.locator('button[type=submit]').click();
+    await expect(modal.locator('.success-icon')).toBeVisible();
     expect(errors).toEqual([]);
   });
 }
@@ -165,3 +182,46 @@ test('temporary auth failure preserves the signed-in header during navigation', 
   await page.locator('.test-page .btn-primary').click();
   await expect(page.locator('.grade-option')).toHaveCount(7);
 });
+
+test('failed answer save cannot advance or lose a previously saved answer', async ({page}) => {
+  await login(page, 37)
+  await page.locator('.intro-main .btn-primary').click()
+  const answers=page.locator('.option-card')
+  const next=page.locator('.quiz-next .btn-primary')
+  const path='**/api/tests/sessions/*/answers'
+  await page.route(path, route=>route.abort())
+  await answers.first().click()
+  await expect(page.locator('.test-page [role=alert]')).toBeVisible()
+  await expect(next).toBeDisabled()
+  await page.unroute(path)
+  await answers.first().click()
+  await expect(next).toBeEnabled()
+  await page.route(path, route=>route.abort())
+  await answers.nth(1).click()
+  await expect(page.locator('.test-page [role=alert]')).toBeVisible()
+  await expect(answers.first()).toHaveClass(/chosen/)
+  await expect(answers.nth(1)).not.toHaveClass(/chosen/)
+})
+
+test('mobile student resumes through the dashboard and gets a profile when dual study is unavailable',async({page})=>{
+  await page.setViewportSize({width:390,height:844})
+  await login(page,38)
+  await page.locator('.intro-main select').selectOption('dual')
+  await page.locator('.intro-main .btn-primary').click()
+  const current=await (await page.request.get('/api/tests/current')).json()
+  await page.locator('.option-card').first().click()
+  await expect(page.locator('.quiz-next .btn-primary')).toBeEnabled()
+  await page.locator('.quiz-topline .back-link').click()
+  await expect(page).toHaveURL(/dashboard$/)
+  await page.evaluate(()=>localStorage.removeItem('bst-active-session'))
+  await page.locator('.saved-row a[href="/test"]').first().click()
+  await expect(page.locator('.quiz-question')).toBeVisible()
+  for(let i=1;i<current.questions.length;i++){
+    await page.locator('.option-card').first().click()
+    await page.locator('.quiz-next .btn-primary').click()
+  }
+  await expect(page.locator('.results-hero')).toBeVisible()
+  await expect(page.locator('.radar-chart canvas').first()).toBeVisible()
+  await expect(page.locator('.recommendation-card')).toHaveCount(0)
+  await expect(page.locator('.empty-card').first()).toContainText('дуальная')
+})

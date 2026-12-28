@@ -20,24 +20,8 @@ if errorlevel 1 goto failed
 
 if not exist "node_modules\vite\package.json" (
   echo Installing JavaScript dependencies. This is needed only the first time...
-  call npm install
+  call npm ci
   if errorlevel 1 goto failed
-)
-
-if not exist "apps\api\prisma\dev.db" (
-  echo Initializing local database and demo questions...
-  call npm run db:setup
-  if errorlevel 1 goto failed
-  echo ok>"apps\api\prisma\.phone-auth-upgraded"
-) else (
-  if not exist "apps\api\prisma\.phone-auth-upgraded" (
-    echo Updating existing database safely for phone login...
-    call npm run db:upgrade
-    if errorlevel 1 goto failed
-    echo ok>"apps\api\prisma\.phone-auth-upgraded"
-  ) else (
-    echo Database already exists. Skipping setup.
-  )
 )
 
 echo.

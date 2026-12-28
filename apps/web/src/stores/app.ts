@@ -17,6 +17,6 @@ export const useApp=defineStore('app',()=>{
  },{immediate:true})
  // False means identity could not be checked, not that the session was rejected.
  async function checkAuth(){authError.value='';try{user.value=(await api('/auth/me')).user;return true}catch(error){if(error instanceof ApiError&&error.status===401){user.value=null;return true}authError.value=connectionMessage();return false}}
- async function logout(){await api('/auth/logout',{method:'POST'});user.value=null}
+ async function logout(){await api('/auth/logout',{method:'POST'});localStorage.removeItem('bst-active-session');user.value=null}
  return{lang,user,authError,busy,label,setLang,checkAuth,logout}
 })

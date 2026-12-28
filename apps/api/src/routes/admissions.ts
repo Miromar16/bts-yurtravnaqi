@@ -1,3 +1,5 @@
+import {isPlausibleFullName,normalizePersonName} from '../../../../shared/person-name'
+import {isAdmissionSchool} from '../../../../shared/admission-schools'
 import { Prisma } from '../../generated/client/index.js'
 import { z } from 'zod'
 import type { ApiRequest as R, RouteContext } from './context'
@@ -6,10 +8,10 @@ export function registerAdmissionsRoutes(context: RouteContext) {
  const {app,prisma,limiter,asyncRoute,bad,requireLogin,isCurrentBSTProgram} = context
 const admissionInput=z.object({
  sessionId:z.string().min(10).max(100),programId:z.string().min(10).max(100),
- fullName:z.string().trim().min(5).max(120),
+ fullName:z.string().trim().min(5).max(120).transform(normalizePersonName).refine(isPlausibleFullName),
  birthDate:z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
- school:z.string().trim().min(1).max(160),
- schoolStatus:z.enum(['studying','graduated']),consent:z.literal(true)
+ school:z.string().trim().refine(isAdmissionSchool),
+ schoolStatus:z.enum(['studying','graduated','unspecified']).default('unspecified'),consent:z.literal(true)
 })
 app.post('/api/admissions',limiter,asyncRoute(async(req,res)=>{
  const auth=requireLogin(req)
@@ -17,7 +19,7 @@ app.post('/api/admissions',limiter,asyncRoute(async(req,res)=>{
  if(!user?.phoneVerifiedAt||!user.phone)throw bad(403,'Ariza uchun tasdiqlangan telefon kerak')
  const data=admissionInput.parse(req.body)
  const dob=new Date(`${data.birthDate}T00:00:00.000Z`)
- if(Number.isNaN(dob.getTime())||dob.toISOString().slice(0,10)!==data.birthDate||dob>=new Date()||dob.getUTCFullYear()<1900)throw bad(400,'Tug‘ilgan sana notögri')
+ if(Number.isNaN(dob.getTime())||dob.toISOString().slice(0,10)!==data.birthDate||data.birthDate>=new Date().toISOString().slice(0,10)||dob.getUTCFullYear()<1900)throw bad(400,'Tug‘ilgan sana notögri')
  const session=await prisma.testSession.findUnique({where:{id:data.sessionId}})
  if(!session||session.userId!==user.id||!session.completedAt)throw bad(403,'Avval testni yakunlang')
  const already=await prisma.admissionApplication.findUnique({where:{sessionId:session.id}})

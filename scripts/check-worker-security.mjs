@@ -17,7 +17,7 @@ const source=JSON.parse(await readFile(resolve(root,frozen?'cloudflare/wrangler.
 source.name='bst-security-local';source.main=resolve(root,frozen?'cloudflare/frozen-production/worker.js':'cloudflare/worker.ts');delete source.$schema;delete source.triggers
 source.assets={...source.assets,directory:resolve(root,'cloudflare/dist')}
 source.d1_databases=[{binding:'DB',database_name:'audit-db',database_id:'00000000-0000-0000-0000-000000000001',migrations_dir:resolve(root,'cloudflare/migrations')}]
-source.vars={ADMIN_SERVICE_SECRET:serviceSecret,NODE_ENV:'production',JWT_SECRET:secret,BST_BOT_BRIDGE_SECRET:'isolated-worker-audit-bridge-secret-not-for-production',WEB_ORIGIN:'http://127.0.0.1:3310',ADMIN_ORIGIN:'https://admin.example.test',PUBLIC_SITE_ORIGIN:'https://site.example.test',TELEGRAM_BOT_TOKEN:'',TELEGRAM_WEBHOOK_SECRET:'isolated-audit-webhook-secret',CF_ACCESS_TEAM_DOMAIN:'audit.cloudflareaccess.com',CF_ACCESS_AUD:'audit-audience',CF_ADMIN_EMAILS:'admin@example.test'}
+source.vars={BST_TELEGRAM_ANALYTICS:'true',ADMIN_SERVICE_SECRET:serviceSecret,NODE_ENV:'production',JWT_SECRET:secret,BST_BOT_BRIDGE_SECRET:'isolated-worker-audit-bridge-secret-not-for-production',WEB_ORIGIN:'http://127.0.0.1:3310',ADMIN_ORIGIN:'https://admin.example.test',PUBLIC_SITE_ORIGIN:'https://site.example.test',TELEGRAM_BOT_TOKEN:'',TELEGRAM_WEBHOOK_SECRET:'isolated-audit-webhook-secret',CF_ACCESS_TEAM_DOMAIN:'audit.cloudflareaccess.com',CF_ACCESS_AUD:'audit-audience',CF_ADMIN_EMAILS:'admin@example.test'}
 await writeFile(config,JSON.stringify(source,null,2))
 const cli=resolve(root,'node_modules/wrangler/bin/wrangler.js')
 const env={...process.env,WRANGLER_SEND_METRICS:'false'}
@@ -46,6 +46,7 @@ try{
  let ready=false
  for(let i=0;i<100;i++){if(child.exitCode!==null)throw new Error('Local Worker exited');try{if((await request('/api/health')).ok){ready=true;break}}catch{}await setTimeout(500)}
  if(!ready)throw new Error('Local Worker did not become ready')
+ await status('/api/ready','GET',undefined,200)
  const asset=await status('/','GET',undefined,200)
  assert.equal(asset.headers.get('x-frame-options'),'DENY');checks++
  assert.equal(asset.headers.get('referrer-policy'),'no-referrer');checks++
@@ -73,7 +74,14 @@ try{
  assert.deepEqual(completed.map(r=>r.status).sort(),[200,409]);checks++
  const recommendations=await (await status('/api/recommendations/audit-assessment','GET',cookie('audit-complete-user'),200)).json()
  assert.equal(recommendations.recommendations.length,4);checks++
- if(frozen){
+ {
+  const before=await (await status('/api/tests/current','GET',cookie('audit-complete-user'),200)).json()
+  const question=before.questions[0]
+  const ongoing=await (await status('/api/tests/sessions','POST',cookie('audit-complete-user'),201,{grade:11,nickname:'Azizbek',preferredMode:'dual'})).json()
+  for(const option of question.options.slice(0,2)){
+   const answer=await (await status('/api/tests/sessions/'+ongoing.session.id+'/answers','PUT',cookie('audit-complete-user'),200,{questionId:question.id,selectedIds:[option.id]})).json()
+   assert.deepEqual(JSON.parse(answer.answer.selectedIdsJson),[option.id]);checks++
+  }
   const feedback='/api/tests/sessions/audit-assessment/feedback',reviewer=cookie('audit-complete-user');
   assert.equal(recommendations.feedbackRating,null);checks++;
   await status(feedback,'POST',undefined,401,{rating:5});
@@ -150,7 +158,7 @@ try{
   checks++
  }
  if(frozen)console.warn('LIMITATION: frozen webhook acknowledges ignored group updates without a duplicate flag. Private-update deduplication and live Telegram delivery are not verified; the older source-only duplicate assertion is retained in non-frozen mode.')
- if(frozen){
+ {
   const staffToken=role=>jwt.sign({sub:role,role},serviceSecret,{issuer:'bst-navigator-admin',audience:'bst-navigator',expiresIn:60});
   const staffGet=(path,role)=>fetch(base+path,{headers:role?{'X-BST-Admin-Token':staffToken(role)}:{},signal:AbortSignal.timeout(20000)});
   const feedbackPath='/api/cf-admin/test-feedback?limit=20&offset=0';

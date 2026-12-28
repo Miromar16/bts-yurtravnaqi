@@ -8,7 +8,9 @@ export default defineConfig({
     baseURL: "http://127.0.0.1:3297",
     trace: "retain-on-failure",
     ...devices["Desktop Chrome"],
-    channel: process.env.PLAYWRIGHT_CHANNEL || "chrome",
+    ...(process.env.PLAYWRIGHT_EXECUTABLE_PATH
+      ? {launchOptions:{executablePath:process.env.PLAYWRIGHT_EXECUTABLE_PATH}}
+      : {channel:process.env.PLAYWRIGHT_CHANNEL || "chrome"}),
   },
   webServer: {
     command: "node scripts/start-e2e.mjs",

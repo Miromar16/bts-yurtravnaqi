@@ -9,8 +9,8 @@ const entry=read(`${uiRoot}/main.ts`)
 const questions=JSON.parse(read('apps/api/prisma/seed-data.json')).questions
 const translations=JSON.parse(read(`${uiRoot}/lib/question-en.json`))
 
-assert.match(testView, /'Kel, senga mos'/)
-assert.match(testView,/Hozir qaysi sinfda öqiysan\?/)
+assert.match(testView, /'Keling, Sizga mos'/)
+assert.match(testView,/Hozir qaysi sinfda o‘qiysiz\?/)
 assert.doesNotMatch(testView,/Keling, senga mos/)
 assert.match(entry,/import '\.\/typography-contrast\.css'/)
 assert.ok(existsSync(`${uiRoot}/typography-contrast.css`))

@@ -51,7 +51,7 @@ try{
    if(!cookie)throw new Error('No session cookie')
    await request('catalog','/programs','GET',undefined,cookie)
    const test=(await request('questions','/tests/current','GET',undefined,cookie)).data
-   const session=(await request('start','/tests/sessions','POST',{grade:i%2?11:9,city:'Buxoro',language:'uz'},cookie)).data.session
+   const session=(await request('start','/tests/sessions','POST',{grade:i%2?11:9,nickname:'Azizbek',city:'Buxoro',language:'uz'},cookie)).data.session
    for(const q of test.questions)await request('answer',`/tests/sessions/${session.id}/answers`,'PUT',{questionId:q.id,selectedIds:[q.options[0].id]},cookie)
    await request('complete',`/tests/sessions/${session.id}/complete`,'POST',{},cookie)
    const results=(await request('results',`/recommendations/${session.id}`,'GET',undefined,cookie)).data

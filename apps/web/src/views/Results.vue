@@ -42,15 +42,15 @@ const noMatchExplanation=computed(()=>{
 
 function name(p:any){return programName(p,store.lang)}
 function directionCaption(p:any){const copy=directionVisual(p).label;return store.lang==='uz'?modernUz(copy.uz):copy[store.lang]}
-async function load(){loading.value=true;try{
+async function load(){loading.value=true;error.value='';try{
+ if(store.authError && !await store.checkAuth())throw new Error(store.authError)
  data.value=await api(`/recommendations/${route.params.id}`)
- await store.checkAuth()
  if(store.user){try{const response:any=await api(`/admissions/by-session/${route.params.id}`);submittedApplication.value=response.application}catch{/* Application status remains optional. */}}
 }catch(e:any){error.value=e.message}finally{loading.value=false}}
 onMounted(load)
 async function save(id:string){if(!store.user){router.push('/login');return}busy.value=id;try{await post('/profile/saved',{programId:id});notice.value=store.label('Программа сохранена в кабинете','Dastur kabinetga saqlandi')}catch(e:any){notice.value=e.message}finally{busy.value=''}}
 </script>
-<template><section class="results-page"><div class="container"><div v-if="loading" class="loading-card">{{store.label('Анализируем результаты...','Natijalar tahlil qilinmoqda...')}}</div><div v-else-if="error" class="notice error-text">{{error}}</div><template v-else-if="data">
+<template><section class="results-page"><div class="container"><div v-if="loading" class="loading-card">{{store.label('Анализируем результаты...','Natijalar tahlil qilinmoqda...')}}</div><div v-else-if="error" class="notice error-text" role="alert">{{error}} <button class="btn btn-primary" @click="load">{{store.lang==='ru'?'Повторить':store.lang==='en'?'Retry':'Qayta urinish'}}</button></div><template v-else-if="data">
   <TestFeedback v-if="data.feedbackRating===null||typeof data.feedbackRating==='number'" :key="String(route.params.id)" :session-id="String(route.params.id)" :initial-rating="data.feedbackRating"/>
   <div class="results-hero"><RouteScene3D/><div><h1>{{store.label('Мы нашли Ваши', 'Biz Sizning')}} <span class="gold-highlight">{{store.label('сильные стороны.', 'kuchli tomonlaringizni topdik.')}}</span></h1><p>{{data.session.nickname?data.session.nickname+', ':''}}{{rankedRecommendations.length?store.label('На основе Ваших ответов мы подобрали направления, которые стоит изучить подробнее.','Javoblaring asosida o‘rganishga arziydigan yo‘nalishlarni tanladik.'):store.lang==='ru'?'Мы рассчитали Ваш профиль интересов. Подходящих направлений по выбранным условиям пока не найдено.':store.lang==='en'?'We calculated your interest profile, but no programs currently match the selected filters.':'Qiziqishlaringiz profili hisoblandi, ammo tanlangan shartlarga mos yo‘nalish topilmadi.'}}</p><div class="result-chips"><span><GraduationCap :size="16"/> {{gradeLabel(data.session.grade,store.lang)}}</span><span><Compass :size="16"/> {{cityLabel(data.session.city,store.lang)||'Uzbekistan'}}</span><span><ShieldCheck :size="16"/> {{store.label('Локальный анализ','Mahalliy tahlil')}}</span></div></div><div class="results-badge"><Sparkles :size="29"/><strong>{{rankedRecommendations.length}}</strong><span>{{store.label('подходящих направлений','mos yo‘nalish')}}</span></div></div><div v-if="rankedRecommendations.length" class="bst-admissions-invite">
  <div><h2>{{store.lang==='ru'?'Подходящее направление найдено — подайте заявку':store.lang==='en'?'Your recommended program is ready — apply':'Mos yo‘nalish topildi — ariza yuboring'}}</h2>

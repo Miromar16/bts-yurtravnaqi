@@ -4,18 +4,18 @@ export interface Env {
  DB:D1Database; ASSETS:Fetcher; JWT_SECRET:string; ADMIN_SERVICE_SECRET?:string; BST_BOT_BRIDGE_SECRET?:string;
  TELEGRAM_BOT_TOKEN:string; TELEGRAM_WEBHOOK_SECRET:string; PUBLIC_SITE_ORIGIN:string;
  CF_ACCESS_TEAM_DOMAIN:string; CF_ACCESS_AUD:string; CF_ADMIN_EMAILS:string;
- NODE_ENV:string; WEB_ORIGIN?:string; ADMIN_ORIGIN?:string; BST_DEV_OTP?:string;
+ NODE_ENV:string; WEB_ORIGIN?:string; ADMIN_ORIGIN?:string; BST_DEV_OTP?:string; BST_TELEGRAM_ANALYTICS?:string;
  PORT?:string; BST_API_BIND_HOST?:string;
 }
 export default {
- async fetch(request:Request,env:Env,ctx:ExecutionContext):Promise<Response>{
+ async fetch(request:Request<unknown, IncomingRequestCfProperties>,env:Env,ctx:ExecutionContext):Promise<Response>{
   const url=new URL(request.url)
   if(url.pathname.startsWith('/api/')){
    const headers=new Headers(request.headers)
    headers.delete('x-bst-client-ip');headers.delete('x-forwarded-for');headers.delete('x-real-ip')
    const edgeIp=request.cf?request.headers.get('CF-Connecting-IP'):null
    headers.set('x-bst-client-ip',edgeIp&&isIP(edgeIp)?edgeIp:'127.0.0.1')
-   const response=await expressFetch.fetch(new Request(request,{headers}),env,ctx) as Response
+   const response=await expressFetch.fetch!(new Request(request,{headers}) as typeof request,env,ctx)
    if(url.pathname==='/api/admissions' && request.method==='POST' && (response.status===201||response.status===200))ctx.waitUntil(dispatchTelegramNotices())
    return response
   }

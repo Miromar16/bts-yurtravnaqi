@@ -1,3 +1,11 @@
+# BST YURT RAVNAQI
+
+**[Актуальная инструкция по запуску и проверке](START-RU.md)**
+
+Для локальной демонстрации установите Node.js 24 LTS и запустите START-WINDOWS.cmd или выполните `npm ci` и `npm run dev`. Бот для демонстрации не требуется. Ниже сохранены исторические заметки из исходного репозитория.
+
+---
+
 # Запуск сайта + вашего Python Telegram-бота локально
 
 **Для Windows:** см. [LOCAL-SETUP-RU.md](LOCAL-SETUP-RU.md). Один раз запустите `SETUP-LOCAL-WINDOWS.cmd`, вставьте токен в `telegram-python-bot/.env`, затем используйте `START-LOCAL-WINDOWS.cmd`. Секрет связи API подхватывается автоматически. Сайт без бота по-прежнему работает через `npm run dev`.

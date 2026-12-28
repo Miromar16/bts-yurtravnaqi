@@ -1,6 +1,13 @@
 import {isPlausibleNickname,isPlausibleFullName,normalizePersonName} from '../shared/person-name'
-import {isKnownSchool} from '../shared/bukhara-schools'
-import { env as workerEnv, waitUntil } from 'cloudflare:workers'
+import {isAdmissionSchool} from '../shared/admission-schools'
+import {env} from 'cloudflare:workers'
+import type {Env} from './worker'
+import {auditedD1Write,auditStatement} from './audited-write'
+import {createSessionSecurity} from '../apps/api/src/security/sessions'
+import {requestProtection} from '../apps/api/src/security/requests'
+import {authRateKey} from '../apps/api/src/security/auth-rate-key'
+import {diagnoseNoRecommendations,studyModeMatches} from '../shared/recommendation-availability'
+const workerEnv = env as Env
 import { httpServerHandler } from 'cloudflare:node'
 import { PrismaD1 } from '@prisma/adapter-d1'
 import { createVerify, createPublicKey } from 'node:crypto' 
@@ -13,87 +20,80 @@ import { PrismaClient, Prisma } from './generated/client/client'
 import { z,ZodError } from 'zod'
 import {randomUUID,randomInt,createHash,randomBytes,timingSafeEqual} from 'node:crypto'
 import jwt from 'jsonwebtoken'
-const { sign, verify } = jwt
+const { verify } = jwt
 import {DIMENSIONS,calculateCompetencies,calculateTrackAffinities,eligibleForGrade,matchTrackProgram,topStrengths,type Scores} from '../apps/api/src/common/engine'
 import {BST_BOT_MENU,BST_BOT_UI,BST_BOT_PROGRAMS,BST_BOT_LANG_CHOICES} from './telegram-menu'
 
 const prisma=new PrismaClient({adapter:new PrismaD1(workerEnv.DB)})
 const app=express()
-const origin=workerEnv.WEB_ORIGIN || 'http://localhost:5173'
+const origin=workerEnv.WEB_ORIGIN || workerEnv.PUBLIC_SITE_ORIGIN || ''
 const jwtSecret=workerEnv.JWT_SECRET
-if(!jwtSecret||jwtSecret.length<32)throw new Error('Set a sufficiently long JWT_SECRET using wrangler secret put')
+if(!jwtSecret||jwtSecret.length<32||/^(CHANGE_THIS_|REPLACE_WITH_)/.test(jwtSecret))throw new Error('Set a sufficiently long JWT_SECRET using wrangler secret put')
 app.disable('x-powered-by')
 app.use(helmet())
 app.use(cors({origin,credentials:true}))
 app.use(express.json({limit:'120kb'}))
 app.use(cookieParser())
-// Timer-free rate-limit storage for Cloudflare Workers.
-// Counters are local to each Worker isolate, not shared across regions.
+// Shared across Worker isolates. The outer Worker supplies the trusted peer.
 class WorkerRateLimitStore implements Store {
-  readonly localKeys = true
-  private windowMs = 60_000
-  private clients = new Map<string, {totalHits: number; expiresAt: number}>()
-  private nextCleanupAt = 0
-
-  init(options: Options): void {
-    this.windowMs = options.windowMs
-  }
-
-  private cleanup(now: number): void {
-    if (now < this.nextCleanupAt) return
-    for (const [key, value] of this.clients) {
-      if (value.expiresAt <= now) this.clients.delete(key)
-    }
-    this.nextCleanupAt = now + 60_000
-  }
-
-  get(key: string) {
-    const value = this.clients.get(key)
-    if (!value || value.expiresAt <= Date.now()) return undefined
-    return {totalHits: value.totalHits, resetTime: new Date(value.expiresAt)}
-  }
-
-  increment(key: string) {
-    const now = Date.now()
-    this.cleanup(now)
-    let value = this.clients.get(key)
-    if (!value || value.expiresAt <= now) {
-      value = {totalHits: 0, expiresAt: now + this.windowMs}
-      this.clients.set(key, value)
-    }
-    value.totalHits += 1
-    return {totalHits: value.totalHits, resetTime: new Date(value.expiresAt)}
-  }
-
-  decrement(key: string): void {
-    const value = this.clients.get(key)
-    if (value && value.expiresAt > Date.now() && value.totalHits > 0) value.totalHits -= 1
-  }
-
-  resetKey(key: string): void {
-    this.clients.delete(key)
-  }
+ private windowMs=60000
+ constructor(readonly prefix:string){}
+ init(options:Options){this.windowMs=options.windowMs}
+ private key(key:string){return this.prefix+':'+createHash('sha256').update(key).digest('hex')}
+ async increment(key:string){
+  const now=Date.now()
+  const row=await workerEnv.DB.prepare(`INSERT INTO ApiRateLimit(key,totalHits,expiresAt) VALUES (?,1,?)
+    ON CONFLICT(key) DO UPDATE SET totalHits=CASE WHEN expiresAt<=? THEN 1 ELSE totalHits+1 END,
+    expiresAt=CASE WHEN expiresAt<=? THEN excluded.expiresAt ELSE expiresAt END RETURNING totalHits,expiresAt`)
+   .bind(this.key(key),now+this.windowMs,now,now).first<{totalHits:number,expiresAt:number}>()
+  if(!row)throw Error('Counter unavailable')
+  return {totalHits:row.totalHits,resetTime:new Date(row.expiresAt)}
+ }
+ async decrement(key:string){await workerEnv.DB.prepare('UPDATE ApiRateLimit SET totalHits=max(0,totalHits-1) WHERE key=?').bind(this.key(key)).run()}
+ async resetKey(key:string){await workerEnv.DB.prepare('DELETE FROM ApiRateLimit WHERE key=?').bind(this.key(key)).run()}
 }
-
-const limiter=rateLimit({windowMs:15*60*1000,limit:20,standardHeaders:'draft-7',legacyHeaders:false,store:new WorkerRateLimitStore()})
-const authCookie='bst_auth',guestCookie='bst_guest'
+const peer=(req:Request)=>req.get('x-bst-client-ip')||'unknown'
+const limiter=rateLimit({windowMs:900000,limit:120,keyGenerator:req=>authRateKey(req,workerEnv.BST_BOT_BRIDGE_SECRET,peer(req)),standardHeaders:'draft-7',legacyHeaders:false,store:new WorkerRateLimitStore('auth')})
+const authCookie='bst_auth'
 type Claims={id:string,role:string,authVersion:3}
 type R=Request & {identity?:Claims,guestKey?:string}
 const asyncRoute=(fn:(req:R,res:Response,next:NextFunction)=>Promise<unknown>)=>(req:Request,res:Response,next:NextFunction)=>{Promise.resolve(fn(req as R,res,next)).catch(next)}
 const bad=(code=400,message='Sörov notögri')=>Object.assign(new Error(message),{status:code})
-function claim(req:R):Claims|undefined{try{const c=verify(req.cookies[authCookie]||'',jwtSecret!) as Claims;return c.authVersion===3?c:undefined}catch{return undefined}}
-app.use((req:Request,res:Response,next:NextFunction)=>{
- const r=req as R; r.identity=claim(r)
- let guest=r.cookies[guestCookie]
- if(typeof guest!=='string'||!(/^[a-f0-9-]{36}$/.test(guest))){
-  guest=randomUUID(); res.cookie(guestCookie,guest,{httpOnly:true,sameSite:'lax',secure:workerEnv.NODE_ENV==='production',maxAge:365*86400_000})
- }
- r.guestKey=guest;next()
+const sessionSecurity=createSessionSecurity(jwtSecret,workerEnv.NODE_ENV==='production',{
+ find:id=>prisma.authSession.findUnique({where:{id},include:{user:{select:{role:true}}}}),
+ create:data=>prisma.authSession.create({data}),
+ remove:id=>prisma.authSession.deleteMany({where:{id}}),
+ purge:before=>prisma.authSession.deleteMany({where:{expiresAt:{lte:before}}})
 })
+app.use((req,res,next)=>{
+ res.locals.allowedOrigins=[origin,workerEnv.PUBLIC_SITE_ORIGIN,workerEnv.ADMIN_ORIGIN].filter(Boolean)
+ if((req.path.startsWith('/api/cf-admin/')||/^\/api\/directions(?:\/|$)/.test(req.path))&&adminServiceIdentity(req)){
+  req.headers['x-bst-request']='1'
+  if(req.get('origin'))res.locals.allowedOrigins.push(req.get('origin'))
+ }
+ requestProtection(req,res,next)
+})
+app.get('/api/ready',asyncRoute(async(_req,res)=>{
+ const result=await workerEnv.DB.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name IN ('AuthSession','ApiRateLimit','WebsiteOtpCooldown','AssessmentCompletion','TestFeedback','TelegramWebhookReceipt')").all()
+ if(result.results.length!==6)throw bad(503,'Schema unavailable')
+ res.json({ok:true,database:'available'})
+}))
+app.use(asyncRoute(async(req,_res,next)=>{
+ req.identity=await sessionSecurity.authenticate(req.cookies[authCookie]||'')
+ next()
+}))
+const budgetKey=(req:R)=>req.identity?.id||peer(req)
+const writes=rateLimit({windowMs:900000,limit:120,keyGenerator:budgetKey,store:new WorkerRateLimitStore('write'),legacyHeaders:false})
+app.use((req,res,next)=>{
+ if(['GET','HEAD','OPTIONS'].includes(req.method)||req.path.startsWith('/api/telegram/'))return next()
+ writes(req,res,next)
+})
+app.post(['/api/tests/sessions/:id/complete','/api/recommendations/:sessionId/recalculate'],
+ rateLimit({windowMs:60000,limit:5,keyGenerator:budgetKey,store:new WorkerRateLimitStore('compute'),legacyHeaders:false}))
 function requireLogin(req:R){if(!req.identity)throw bad(401,'Avval tizimga kiring');return req.identity}
 function requireAdmin(req:R){const id=requireLogin(req);if(!['admin','consultant'].includes(id.role))throw bad(403,'Ruxsat yetarli emas');return id}
 function requireSuperAdmin(req:R){const id=requireLogin(req);if(id.role!=='admin')throw bad(403,'Faqat administrator uçun');return id}
-function setAuthCookie(res:Response,payload:Claims){const jwt=sign(payload,jwtSecret!,{expiresIn:'7d'});res.cookie(authCookie,jwt,{httpOnly:true,sameSite:'lax',secure:workerEnv.NODE_ENV==='production',maxAge:7*86400_000})}
+const setAuthCookie=(res:Response,payload:Claims)=>sessionSecurity.issue(res,payload)
 // A JWT alone is not proof of a still-existing account (e.g. after production reset).
 // Recheck the D1 user and their verified phone for every assessment operation.
 async function requireVerifiedStudent(req:R){
@@ -113,7 +113,7 @@ function presentProgram(program:any){return {
  ...program,isDemo:program.status==='DEMO'||program.institution?.status==='DEMO',
  ...(program.specialty?{specialty:{...program.specialty,dimensions:JSON.parse(program.specialty.dimensionsJson)}}:{}),
  }}
-async function audit(actorId:string,action:string,entityId?:string){await prisma.adminAuditLog.create({data:{actorId,action,entityId}})}
+
 
 app.get('/api/health',(_req,res)=>res.json({ok:true,engine:'cloudflare-d1',mode:'cloudflare',date:new Date().toISOString()}))
 
@@ -151,7 +151,7 @@ async function beginTelegramOtp(telegramId:string,phone:string,allowStaffReq?:R)
  const previous=await prisma.telegramOtpChallenge.findUnique({where:{telegramId}})
  const now=new Date()
  if(previous&&now.getTime()-previous.issuedAt.getTime()<60_000)throw bad(429,'Yangi kodni 60 soniyadan keyin so‘rang')
- if(user)user=await prisma.user.update({where:{id:user.id},data:{telegramId,phoneVerifiedAt:null}})
+ if(user)user=await prisma.user.update({where:{id:user.id},data:{telegramId}})
  else user=await prisma.user.create({data:{phone,telegramId,phoneVerifiedAt:null,role:'student'}})
  await prisma.telegramLoginTicket.deleteMany({where:{userId:user.id}})
  const code=String(randomInt(0,1_000_000)).padStart(6,'0')
@@ -225,7 +225,7 @@ app.post('/api/telegram/bot/handoff',limiter,asyncRoute(async(req,res)=>{
 // secret to claim and acknowledge messages; the website never sees Telegram IDs.
 // A persisted queue survives bot restarts and makes application submission
 // independent from Telegram availability.
-const noticeLimiter=rateLimit({windowMs:15*60*1000,limit:400,standardHeaders:'draft-7',legacyHeaders:false,store:new WorkerRateLimitStore()})
+const noticeLimiter=rateLimit({windowMs:15*60*1000,limit:400,standardHeaders:'draft-7',legacyHeaders:false,keyGenerator:peer,store:new WorkerRateLimitStore('notice')})
 app.post('/api/telegram/bot/notifications/claim',noticeLimiter,asyncRoute(async(req,res)=>{
  requireBotBridge(req)
  const now=new Date()
@@ -290,15 +290,15 @@ type WebsiteOtpRow={requestId:string,userId:string,codeHash:string,expiresAt:num
 app.post('/api/auth/phone/request',limiter,asyncRoute(async(req,res)=>{
  const {phone}=z.object({phone:phoneSchema}).parse(req.body)
  const user=await prisma.user.findUnique({where:{phone}})
- if(!user||!user.telegramId||!user.phoneVerifiedAt||user.role!=='student')
-  throw bad(409,'Avval BST YURT RAVNAQI Telegram botida /start tugmasini bosing va o‘z kontaktingizni yuboring.')
- const now=Date.now()
- // A durable per-user cooldown across Worker isolates (not a JS Map).
- const recent=await workerEnv.DB.prepare('SELECT issuedAt FROM WebsitePhoneOtp WHERE userId = ? ORDER BY issuedAt DESC LIMIT 1')
-  .bind(user.id).first<{issuedAt:number}>()
- if(recent&&now-Number(recent.issuedAt)<60_000)throw bad(429,'Yangi kodni 60 soniyadan keyin so‘rang')
+ const now=Date.now(),requestId=randomUUID()
+ const subject=createHash('sha256').update(jwtSecret+':'+phone).digest('hex')
+ const claim=await workerEnv.DB.prepare(`INSERT INTO WebsiteOtpCooldown(subjectKey,issuedAt) VALUES (?,?)
+  ON CONFLICT(subjectKey) DO UPDATE SET issuedAt=excluded.issuedAt WHERE issuedAt<=?`).bind(subject,now,now-60000).run()
+ if(!claim.meta.changes)throw bad(429,'Yangi kodni 60 soniyadan keyin so‘rang')
+ const response={requestId,expiresIn:300,delivery:'telegram-bot'}
+ if(!user||!user.telegramId||!user.phoneVerifiedAt||user.role!=='student'){res.json(response);return}
  await workerEnv.DB.prepare('DELETE FROM WebsitePhoneOtp WHERE userId = ? OR expiresAt <= ?').bind(user.id,now).run()
- const requestId=randomUUID(),code=String(randomInt(0,1_000_000)).padStart(6,'0')
+ const code=String(randomInt(0,1_000_000)).padStart(6,'0')
  await workerEnv.DB.prepare('INSERT INTO WebsitePhoneOtp (requestId,userId,codeHash,issuedAt,expiresAt,attempts) VALUES (?,?,?,?,?,0)')
   .bind(requestId,user.id,websiteOtpDigest(requestId,code),now,now+300_000).run()
  try{
@@ -311,10 +311,9 @@ app.post('/api/auth/phone/request',limiter,asyncRoute(async(req,res)=>{
   await telegramSend(user.telegramId,notice,undefined,true)
  }catch(e){
   await workerEnv.DB.prepare('DELETE FROM WebsitePhoneOtp WHERE requestId = ?').bind(requestId).run()
-  console.error('Telegram site login delivery failed',e instanceof Error?e.message:'unknown')
-  throw bad(502,'Telegramga kod yuborilmadi. Botni ochib qayta urinib ko‘ring.')
+  console.error('Telegram site login delivery failed')
  }
- res.json({requestId,expiresIn:300,delivery:'telegram-bot'})
+ res.json(response)
 }))
 app.post('/api/auth/phone/verify',limiter,asyncRoute(async(req,res)=>{
  const {requestId,code}=z.object({requestId:z.string().uuid(),code:z.string().regex(/^\d{6}$/)}).parse(req.body)
@@ -334,14 +333,15 @@ app.post('/api/auth/phone/verify',limiter,asyncRoute(async(req,res)=>{
  if((consumed.meta?.changes||0)!==1)throw bad(401,'Kod allaqachon ishlatilgan yoki eskirgan')
  const user=await prisma.user.findUnique({where:{id:row.userId}})
  if(!user||user.role!=='student'||!user.telegramId||!user.phoneVerifiedAt)throw bad(401,'Profil tasdiqlanmagan')
- setAuthCookie(res,{id:user.id,role:'student',authVersion:3})
+ await setAuthCookie(res,{id:user.id,role:'student',authVersion:3})
+ await bstTgVerifiedStage(user.id,'registered','login:'+requestId,req)
  // Never transfer anonymous sessions from a shared browser to a newly verified account.
  res.json({user:{id:user.id,phone:user.phone,role:user.role}})
 }))
 // Legacy email/password endpoints deliberately disabled: phone is the only login method.
 app.post('/api/auth/login',(_req,res)=>res.status(410).json({error:'Telefon raqami orqali kiring'}))
 app.post('/api/auth/register',(_req,res)=>res.status(410).json({error:'Telefon raqami orqali röyxatdan öting'}))
-app.post('/api/auth/logout',(_req,res)=>{res.clearCookie(authCookie);res.json({ok:true})})
+app.post('/api/auth/logout',asyncRoute(async(req,res)=>{await sessionSecurity.revoke(req.cookies[authCookie]||'');res.clearCookie(authCookie);res.json({ok:true})}))
 app.get('/api/auth/me',asyncRoute(async(req,res)=>{
  if(!req.identity){res.json({user:null});return}
  const user=await prisma.user.findUnique({where:{id:req.identity.id},select:{id:true,phone:true,phoneVerifiedAt:true,role:true,profile:true}})
@@ -350,16 +350,19 @@ app.get('/api/auth/me',asyncRoute(async(req,res)=>{
   res.json({user:null})
   return
  }
- res.json({user:{id:user.id,phone:user.phone,role:user.role,profile:user.profile}})
+ res.json({user:{id:user.id,phone:user.phone,role:req.identity.role,profile:user.profile}})
 }))
 app.delete('/api/auth/me',asyncRoute(async(req,res)=>{
  const user=requireLogin(req)
- // D1 cannot run Prisma interactive transactions; child relations have cascades.
- await prisma.consultationRequest.deleteMany({where:{userId:user.id}})
- await prisma.learningPath.deleteMany({where:{userId:user.id}})
- await prisma.testSession.deleteMany({where:{userId:user.id}})
- await prisma.user.delete({where:{id:user.id}})
- res.clearCookie(authCookie);res.json({ok:true})
+ const account=await prisma.user.findUnique({where:{id:user.id}})
+ if(account?.role!=='student')throw bad(403,'Staff account')
+ if(await prisma.adminAuditLog.count({where:{actorId:user.id}}))throw bad(409,'Retention review required')
+ await workerEnv.DB.batch([
+  ...(account.telegramId?['TelegramBotVisitor','TelegramFunnelEvent'].map(table=>workerEnv.DB.prepare(`DELETE FROM "${table}" WHERE telegramId=?`).bind(account.telegramId)):[]),
+  ...['TelegramOtpChallenge','ConsultationRequest','LearningPath','TestSession'].map(table=>workerEnv.DB.prepare(`DELETE FROM "${table}" WHERE userId=?`).bind(user.id)),
+  workerEnv.DB.prepare("DELETE FROM User WHERE id=? AND role='student'").bind(user.id)
+ ])
+ res.clearCookie('bst_tg_ref');res.clearCookie(authCookie);res.json({ok:true})
 }))
 
 // Versioned testing
@@ -383,6 +386,7 @@ app.post('/api/tests/sessions',asyncRoute(async(req,res)=>{
  const version=await prisma.testVersion.findFirst({where:{isPublished:true},orderBy:{version:'desc'}})
  if(!version)throw bad(503,'Test hozirça mavjud emas')
  const session=await prisma.testSession.create({data:{...data,testVersionId:version.id,userId:user.id,guestKey:null}})
+ await bstTgVerifiedStage(user.id,'test_started','test-start:'+session.id,req)
  res.status(201).json({session})
 }))
 app.get('/api/tests/sessions/:id',asyncRoute(async(req,res)=>{
@@ -396,9 +400,14 @@ app.put('/api/tests/sessions/:id/answers',asyncRoute(async(req,res)=>{
  const data=z.object({questionId:z.string(),selectedIds:z.array(z.string()).min(1).max(5)}).parse(req.body)
  const q=await prisma.question.findFirst({where:{id:data.questionId,testVersionId:session.testVersionId},include:{options:true}})
  if(!q)throw bad(404,'Savol topilmadi')
+ if(new Set(data.selectedIds).size!==data.selectedIds.length)throw bad(400,'Duplicate selection')
  if(q.kind==='single'&&data.selectedIds.length!==1)throw bad(400,'Bitta javobni tanlang')
  if(!data.selectedIds.every(id=>q.options.some(o=>o.id===id)))throw bad(400,'Javob varianti notögri')
- const a=await prisma.studentAnswer.upsert({where:{sessionId_questionId:{sessionId:session.id,questionId:q.id}},create:{sessionId:session.id,questionId:q.id,selectedIdsJson:JSON.stringify(data.selectedIds)},update:{selectedIdsJson:JSON.stringify(data.selectedIds)}})
+ const a=await workerEnv.DB.prepare(`INSERT INTO StudentAnswer(id,sessionId,questionId,selectedIdsJson,updatedAt)
+ SELECT ?,?,?,?,? WHERE EXISTS(SELECT 1 FROM TestSession WHERE id=? AND completedAt IS NULL)
+ ON CONFLICT(sessionId,questionId) DO UPDATE SET selectedIdsJson=excluded.selectedIdsJson,updatedAt=excluded.updatedAt RETURNING *`)
+ .bind(randomUUID(),session.id,q.id,JSON.stringify(data.selectedIds),new Date().toISOString(),session.id).first()
+ if(!a)throw bad(409,'Test already completed')
  res.json({answer:a})
 }))
 async function makeRecommendations(sessionId:string,grade:number,city:string|undefined|null,willingToMove:boolean,language:string,preferredMode:string){
@@ -415,7 +424,7 @@ async function makeRecommendations(sessionId:string,grade:number,city:string|und
  const programs=await prisma.educationProgram.findMany({where:{isActive:true,status:{in:['VERIFIED','DEMO']},institution:{status:{in:['VERIFIED','DEMO']}}},include:{specialty:true,institution:true,groups:{where:{isActive:true}}}})
  const cityKey=(text:string)=>{const s=text.toLocaleLowerCase().trim();return ['buxoro','бухара','bukhara'].includes(s)?'bukhara':['toshkent','toşkent','ташкент','tashkent'].includes(s)?'tashkent':s}
  const eligible=programs.filter(p=>isCurrentBSTProgram(p)&&eligibleForGrade(p.eligibleAfter,grade)&&(!city||willingToMove||cityKey(p.institution.city)===cityKey(city)))
- const filtered=eligible.filter(p=>preferredMode==='any'||p.mode===preferredMode||(preferredMode==='dual' && /dual/i.test(p.admissionDetails||'')))
+ const filtered=eligible.filter(p=>studyModeMatches(p,preferredMode))
  const output=filtered.map(program=>{
   const target=JSON.parse(program.specialty.dimensionsJson) as Scores
   const score=matchTrackProgram(profile,target,trackAffinities,program.specialty.slug)
@@ -425,38 +434,59 @@ async function makeRecommendations(sessionId:string,grade:number,city:string|und
   const matchedGroup=program.groups.find(g=>g.language===language&&g.isActive) || program.groups.find(g=>g.isActive)
   return{program,score:Math.min(100,score+languageBonus),strength,matchedGroup}
  }).sort((a,b)=>b.score-a.score || a.program.id.localeCompare(b.program.id)).slice(0,5)
- return{profile,output,algorithmVersion:'local-3.0.0'}
+ const availability=output.length?undefined:diagnoseNoRecommendations(programs.filter(isCurrentBSTProgram).map(p=>({...p,city:p.institution.city})),{grade,city,willingToMove,preferredMode})
+ return{profile,output,availability,algorithmVersion:'local-3.0.0'}
+}
+function recommendationStatements(sessionId:string,result:Awaited<ReturnType<typeof makeRecommendations>>){
+ const batchId=randomUUID(),time=new Date().toISOString()
+ return result.output.map((row,i)=>workerEnv.DB.prepare(`INSERT INTO Recommendation
+ (id,sessionId,programId,score,rank,explanationJson,competencyJson,batchId,algorithmVersion,createdAt)
+ VALUES (?,?,?,?,?,?,?,?,?,?)`).bind(randomUUID(),sessionId,row.program.id,row.score,i+1,
+ JSON.stringify({strength:row.strength,matchedGroupId:row.matchedGroup?.id||null}),JSON.stringify(result.profile),batchId,result.algorithmVersion,time))
 }
 app.post('/api/tests/sessions/:id/complete',asyncRoute(async(req,res)=>{
  const session=await ownerSession(req,req.params.id)
  if(session.completedAt)throw bad(409,'Test allaqaçon yakunlangan')
  const result=await makeRecommendations(session.id,session.grade,session.city,session.willingToMove,session.language,session.preferredMode)
- const batchId=randomUUID()
- // Insert scores before marking completed so a partial calculation can be retried.
- for(let i=0;i<result.output.length;i++){
-   const row=result.output[i]
-   await prisma.recommendation.create({data:{sessionId:session.id,batchId,programId:row.program.id,rank:i+1,score:row.score,explanationJson:JSON.stringify({strength:row.strength,matchedGroupId:row.matchedGroup?.id||null}),competencyJson:JSON.stringify(result.profile),algorithmVersion:result.algorithmVersion}})
+ const now=new Date().toISOString()
+ try{
+  await workerEnv.DB.batch([
+   workerEnv.DB.prepare('INSERT INTO AssessmentCompletion (sessionId) VALUES (?)').bind(session.id),
+   ...recommendationStatements(session.id,result),
+   workerEnv.DB.prepare('UPDATE TestSession SET completedAt=?,updatedAt=? WHERE id=?').bind(now,now,session.id)
+  ])
+ }catch(error){
+  if((await prisma.testSession.findUnique({where:{id:session.id}}))?.completedAt)throw bad(409,'Test already completed')
+  throw error
  }
- await prisma.testSession.update({where:{id:session.id,completedAt:null},data:{completedAt:new Date()}})
+ await bstTgVerifiedStage(session.userId,'test_completed','test-complete:'+session.id,req)
  res.json({sessionId:session.id,count:result.output.length})
+}))
+app.post('/api/tests/sessions/:id/feedback',asyncRoute(async(req,res)=>{
+ const session=await ownerSession(req,req.params.id)
+ if(!session.completedAt)throw bad(409,'Avval testni yakunlang')
+ const {rating}=z.object({rating:z.number().int().min(1).max(5)}).parse(req.body)
+ const result=await workerEnv.DB.prepare('INSERT INTO TestFeedback(sessionId,rating,createdAt) VALUES (?,?,?) ON CONFLICT(sessionId) DO NOTHING').bind(session.id,rating,Date.now()).run()
+ const saved=await workerEnv.DB.prepare('SELECT rating FROM TestFeedback WHERE sessionId=?').bind(session.id).first()
+ res.status(result.meta.changes?201:200).json(saved)
 }))
 app.get('/api/recommendations/:sessionId',asyncRoute(async(req,res)=>{
  const session=await ownerSession(req,req.params.sessionId)
  if(!session.completedAt)throw bad(409,'Avval testni yakunlang')
- const recommendations=await prisma.recommendation.findMany({where:{sessionId:session.id},orderBy:[{createdAt:'desc'},{rank:'asc'}],include:{program:{include:{specialty:true,institution:true,groups:{where:{isActive:true}}}}}})
+ const current=await prisma.recommendation.findFirst({where:{sessionId:session.id},orderBy:[{createdAt:'desc'},{rank:'asc'}],select:{batchId:true}})
+ const recommendations=await prisma.recommendation.findMany({where:{sessionId:session.id,batchId:current?.batchId||'none'},orderBy:[{createdAt:'desc'},{rank:'asc'}],include:{program:{include:{specialty:true,institution:true,groups:{where:{isActive:true}}}}}})
  const latestBatch=recommendations[0]?.batchId
  const latest=recommendations.filter(r=>r.batchId===latestBatch).sort((a,b)=>b.score-a.score || a.rank-b.rank || a.programId.localeCompare(b.programId))
- res.json({session,profile:latest[0]?JSON.parse(latest[0].competencyJson):null,algorithmVersion:latest[0]?.algorithmVersion||'local-1.0.0',recommendations:latest.map(r=>({id:r.id,rank:r.rank,score:r.score,explanation:JSON.parse(r.explanationJson),program:presentProgram(r.program)})),demoMode:true,disclaimer:'Ballar şartli algoritmik moslikni bildiradi, oqişga kiriş ehtimolini emas. Barcha namuna dasturlar tekşirilishi kerak.'})
+ const feedbackRating=await workerEnv.DB.prepare('SELECT rating FROM TestFeedback WHERE sessionId=?').bind(session.id).first<number>('rating')
+ const fallback=latest.length?null:await makeRecommendations(session.id,session.grade,session.city,session.willingToMove,session.language,session.preferredMode)
+ res.json({session,feedbackRating,availability:fallback?.availability,profile:latest[0]?JSON.parse(latest[0].competencyJson):fallback?.profile,algorithmVersion:latest[0]?.algorithmVersion||'local-1.0.0',recommendations:latest.map(r=>({id:r.id,rank:r.rank,score:r.score,explanation:JSON.parse(r.explanationJson),program:presentProgram(r.program)})),demoMode:true,disclaimer:'Ballar şartli algoritmik moslikni bildiradi, oqişga kiriş ehtimolini emas. Barcha namuna dasturlar tekşirilishi kerak.'})
 }))
 app.post('/api/recommendations/:sessionId/recalculate',asyncRoute(async(req,res)=>{
  const session=await ownerSession(req,req.params.sessionId)
  if(!session.completedAt)throw bad(409,'Avval testni yakunlang')
  const result=await makeRecommendations(session.id,session.grade,session.city,session.willingToMove,session.language,session.preferredMode)
- const batchId=randomUUID()
- for(let i=0;i<result.output.length;i++){
-  const row=result.output[i]
-  await prisma.recommendation.create({data:{sessionId:session.id,batchId,programId:row.program.id,rank:i+1,score:row.score,explanationJson:JSON.stringify({strength:row.strength,matchedGroupId:row.matchedGroup?.id||null}),competencyJson:JSON.stringify(result.profile),algorithmVersion:result.algorithmVersion}})
- }
+ if(!result.output.length)throw bad(409,'No matching programs')
+ await workerEnv.DB.batch(recommendationStatements(session.id,result))
  res.json({count:result.output.length})
 }))
 
@@ -544,10 +574,10 @@ app.get('/api/consultations/my',asyncRoute(async(req,res)=>{const u=requireLogin
 // from verified auth (Telegram contact or OTP), not user-editable form fields.
 const admissionInput=z.object({
  sessionId:z.string().min(10).max(100),programId:z.string().min(10).max(100),
- fullName:z.string().trim().min(8).max(120).transform(normalizePersonName).refine(isPlausibleFullName,{message:'Введите полные настоящие ФИО: фамилию, имя, отчество.'}),
+ fullName:z.string().trim().min(5).max(120).transform(normalizePersonName).refine(isPlausibleFullName),
  birthDate:z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
- school:z.string().trim().refine(isKnownSchool,{message:'Выберите школу из списка.'}),
- schoolStatus:z.enum(['studying','graduated']),consent:z.literal(true)
+ school:z.string().trim().refine(isAdmissionSchool),
+ schoolStatus:z.enum(['studying','graduated','unspecified']).default('unspecified'),consent:z.literal(true)
 })
 app.post('/api/admissions',limiter,asyncRoute(async(req,res)=>{
  const auth=requireLogin(req)
@@ -555,7 +585,7 @@ app.post('/api/admissions',limiter,asyncRoute(async(req,res)=>{
  if(!user?.phoneVerifiedAt||!user.phone)throw bad(403,'Ariza uchun tasdiqlangan telefon kerak')
  const data=admissionInput.parse(req.body)
  const dob=new Date(`${data.birthDate}T00:00:00.000Z`)
- if(Number.isNaN(dob.getTime())||dob.toISOString().slice(0,10)!==data.birthDate||dob>=new Date()||dob.getUTCFullYear()<1900)throw bad(400,'Tug‘ilgan sana notögri')
+ if(Number.isNaN(dob.getTime())||dob.toISOString().slice(0,10)!==data.birthDate||data.birthDate>=new Date().toISOString().slice(0,10)||dob.getUTCFullYear()<1900)throw bad(400,'Tug‘ilgan sana notögri')
  const session=await prisma.testSession.findUnique({where:{id:data.sessionId}})
  if(!session||session.userId!==user.id||!session.completedAt)throw bad(403,'Avval testni yakunlang')
  const already=await prisma.admissionApplication.findUnique({where:{sessionId:session.id}})
@@ -608,51 +638,49 @@ app.get('/api/admin/admissions',asyncRoute(async(req,res)=>{
 app.patch('/api/admin/admissions/:id',asyncRoute(async(req,res)=>{
  const actor=requireAdmin(req)
  const {status}=z.object({status:z.enum(['new','in_progress','closed'])}).parse(req.body)
- const row=await prisma.admissionApplication.update({where:{id:req.params.id},data:{status}})
- await audit(actor.id,`admission:${status}`,row.id)
+ const row=await auditedD1Write(workerEnv.DB,actor.id,`admission:${status}`,'AdmissionApplication',{where:{id:req.params.id},data:{status}},id=>prisma.admissionApplication.findUniqueOrThrow({where:{id}}))
  res.json({application:{id:row.id,status:row.status}})
 }))
 
-app.patch('/api/admin/consultations/:id',asyncRoute(async(req,res)=>{const u=requireAdmin(req);const {status}=z.object({status:z.enum(['new','in_progress','closed'])}).parse(req.body);const row=await prisma.consultationRequest.update({where:{id:req.params.id},data:{status}});await audit(u.id,`consultation:${status}`,row.id);res.json({consultation:row})}))
+app.patch('/api/admin/consultations/:id',asyncRoute(async(req,res)=>{const u=requireAdmin(req);const {status}=z.object({status:z.enum(['new','in_progress','closed'])}).parse(req.body);const row=await auditedD1Write(workerEnv.DB,u.id,`consultation:${status}`,'ConsultationRequest',{where:{id:req.params.id},data:{status}},id=>prisma.consultationRequest.findUniqueOrThrow({where:{id}}));res.json({consultation:row})}))
 app.get('/api/admin/questions',asyncRoute(async(req,res)=>{requireAdmin(req);res.json({questions:await prisma.question.findMany({where:{testVersion:{isPublished:true}},include:{options:true},orderBy:{position:'asc'}})})}))
 app.patch('/api/admin/questions/:id',asyncRoute(async(req,res)=>{
  const u=requireSuperAdmin(req)
  const data=z.object({promptRu:z.string().min(5).optional(),promptUz:z.string().min(5).optional(),isRequired:z.boolean().optional()}).parse(req.body)
- const q=await prisma.question.update({where:{id:req.params.id},data});await audit(u.id,'question:update',q.id);res.json({question:q})
+ const q=await auditedD1Write(workerEnv.DB,u.id,'question:update','Question',{where:{id:req.params.id},data},id=>prisma.question.findUniqueOrThrow({where:{id}}));res.json({question:q})
 }))
 app.get('/api/admin/institutions',asyncRoute(async(req,res)=>{requireAdmin(req);res.json({institutions:await prisma.institution.findMany({orderBy:{nameRu:'asc'}})})}))
 app.post('/api/admin/institutions',asyncRoute(async(req,res)=>{
  const u=requireSuperAdmin(req)
  const data=z.object({nameRu:z.string().min(2),nameUz:z.string().min(2),city:z.string().min(2),type:z.enum(['UNIVERSITY','TECHNIKUM','COLLEGE']),descriptionRu:z.string().default(''),descriptionUz:z.string().default('')}).parse(req.body)
- const row=await prisma.institution.create({data:{...data,status:'DRAFT'}});await audit(u.id,'institution:create',row.id);res.status(201).json({institution:row})
+ const row=await auditedD1Write(workerEnv.DB,u.id,'institution:create','Institution',{data:{...data,status:'DRAFT'}},id=>prisma.institution.findUniqueOrThrow({where:{id}}));res.status(201).json({institution:row})
 }))
 app.patch('/api/admin/institutions/:id',asyncRoute(async(req,res)=>{
  const u=requireSuperAdmin(req)
  const data=z.object({nameRu:z.string().min(2).optional(),nameUz:z.string().min(2).optional(),city:z.string().min(2).optional(),descriptionRu:z.string().optional(),descriptionUz:z.string().optional(),status:z.enum(['DRAFT','DEMO','VERIFIED']).optional()}).parse(req.body)
- const row=await prisma.institution.update({where:{id:req.params.id},data:{...data,...(data.status==='VERIFIED'?{lastVerifiedAt:new Date()}:{})}})
- await audit(u.id,'institution:update',row.id);res.json({institution:row})
+ const row=await auditedD1Write(workerEnv.DB,u.id,'institution:update','Institution',{where:{id:req.params.id},data:{...data,...(data.status==='VERIFIED'?{lastVerifiedAt:new Date()}:{})}},id=>prisma.institution.findUniqueOrThrow({where:{id}}));res.json({institution:row})
 }))
 app.get('/api/admin/programs',asyncRoute(async(req,res)=>{requireAdmin(req);res.json({programs:await prisma.educationProgram.findMany({include:{institution:true,specialty:true},orderBy:{nameRu:'asc'}})})}))
 app.post('/api/admin/programs',asyncRoute(async(req,res)=>{
  const u=requireSuperAdmin(req)
  const data=z.object({institutionId:z.string(),specialtyId:z.string(),nameRu:z.string().min(2),nameUz:z.string().min(2),eligibleAfter:z.enum(['NINE','ELEVEN','BOTH']),language:z.enum(['uz','ru']),duration:z.string().optional(),mode:z.string().default('day')}).parse(req.body)
- const row=await prisma.educationProgram.create({data:{...data,status:'DRAFT',isActive:false}});await audit(u.id,'program:create',row.id);res.status(201).json({program:row})
+ const row=await auditedD1Write(workerEnv.DB,u.id,'program:create','EducationProgram',{data:{...data,status:'DRAFT',isActive:false}},id=>prisma.educationProgram.findUniqueOrThrow({where:{id}}));res.status(201).json({program:row})
 }))
 app.patch('/api/admin/programs/:id',asyncRoute(async(req,res)=>{
  const u=requireSuperAdmin(req)
  const data=z.object({nameRu:z.string().min(2).optional(),nameUz:z.string().min(2).optional(),eligibleAfter:z.enum(['NINE','ELEVEN','BOTH']).optional(),language:z.enum(['uz','ru']).optional(),isActive:z.boolean().optional(),status:z.enum(['DRAFT','DEMO','VERIFIED']).optional(),admissionDetails:z.string().nullable().optional()}).parse(req.body)
- const row=await prisma.educationProgram.update({where:{id:req.params.id},data:{...data,...(data.status==='VERIFIED'?{lastVerifiedAt:new Date()}:{})}});await audit(u.id,'program:update',row.id);res.json({program:row})
+ const row=await auditedD1Write(workerEnv.DB,u.id,'program:update','EducationProgram',{where:{id:req.params.id},data:{...data,...(data.status==='VERIFIED'?{lastVerifiedAt:new Date()}:{})}},id=>prisma.educationProgram.findUniqueOrThrow({where:{id}}));res.json({program:row})
 }))
 app.get('/api/admin/groups',asyncRoute(async(req,res)=>{requireAdmin(req);res.json({groups:await prisma.studyGroup.findMany({include:{program:true}})})}))
 app.post('/api/admin/groups',asyncRoute(async(req,res)=>{
  const u=requireSuperAdmin(req)
  const data=z.object({programId:z.string(),name:z.string().min(2),language:z.enum(['uz','ru']),schedule:z.string().optional(),seats:z.number().int().nonnegative().nullable().optional()}).parse(req.body)
- const row=await prisma.studyGroup.create({data:{...data,status:'DRAFT',isActive:false}});await audit(u.id,'group:create',row.id);res.status(201).json({group:row})
+ const row=await auditedD1Write(workerEnv.DB,u.id,'group:create','StudyGroup',{data:{...data,status:'DRAFT',isActive:false}},id=>prisma.studyGroup.findUniqueOrThrow({where:{id}}));res.status(201).json({group:row})
 }))
 app.patch('/api/admin/groups/:id',asyncRoute(async(req,res)=>{
  const u=requireSuperAdmin(req)
  const data=z.object({name:z.string().optional(),language:z.enum(['uz','ru']).optional(),schedule:z.string().nullable().optional(),seats:z.number().int().nonnegative().nullable().optional(),isActive:z.boolean().optional(),status:z.enum(['DRAFT','DEMO','VERIFIED']).optional()}).parse(req.body)
- const row=await prisma.studyGroup.update({where:{id:req.params.id},data});await audit(u.id,'group:update',row.id);res.json({group:row})
+ const row=await auditedD1Write(workerEnv.DB,u.id,'group:update','StudyGroup',{where:{id:req.params.id},data},id=>prisma.studyGroup.findUniqueOrThrow({where:{id}}));res.json({group:row})
 }))
 // ================= Cloudflare Access admin API =================
 // Never trust a user-submitted email/header. Validate Cloudflare Access JWT with
@@ -734,8 +762,7 @@ app.get('/api/cf-admin/overview',asyncRoute(async(req,res)=>{
 app.patch('/api/cf-admin/admissions/:id',asyncRoute(async(req,res)=>{
  const actor=await adminActor(req)
  const {status}=z.object({status:z.enum(['new','in_progress','closed'])}).parse(req.body)
- const result=await prisma.admissionApplication.update({where:{id:req.params.id},data:{status}})
- await audit(actor.id,`admission:${status}`,result.id)
+ const result=await auditedD1Write(workerEnv.DB,actor.id,`admission:${status}`,'AdmissionApplication',{where:{id:req.params.id},data:{status}},id=>prisma.admissionApplication.findUniqueOrThrow({where:{id}}))
  res.json({application:{id:result.id,status:result.status}})
 }))
 app.get('/api/directions',asyncRoute(async(req,res)=>{
@@ -753,26 +780,35 @@ app.post('/api/directions',asyncRoute(async(req,res)=>{
 app.patch('/api/directions/:id',asyncRoute(async(req,res)=>{
  const actor=await adminActor(req)
  const {name,code,description,durationYears,educationForm,status}=z.object({name:z.string().min(2).max(150),code:z.string().min(2).max(40),description:z.string().nullable().optional(),durationYears:z.number().int().min(1).max(5),educationForm:z.enum(['kunduzgi','dual','kechki','sirtqi']),status:z.enum(['active','inactive'])}).parse(req.body)
- const before=await prisma.adminDirection.findUnique({where:{id:Number(req.params.id)}})
+ const before=await prisma.adminDirection.findUnique({where:{id:z.coerce.number().int().positive().max(2147483647).parse(req.params.id)}})
  if(!before)throw bad(404,'Yo‘nalish topilmadi')
  // Updates are soft; existing recommendation records remain valid.
  const program=await prisma.educationProgram.findUnique({where:{id:before.programId}})
  if(!program)throw bad(404,'Program not found')
  if(!['kunduzgi','dual'].includes(educationForm))throw bad(422,'BST dasturlari uchun hozir faqat kunduzgi/dual tasdiqlangan')
- await prisma.educationProgram.update({where:{id:before.programId},data:{nameUz:name,nameRu:name,isActive:status==='active',duration:String(durationYears)+' yil',admissionDetails:educationForm==='dual'?'Kunduzgi · Dual ta’lim':'Kunduzgi'}})
- await prisma.studyGroup.updateMany({where:{programId:before.programId},data:{isActive:status==='active'}})
- const updated=await prisma.adminDirection.update({where:{id:before.id},data:{name,code,description,durationYears,educationForm,status}})
- await audit(actor.id,'direction:update',before.programId)
+ const now=new Date().toISOString(),active=status==='active'?1:0
+ await workerEnv.DB.batch([
+  workerEnv.DB.prepare('UPDATE EducationProgram SET nameUz=?,nameRu=?,isActive=?,duration=?,admissionDetails=? WHERE id=?')
+   .bind(name,name,active,durationYears+' yil',educationForm==='dual'?'Kunduzgi · Dual ta’lim':'Kunduzgi',before.programId),
+  workerEnv.DB.prepare('UPDATE StudyGroup SET isActive=?,updatedAt=? WHERE programId=?').bind(active,now,before.programId),
+  workerEnv.DB.prepare('UPDATE AdminDirection SET name=?,code=?,description=?,durationYears=?,educationForm=?,status=?,updatedAt=? WHERE id=?')
+   .bind(name,code,description===undefined?before.description:description,durationYears,educationForm,status,now,before.id),
+  auditStatement(workerEnv.DB,actor.id,'direction:update',before.programId)
+ ])
+ const updated=await prisma.adminDirection.findUniqueOrThrow({where:{id:before.id}})
  res.json(updated)
 }))
 app.delete('/api/directions/:id',asyncRoute(async(req,res)=>{
  const actor=await adminActor(req)
- const before=await prisma.adminDirection.findUnique({where:{id:Number(req.params.id)}})
+ const before=await prisma.adminDirection.findUnique({where:{id:z.coerce.number().int().positive().max(2147483647).parse(req.params.id)}})
  if(!before)throw bad(404,'Yo‘nalish topilmadi')
- await prisma.educationProgram.update({where:{id:before.programId},data:{isActive:false}})
- await prisma.studyGroup.updateMany({where:{programId:before.programId},data:{isActive:false}})
- await prisma.adminDirection.update({where:{id:before.id},data:{status:'inactive'}})
- await audit(actor.id,'direction:deactivate',before.programId)
+ const now=new Date().toISOString()
+ await workerEnv.DB.batch([
+  workerEnv.DB.prepare('UPDATE EducationProgram SET isActive=0 WHERE id=?').bind(before.programId),
+  workerEnv.DB.prepare('UPDATE StudyGroup SET isActive=0,updatedAt=? WHERE programId=?').bind(now,before.programId),
+  workerEnv.DB.prepare("UPDATE AdminDirection SET status='inactive',updatedAt=? WHERE id=?").bind(now,before.id),
+  auditStatement(workerEnv.DB,actor.id,'direction:deactivate',before.programId)
+ ])
  res.status(204).end()
 }))
 
@@ -786,16 +822,16 @@ const telegramChoiceMap = BST_BOT_LANG_CHOICES as Record<string,TelegramLang>
 const telegramMenu = BST_BOT_MENU as Record<TelegramLang,readonly string[]>
 const telegramText = BST_BOT_UI as Record<TelegramLang,Record<string,string>>
 const telegramHtml = (s:string) => s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')
-function mainTelegramKeyboard(lang:TelegramLang){
+function mainTelegramKeyboard(lang:TelegramLang,id:string){
  const keys=telegramMenu[lang]
  // Telegram's ordinary reply keyboard does not support URL buttons. Use
  // an inline URL button instead of web_app: one tap opens the normal website.
  // Other menu sections use callbacks and remain inside the Telegram chat.
  return {inline_keyboard:[
-  [{text:keys[0],url:telegramTestLink(lang)},{text:keys[1],callback_data:`bst-menu:${lang}:programs`}],
+  [{text:keys[0],url:bstTgLink('site',id,lang)},{text:keys[1],callback_data:`bst-menu:${lang}:programs`}],
   [{text:keys[2],callback_data:`bst-menu:${lang}:about`},{text:keys[3],callback_data:`bst-menu:${lang}:admission`}],
   [{text:keys[4],callback_data:`bst-menu:${lang}:news`},{text:keys[5],callback_data:`bst-menu:${lang}:resources`}],
-  [{text:keys[6],url:'https://t.me/SOKXIBOV'},{text:keys[7],callback_data:`bst-menu:${lang}:language`}]
+  [{text:keys[6],url:bstTgLink('support',id,lang)},{text:keys[7],callback_data:`bst-menu:${lang}:language`}]
  ]}
 }
 function contactTelegramKeyboard(lang:TelegramLang){
@@ -890,7 +926,7 @@ async function telegramAnswerCallback(callbackId:string):Promise<void>{
  }
 }
 
-async function telegramProgramCatalog(chat:string,lang:TelegramLang){
+async function telegramProgramCatalog(chat:string,lang:TelegramLang,id:string){
  const words=telegramText[lang]
  let records: {nameUz:string;nameRu:string;eligibleAfter:string;admissionDetails:string|null}[]=[]
  try{
@@ -911,7 +947,7 @@ async function telegramProgramCatalog(chat:string,lang:TelegramLang){
   return `${i+1}. ${p.emoji} <b>${telegramHtml(String(p.name))}</b>\n${group}${p.dual?words.dual:''}`
  })
  const header=records.length?words.programs:words.programs
- await telegramSend(chat,header+parts.join('\n\n'),mainTelegramKeyboard(lang),true)
+ await telegramSend(chat,header+parts.join('\n\n'),mainTelegramKeyboard(lang,id),true)
 }
 function telegramTestLink(lang:TelegramLang){
  // Always open the public custom domain from the Telegram bot.
@@ -922,42 +958,31 @@ async function sendTelegramTest(chat:string,id:string,lang:TelegramLang){
  const user=await prisma.user.findUnique({where:{telegramId:id}})
  if(!user?.phoneVerifiedAt||!user.phone){await telegramSend(chat,telegramText[lang].contact_first,contactTelegramKeyboard(lang));return}
  studentOnly(user)
- await telegramSend(chat,telegramText[lang].test_hint,{inline_keyboard:[[{text:telegramText[lang].test_button,url:telegramTestLink(lang)}]]})
+ await telegramSend(chat,telegramText[lang].test_hint,{inline_keyboard:[[{text:telegramText[lang].test_button,url:bstTgLink('site',id,lang)}]]})
 }
 app.post('/api/telegram/webhook',asyncRoute(async(req,res)=>{
  const configured=String(workerEnv.TELEGRAM_WEBHOOK_SECRET||'')
  const secret=req.header('X-Telegram-Bot-Api-Secret-Token')||''
  if(!configured||configured.length<20||!timingSafeEqual(createHash('sha256').update(secret).digest(),createHash('sha256').update(configured).digest()))throw bad(401,'Telegram webhook unauthorized')
- // Acknowledge the verified webhook right away. Cloudflare's waitUntil keeps
- // callback processing alive after the HTTP response, avoiding long Telegram
- // spinners, duplicate retries and a growing pending_update_count.
  const update=req.body
- // /start and /menu must be delivered before acknowledging Telegram. If they
- // fail, return an error so Telegram can retry rather than silently losing them.
- const command=String(update?.message?.text||'').trim()
- if(command==='/start'||command==='/menu'){
-  try{
-   await processTelegramUpdate(update)
-  }catch(error){
-   const msg=error instanceof Error?error.message:'unknown'
-   console.error('Telegram command failed',{
-    command,updateId:update?.update_id,
-    name:error instanceof Error?error.name:'unknown',
-    message:msg.replace(/bot\d+:[A-Za-z0-9_-]+/g,'bot[REDACTED]')
-   })
-   throw error
-  }
-  res.json({ok:true})
-  return
+ const updateId=z.number().int().nonnegative().parse(update?.update_id)
+ const now=Date.now(),claim=randomUUID()
+ const result=await workerEnv.DB.prepare(`INSERT INTO TelegramWebhookReceipt(updateId,expiresAt,state,claimToken,claimedUntil)
+  VALUES (?,?,'processing',?,?) ON CONFLICT(updateId) DO UPDATE SET claimToken=excluded.claimToken,claimedUntil=excluded.claimedUntil,
+  state='processing',expiresAt=excluded.expiresAt WHERE expiresAt<=? OR (state='processing' AND claimedUntil<=?)`)
+  .bind(updateId,now+86400000,claim,now+60000,now,now).run()
+ if(!result.meta.changes){
+  const state=await workerEnv.DB.prepare('SELECT state FROM TelegramWebhookReceipt WHERE updateId=?').bind(updateId).first('state')
+  if(state!=='done')throw bad(503,'Update in progress')
+  res.json({ok:true,duplicate:true});return
  }
- waitUntil(processTelegramUpdate(update).catch(error=>{
-  const msg=error instanceof Error?error.message:'unknown'
-  const safeMessage=msg.replace(/bot\d+:[A-Za-z0-9_-]+/g,'bot[REDACTED]')
-  console.error('Telegram update processing failed',{name:error instanceof Error?error.name:'unknown',message:safeMessage,updateId:update?.update_id})
-  // Never leave users staring at a silent button if one section fails.
-  const chatId=update?.message?.chat?.id ?? update?.callback_query?.message?.chat?.id
-  if(chatId)return telegramSend(String(chatId),'⚠️ Раздел временно недоступен / Bo‘lim vaqtincha ishlamayapti. Попробуйте /menu.').catch(()=>{})
- }))
+ try{
+  await processTelegramUpdate(update)
+  await workerEnv.DB.prepare("UPDATE TelegramWebhookReceipt SET state='done' WHERE updateId=? AND claimToken=?").bind(updateId,claim).run()
+ }catch(error){
+  await workerEnv.DB.prepare('DELETE FROM TelegramWebhookReceipt WHERE updateId=? AND claimToken=?').bind(updateId,claim).run()
+  throw error
+ }
  res.json({ok:true})
 }))
 async function processTelegramUpdate(update:any):Promise<void>{
@@ -986,30 +1011,35 @@ async function processTelegramUpdate(update:any):Promise<void>{
  const languageChoice=telegramChoiceMap[text]
  let lang=callbackLang||await telegramLanguage(id)
  if(text==='/start'){
+  await bstTgUpdateEvent(update,id,'start',sender)
   // Always let visitors choose their language before showing a contact request or menu.
   await telegramSend(chat,telegramText[lang].choose_language,languageTelegramKeyboard())
   return
  }
  if(languageChoice){
+  await bstTgUpdateEvent(update,id,"language_"+languageChoice,sender)
   lang=languageChoice
   await saveTelegramLanguage(id,lang)
   // Returning verified users see the inline main menu; its URL button goes
   // straight to the website, not the Telegram Mini App environment.
   const verifiedUser=await prisma.user.findUnique({where:{telegramId:id},select:{phone:true,phoneVerifiedAt:true}})
   if(verifiedUser?.phone&&verifiedUser.phoneVerifiedAt){
-   await telegramSend(chat,telegramText[lang].menu,mainTelegramKeyboard(lang))
+   await telegramSend(chat,telegramText[lang].menu,mainTelegramKeyboard(lang,id))
   }else{
    await telegramSend(chat,telegramText[lang].welcome,contactTelegramKeyboard(lang),true)
   }
   return
  }
  const selection=callbackAction?{action:callbackAction,lang}:telegramSelectAction(text)
+ if(selection)await bstTgUpdateEvent(update,id,'menu_'+selection.action,sender)
+ else if(text==='/test')await bstTgUpdateEvent(update,id,'menu_test',sender)
+ else if(text==='/menu')await bstTgUpdateEvent(update,id,'menu_opened',sender)
  if(selection&&selection.lang!==lang){
   lang=selection.lang
   await saveTelegramLanguage(id,lang)
  }
  if(text==='/menu'||/^🏠 (Asosiy menyu|Главное меню|Main menu)$/.test(text)){
-  await telegramSend(chat,telegramText[lang].menu,mainTelegramKeyboard(lang))
+  await telegramSend(chat,telegramText[lang].menu,mainTelegramKeyboard(lang,id))
  }else if(text==='/language'||selection?.action==='language'){
   await telegramSend(chat,telegramText[lang].choose_language,languageTelegramKeyboard())
  }else if(message.contact){
@@ -1021,9 +1051,10 @@ async function processTelegramUpdate(update:any):Promise<void>{
   try{
    // Telegram supplies the logged-in user's own phone contact and user_id.
    await verifyTelegramOwnContact(id,'+'+phone)
+   await bstTgUpdateEvent(update,id,'contact_shared',sender)
    // The permanent menu is the only response after contact verification.
    // Its "Start test" URL button opens the ordinary website directly.
-   await telegramSend(chat,telegramText[lang].menu,mainTelegramKeyboard(lang))
+   await telegramSend(chat,telegramText[lang].menu,mainTelegramKeyboard(lang,id))
   }catch(e){
    if((e as {status?:number}).status===403||(e as {status?:number}).status===409)
     await telegramSend(chat,'Bu raqam boshqa profilga bog‘langan. Texnikumga murojaat qiling.')
@@ -1032,24 +1063,32 @@ async function processTelegramUpdate(update:any):Promise<void>{
  }else if(text==='/test'||selection?.action==='test'){
   await sendTelegramTest(chat,id,lang)
  }else if(selection?.action==='programs'){
-  await telegramProgramCatalog(chat,lang)
+  await telegramProgramCatalog(chat,lang,id)
  }else if(selection?.action==='about'){
   await telegramSend(chat,telegramText[lang].about,{inline_keyboard:[[{text:'📍 Map / Xarita / Карта',url:'https://yandex.uz/maps/org/buxoro_soliq_texnikumi/120973612275/'}]]},true)
  }else if(selection?.action==='admin'){
   // Support buttons in older messages, which still send callback_data.
   await telegramSend(chat,telegramText[lang].admin,{inline_keyboard:[
-   [{text:telegramMenu[lang][6],url:'https://t.me/SOKXIBOV'}]
+   [{text:telegramMenu[lang][6],url:bstTgLink('support',id,lang)}]
   ]})
  }else if(selection?.action==='admission'||selection?.action==='news'||selection?.action==='resources'){
-  await telegramSend(chat,telegramText[lang][selection.action],mainTelegramKeyboard(lang),selection.action==='admission')
+  await telegramSend(chat,telegramText[lang][selection.action],mainTelegramKeyboard(lang,id),selection.action==='admission')
  }else{
-  await telegramSend(chat,telegramText[lang].menu,mainTelegramKeyboard(lang))
+  await telegramSend(chat,telegramText[lang].menu,mainTelegramKeyboard(lang,id))
  }
 
 }
 // Scheduled dispatch keeps confirmations persistent and avoids polling in Workers.
 export async function dispatchTelegramNotices(){
+ const now=Date.now()
+ await workerEnv.DB.batch([
+  workerEnv.DB.prepare('DELETE FROM ApiRateLimit WHERE expiresAt<=?').bind(now),
+  workerEnv.DB.prepare('DELETE FROM WebsiteOtpCooldown WHERE issuedAt<=?').bind(now-60000),
+  workerEnv.DB.prepare('DELETE FROM TelegramWebhookReceipt WHERE expiresAt<=?').bind(now),
+  workerEnv.DB.prepare('DELETE FROM WebsitePhoneOtp WHERE expiresAt<=?').bind(now)
+ ])
  if(!workerEnv.TELEGRAM_BOT_TOKEN)return
+ await prisma.telegramApplicationNotice.updateMany({where:{status:'sending',attempts:{gte:5},claimedAt:{lt:new Date(Date.now()-300000)}},data:{status:'failed',claimedAt:null,claimToken:null}})
  // Reconcile any application that committed while an outbox write failed.
  const missing=await prisma.admissionApplication.findMany({where:{telegramNotice:null,user:{telegramId:{not:null}}},include:{user:{select:{telegramId:true}}},take:20})
  for(const row of missing)if(row.user.telegramId){
@@ -1071,19 +1110,156 @@ export async function dispatchTelegramNotices(){
  await prisma.telegramApplicationNotice.updateMany({where:{status:'sending',claimedAt:{lt:new Date(Date.now()-5*60_000)},attempts:{lt:5}},data:{status:'pending'}})
 }
 
+// BST Telegram analytics restoration (2026-12-03). Isolated from authentication and admissions.
+import { createHmac as bstTgHmac } from 'node:crypto';
+const bstTgStages:Record<string,string> = {start:'started',contact_shared:'sharedContact',site_link_opened:'clickedSite',site_loaded:'openedSite',registered:'registered',test_started:'startedTest',test_completed:'completedTest'};
+const bstTgEvents = new Set([...Object.keys(bstTgStages),'menu_opened','language_uz','language_ru','language_en','menu_test','menu_programs','menu_about','menu_admission','menu_news','menu_resources','menu_admin','menu_language','support_link_opened']);
+const bstTgId = (id:unknown) => typeof id === 'string' && /^[0-9]{1,20}$/.test(id);
+const bstTgText = (v:unknown) => typeof v === 'string' ? v.slice(0,128) : null;
+type TelegramSender = {username?:string; first_name?:string; last_name?:string}
+async function recordTelegramActivity(id:string,event:string,key:string,sender:TelegramSender|null=null) {
+  if(workerEnv.BST_TELEGRAM_ANALYTICS!=='true')return
+  if (!bstTgId(id) || !bstTgEvents.has(event) || typeof key !== 'string' || key.length>200) return;
+  const now=Date.now();
+  try {
+    const db=workerEnv.DB;
+    const writes=[db.prepare(`INSERT INTO TelegramBotVisitor(telegramId,username,firstName,lastName,firstSeenAt,lastSeenAt) VALUES (?,?,?,?,?,?)
+      ON CONFLICT(telegramId) DO UPDATE SET username=CASE WHEN ? THEN excluded.username ELSE username END,firstName=CASE WHEN ? THEN excluded.firstName ELSE firstName END,lastName=CASE WHEN ? THEN excluded.lastName ELSE lastName END,lastSeenAt=MAX(lastSeenAt,excluded.lastSeenAt) WHERE NOT EXISTS (SELECT 1 FROM TelegramBotActivity WHERE sourceKey=?)`)
+      .bind(id,bstTgText(sender?.username),bstTgText(sender?.first_name),bstTgText(sender?.last_name),now,now,Number(!!sender),Number(!!sender),Number(!!sender),key),
+      db.prepare('INSERT OR IGNORE INTO TelegramBotActivity(telegramId,event,occurredAt,sourceKey,origin) VALUES (?,?,?,?,\'live\')').bind(id,event,now,key)];
+    if(bstTgStages[event]) writes.push(db.prepare('INSERT OR IGNORE INTO TelegramFunnelEvent(telegramId,event,occurredAt) VALUES (?,?,?)').bind(id,bstTgStages[event],now));
+    await db.batch(writes);
+  } catch { console.warn('Telegram analytics write failed'); } // Never break bot/OTP/test because of analytics.
+}
+function bstTgUpdateEvent(update:{update_id:number},id:string,event:string,sender:TelegramSender){
+  if(!Number.isSafeInteger(update?.update_id))return Promise.resolve();
+  return recordTelegramActivity(id,event,`tg:${update.update_id}:${event}`,sender);
+}
+function bstTgSign(kind:string,id:string,lang:string,nonce:string=randomUUID()) {
+  if(!bstTgId(id)||!['uz','ru','en'].includes(lang)||String(jwtSecret||'').length<32)return null;
+  const body=Buffer.from(JSON.stringify({kind,id,lang,nonce,exp:Date.now()+7*864e5})).toString('base64url');
+  return body+'.'+bstTgHmac('sha256',jwtSecret!).update('bst-tg-analytics-v1:'+body).digest('base64url');
+}
+function bstTgVerify(token:unknown,kind:string){
+  if(workerEnv.BST_TELEGRAM_ANALYTICS!=='true')return null;
+  if(typeof token!=='string'||token.length>1024||String(jwtSecret||'').length<32)return null;
+  try {
+    const [body,signature,...rest]=token.split('.'); if(rest.length||!body||!signature)return null;
+    const actual=Buffer.from(signature,'base64url'),expected=bstTgHmac('sha256',jwtSecret!).update('bst-tg-analytics-v1:'+body).digest();
+    if(actual.length!==expected.length||!timingSafeEqual(actual,expected))return null;
+    const p=JSON.parse(Buffer.from(body,'base64url').toString());
+    return p.kind===kind&&bstTgId(p.id)&&['uz','ru','en'].includes(p.lang)&&typeof p.nonce==='string'&&/^[a-f0-9-]{36}$/.test(p.nonce)&&Number.isSafeInteger(p.exp)&&p.exp>Date.now()?p:null;
+  }catch{return null;}
+}
+function bstTgLink(kind:'site'|'support',id:string,lang:TelegramLang){
+  if(workerEnv.BST_TELEGRAM_ANALYTICS!=='true')return kind==='site'?telegramTestLink(lang):'https://t.me/SOKXIBOV';
+  const token=bstTgSign(kind,id,lang);
+  return token?`https://soliqtexnikum.uz/api/telegram/${kind}-link?t=${encodeURIComponent(token)}`:kind==='support'?'https://t.me/SOKXIBOV':`https://soliqtexnikum.uz/?lang=${lang}`;
+}
+app.get('/api/telegram/site-link',asyncRoute(async(req,res)=>{
+  const p=bstTgVerify(req.query.t,'site');
+  if(!p)return res.redirect(302,'https://soliqtexnikum.uz/');
+  if(req.method==='HEAD')return res.status(204).end();
+  await recordTelegramActivity(p.id,'site_link_opened',`site:${p.nonce}`);
+  res.cookie('bst_tg_ref',bstTgSign('visit',p.id,p.lang,p.nonce),{httpOnly:true,secure:true,sameSite:'lax',path:'/',maxAge:7*864e5});
+  res.redirect(302,`https://soliqtexnikum.uz/?lang=${p.lang}&bst_tg=1`);
+}));
+app.get('/api/telegram/support-link',asyncRoute(async(req,res)=>{
+  const p=bstTgVerify(req.query.t,'support');
+  if(p&&req.method!=='HEAD')await recordTelegramActivity(p.id,'support_link_opened',`support:${p.nonce}`);
+  res.redirect(302,'https://t.me/SOKXIBOV');
+}));
+app.post('/api/telegram/site-visit',asyncRoute(async(req,res)=>{
+  const p=bstTgVerify(req.cookies?.bst_tg_ref,'visit');
+  if(p)await recordTelegramActivity(p.id,'site_loaded',`visit:${p.nonce}`);
+  res.status(204).end();
+}));
+async function bstTgVerifiedStage(userId:string|null,event:string,key:string,req:R){
+  try {
+    const p=bstTgVerify(req.cookies?.bst_tg_ref,'visit');
+    if(!p)return;
+    const user=await workerEnv.DB.prepare("SELECT telegramId FROM User WHERE id=? AND role='student' AND phoneVerifiedAt IS NOT NULL AND phone IS NOT NULL").bind(userId).first();
+    if(user?.telegramId===p.id)await recordTelegramActivity(p.id,event,key);
+  }catch{console.warn('Telegram analytics attribution failed');}
+}
+function bstTgPeriod(req:R){
+  const period=req.query.period??'7d',dur:Record<string,number>={'24h':864e5,'7d':7*864e5,'30d':30*864e5,all:0};
+  if(typeof period!=='string'||!Object.hasOwn(dur,period))throw bad(400,'Invalid period');
+  return {period,since:period==='all'?0:Date.now()-dur[period]};
+}
+function bstTgPage(req:R){
+  const parse=(v:unknown,def:number,max:number,min:number)=>{if(v===undefined)return def;if(typeof v!=='string'||!/^\d{1,9}$/.test(v)||Number(v)<min||Number(v)>max)throw bad(400,'Invalid pagination');return Number(v);};
+  const q=req.query.q??'';if(typeof q!=='string'||q.length>80)throw bad(400,'Invalid search');
+  return {offset:parse(req.query.offset,0,100000,0),limit:parse(req.query.limit,20,100,1),q:q.trim().toLowerCase()};
+}
+function requireTelegramDetailsAccess(req:R,details=false){
+  const identity=adminServiceIdentity(req);
+  if(!identity)throw bad(401,'Admin service authentication required');
+  if(details&&identity?.role==='director')throw bad(403,'Administrator only');
+}
+const bstTgJoin=` FROM TelegramBotVisitor v LEFT JOIN User u ON u.telegramId=v.telegramId AND u.phoneVerifiedAt IS NOT NULL AND u.role='student' `;
+const bstTgPersonFields=`v.telegramId,v.username,v.firstName,v.lastName,u.phone,v.firstSeenAt,v.lastSeenAt,(SELECT MIN(a.occurredAt) FROM TelegramBotActivity a WHERE a.telegramId=v.telegramId AND a.event='start') AS firstStartAt`;
+const bstTgSearch=`(?='' OR instr(lower(v.telegramId),?)>0 OR instr(lower(coalesce(v.username,'')),?)>0 OR instr(lower(coalesce(v.firstName,'')||' '||coalesce(v.lastName,'')),?)>0 OR instr(coalesce(u.phone,''),?)>0)`;
+const bstTgSearchArgs=(q:string)=>[q,q,q,q,q];
+app.get('/api/cf-admin/telegram-stats',asyncRoute(async(req,res)=>{
+  requireTelegramDetailsAccess(req);const {period,since}=bstTgPeriod(req);
+  const {results}=await workerEnv.DB.prepare('SELECT event,COUNT(*) AS n FROM TelegramFunnelEvent WHERE occurredAt>=? GROUP BY event').bind(since).all<{event:string,n:number}>();
+  const counts=Object.fromEntries(Object.values(bstTgStages).map(k=>[k,0]));
+  for(const r of results)if(Object.hasOwn(counts,r.event))counts[r.event]=Number(r.n);
+  res.json({period,updatedAt:new Date().toISOString(),counts});
+}));
+app.get('/api/cf-admin/telegram-users',asyncRoute(async(req,res)=>{
+  requireTelegramDetailsAccess(req,true);const {period,since}=bstTgPeriod(req),{offset,limit,q}=bstTgPage(req),db=workerEnv.DB;
+  const where=` WHERE v.lastSeenAt>=? AND ${bstTgSearch}`, args=[since,...bstTgSearchArgs(q)];
+  const [total,rows]=await Promise.all([db.prepare('SELECT COUNT(*) AS n'+bstTgJoin+where).bind(...args).first(),db.prepare('SELECT '+bstTgPersonFields+bstTgJoin+where+' ORDER BY v.lastSeenAt DESC,v.telegramId LIMIT ? OFFSET ?').bind(...args,limit,offset).all()]);
+  res.json({period,total:Number(total?.n??0),offset,limit,users:rows.results});
+}));
+app.get('/api/cf-admin/telegram-activity',asyncRoute(async(req,res)=>{
+  requireTelegramDetailsAccess(req,true);const {period,since}=bstTgPeriod(req),{offset,limit,q}=bstTgPage(req),db=workerEnv.DB,event=req.query.event??'';
+  if(typeof event!=='string'||(event&&!bstTgEvents.has(event)))throw bad(400,'Invalid event');
+  const from=' FROM TelegramBotActivity a JOIN TelegramBotVisitor v ON v.telegramId=a.telegramId LEFT JOIN User u ON u.telegramId=v.telegramId AND u.phoneVerifiedAt IS NOT NULL AND u.role=\'student\' ';
+  const base=` WHERE a.occurredAt>=? AND ${bstTgSearch}`,where=base+" AND (?='' OR a.event=?)",args=[since,...bstTgSearchArgs(q)],filtered=[...args,event,event];
+  const [total,rows,summary]=await Promise.all([db.prepare('SELECT COUNT(*) AS n'+from+where).bind(...filtered).first(),db.prepare('SELECT a.id,a.telegramId,a.event,a.occurredAt,a.origin,v.username,v.firstName,v.lastName,u.phone'+from+where+' ORDER BY a.occurredAt DESC,a.id DESC LIMIT ? OFFSET ?').bind(...filtered,limit,offset).all(),db.prepare('SELECT a.event,COUNT(*) AS total,COUNT(DISTINCT a.telegramId) AS uniqueUsers'+from+base+' GROUP BY a.event ORDER BY total DESC,a.event').bind(...args).all()]);
+  res.json({period,total:Number(total?.n??0),offset,limit,events:rows.results,byEvent:summary.results});
+}));
+app.get('/api/cf-admin/telegram-users/:id/activity',asyncRoute(async(req,res)=>{
+  requireTelegramDetailsAccess(req,true);const id=req.params.id;if(!bstTgId(id))throw bad(400,'Invalid Telegram ID');
+  const {period,since}=bstTgPeriod(req),{offset,limit}=bstTgPage(req),db=workerEnv.DB;
+  const user=await db.prepare('SELECT '+bstTgPersonFields+bstTgJoin+' WHERE v.telegramId=?').bind(id).first();if(!user)throw bad(404,'Telegram user not found');
+  const [total,rows]=await Promise.all([db.prepare('SELECT COUNT(*) AS n FROM TelegramBotActivity WHERE telegramId=? AND occurredAt>=?').bind(id,since).first(),db.prepare('SELECT id,event,occurredAt,origin FROM TelegramBotActivity WHERE telegramId=? AND occurredAt>=? ORDER BY occurredAt DESC,id DESC LIMIT ? OFFSET ?').bind(id,since,limit,offset).all()]);
+  res.json({period,total:Number(total?.n??0),offset,limit,user,events:rows.results});
+}));
+app.get('/api/cf-admin/test-feedback',asyncRoute(async(req,res)=>{
+  // Both staff roles may read anonymous ratings, never account identifiers.
+  requireTelegramDetailsAccess(req);
+  const {offset,limit}=bstTgPage(req);
+  const db=workerEnv.DB;
+  const [groups,page]=await db.batch<{rating:number,n?:number,createdAt?:number}>([
+    db.prepare('SELECT rating,COUNT(*) AS n FROM TestFeedback GROUP BY rating'),
+    db.prepare('SELECT rating,createdAt FROM TestFeedback ORDER BY createdAt DESC,sessionId DESC LIMIT ? OFFSET ?').bind(limit,offset)
+  ]);
+  const counts:Record<number,number>={1:0,2:0,3:0,4:0,5:0};
+  for(const row of groups.results)counts[Number(row.rating)]=Number(row.n);
+  const total=Object.values(counts).reduce((sum,n)=>sum+n,0);
+  const average=total?Object.entries(counts).reduce((sum,[rating,n])=>sum+Number(rating)*n,0)/total:null;
+  res.set('Cache-Control','no-store');
+  res.json({counts,total,average,offset,limit,reviews:page.results});
+}));
+
 app.use((_req,res)=>{res.status(404).json({error:'Sahifa topilmadi'})})
 app.use((err:unknown,_req:Request,res:Response,_next:NextFunction)=>{
  if(err instanceof ZodError){res.status(400).json({error:'Ma’lumotlar notögri',details:err.flatten()});return}
  if(err instanceof Prisma.PrismaClientKnownRequestError){res.status(err.code==='P2025'?404:400).json({error:'Ma’lumotlar xatosi: '+err.code});return}
  const e=err as {status?:number,message?:string}
- if(!e.status||e.status>=500)console.error(err)
- res.status(e.status||500).json({error:e.status?e.message:'Server xatosi'})
+ if(!e.status||e.status>=500)console.error('Worker request failed',res.locals.requestId)
+ if(e.status===400 && err instanceof SyntaxError){res.status(400).json({error:'Malformed JSON'});return}
+ res.status(e.status||500).json({error:e.status&&e.status<500?e.message:'Server xatosi'})
 })
 
 app.listen(3000)
 export const expressFetch=httpServerHandler({port:3000})
 // Reuse the exact same signed Access-token verifier for the admin SPA assets.
-export async function checkAdminAccess(request:Request):Promise<void>{
+export async function checkAdminAccess(request:globalThis.Request):Promise<void>{
  const cookie=request.headers.get('Cookie')||''
  const jwtCookie=cookie.match(/(?:^|;\s*)CF_Authorization=([^;]+)/)?.[1]||''
  await cfIdentity({header:(k:string)=>request.headers.get(k),cookies:{CF_Authorization:jwtCookie}} as unknown as R)

@@ -5,7 +5,7 @@ const read=file=>readFileSync(file,'utf8')
 const bot=read('telegram-python-bot/bot.py')
 const helper=read('telegram-python-bot/bot_helpers.py')
 const api=['index.ts','app.ts','routes/telegram.ts','routes/admissions.ts'].map(p=>read('apps/api/src/'+p)).join('\n')
-const front=read('apps/web/src/views/Test.vue')
+const front=read('apps/web/src/lib/entry.ts')
 const vite=read('apps/web/vite.config.ts')
 const pkg=JSON.parse(read('package.json'))
 for(const path of ['SETUP-LOCAL-WINDOWS.cmd','START-LOCAL-WINDOWS.cmd','scripts/setup-local.mjs',

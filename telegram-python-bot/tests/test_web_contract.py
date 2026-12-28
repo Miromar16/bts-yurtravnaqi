@@ -16,14 +16,14 @@ class WebContractTests(unittest.TestCase):
         self.assertIn(compact("req.header('x-bst-bot-secret')"), compact(api))
 
     def test_site_reads_language_and_one_time_ticket(self):
-        test = (ROOT/'apps/web/src/views/Test.vue').read_text(encoding='utf-8')
+        test = (ROOT/'apps/web/src/lib/entry.ts').read_text(encoding='utf-8')
         self.assertIn("url.searchParams.get('bst_login')",test)
         self.assertIn("url.searchParams.get('lang')",test)
         self.assertIn("store.setLang(botLang)",test)
         self.assertIn("url.searchParams.delete('bst_login')",test)
         self.assertIn("url.searchParams.delete('lang')",test)
         self.assertIn("await post('/telegram/consume',{token})",test)
-        self.assertIn("telegramConnected.value=true",test)
+        self.assertIn("store.user=user",test)
 
     def test_application_form_fields(self):
         modal=(ROOT/'apps/web/src/components/AdmissionApplicationModal.vue').read_text(encoding='utf-8')

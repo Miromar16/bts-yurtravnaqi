@@ -10,6 +10,7 @@ type SeedData = {
 }
 const data:SeedData = JSON.parse(readFileSync(new URL('./seed-data.json',import.meta.url),'utf8'))
 async function main(){
+ if(process.argv.includes('--if-empty') && await prisma.testVersion.count()>0)return
  // Keep versions 1 and 2 for existing and in-progress sessions.
  // New question codes are attached to version 3 only.
  const version=await prisma.testVersion.upsert({where:{version:3},create:{version:3,isPublished:true},update:{isPublished:true}})
@@ -100,7 +101,7 @@ async function main(){
   if(byPhone){await prisma.user.update({where:{id:byPhone.id},data:{role:'admin'}})}
   else if(oldAdmin){await prisma.user.update({where:{id:oldAdmin.id},data:{phone:adminPhone,role:'admin'}})}
   else{await prisma.user.create({data:{phone:adminPhone,role:'admin'}})}
-  console.log(`Administrator phone configured: ${adminPhone}`)
+  console.log(`Administrator phone configured`)
  } else console.log('Admin not configured: set BST_ADMIN_PHONE to +998XXXXXXXXX in apps/api/.env')
  console.log(`Seed complete: v3 with ${data.questions.length} questions; ${data.programs.length} BST program groups, sources to be verified before official admission claims.`)
 }

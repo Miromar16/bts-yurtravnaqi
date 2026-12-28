@@ -22,7 +22,8 @@ test('legacy Telegram session handoff is blocked',()=>{
 })
 test('only website OTP can make a current student session',()=>{
  assert.match(api,/authVersion:3/)
- assert.match(api,/c\.authVersion===3/)
+ assert.match(api,/createSessionSecurity\(/)
+ assert.match(load('apps/api/src/security/sessions.ts'),/c\.authVersion!==3/)
  assert.match(api,/setAuthCookie\(res,\{id:user\.id,role:'student',authVersion:3\}\)/)
  assert.match(api,/app\.post\('\/api\/auth\/phone\/verify'/)
  assert.match(api,/await telegramSend\(user\.telegramId,notice,undefined,true\)/)

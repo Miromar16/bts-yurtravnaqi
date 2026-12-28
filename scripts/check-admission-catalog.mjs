@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {runInNewContext} from 'node:vm'
 import {z} from 'zod'
-import {ADMISSION_SCHOOLS,admissionSchoolOptions,admissionSchoolName,schoolAreaLabel} from '../apps/web/src/lib/admission-schools.ts'
+import {isAdmissionSchool,ADMISSION_SCHOOLS,admissionSchoolOptions,admissionSchoolName,schoolAreaLabel} from '../apps/web/src/lib/admission-schools.ts'
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8')
 const worker=read('cloudflare/frozen-production/worker.js')
 const start=worker.indexOf('// ../shared/person-name.ts\n')
@@ -19,7 +19,7 @@ for(const region of ['city','region'])for(const type of ['public','private']){
  const expected=region==='city'?(type==='public'?45:8):(type==='public'?486:22)
  assert.equal(options.length,expected+1)
  for(const s of options){
-  assert.equal(s.type,type);assert.equal(isKnownSchool(s.value),true)
+  assert.equal(s.type,type);assert.equal(isAdmissionSchool(s.value),true);assert.equal(isKnownSchool(s.value),true)
   for(const lang of ['uz','ru','en']){assert.ok(admissionSchoolName(s,lang));assert.ok(schoolAreaLabel(s.area,lang))}
   if(!s.other)assert.equal(s.area==='Buxoro shahar',region==='city')
   assert.equal(admissionInput.parse({...base,school:s.value}).schoolStatus,'unspecified');count++
@@ -28,6 +28,8 @@ for(const region of ['city','region'])for(const type of ['public','private']){
 }
 assert.equal(ADMISSION_SCHOOLS.length,561)
 assert.equal(new Set(ADMISSION_SCHOOLS.map(s=>s.value)).size,561)
+assert.equal(isAdmissionSchool('FAKE SCHOOL'),false)
+assert.equal(isAdmissionSchool('1-sonli umumiy o‘rta ta’lim maktabi'),true)
 const school=ADMISSION_SCHOOLS[0].value
 for(const schoolStatus of ['studying','graduated','unspecified'])assert.equal(admissionInput.parse({...base,school,schoolStatus}).schoolStatus,schoolStatus)
 assert.ok(admissionInput.safeParse({...base,school:'1-sonli umumiy o‘rta ta’lim maktabi',schoolStatus:'studying'}).success)

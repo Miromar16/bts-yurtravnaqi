@@ -6,7 +6,7 @@ const text=p=>readFileSync(p,'utf8')
 const api=['app.ts','routes/telegram.ts','routes/auth.ts','routes/admissions.ts','routes/admin.ts'].map(p=>text('apps/api/src/'+p)).join('\n')
 const schema=text('apps/api/prisma/schema.prisma')
 const bot=text('telegram-python-bot/bot.py')+'\n'+text('telegram-python-bot/bot_helpers.py')
-const test=text('apps/web/src/views/Test.vue')
+const test=text('apps/web/src/lib/entry.ts')
 const results=text('apps/web/src/views/Results.vue')
 const modal=text('apps/web/src/components/AdmissionApplicationModal.vue')
 // Admin is a separate project; the site still provides the protected API.
